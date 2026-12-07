@@ -1,2 +1,2 @@
 # desktop
-Accord Bible - Cross-Platform Desktop Application
+AccordBible - Cross-Platform Desktop Application
