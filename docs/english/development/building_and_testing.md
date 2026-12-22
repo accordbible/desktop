@@ -4,11 +4,10 @@
 
 - **Go 1.23+** (module targets Go 1.26)
 - **Node.js 20+**
-- **Wails CLI v2** (not v3):
+- **Wails CLI v3**:
   ```bash
-  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  go install github.com/wailsapp/wails/v3/cmd/wails3@latest
   ```
-  > **Troubleshooting (`open ./build/config.yml: no such file or directory`):** This project uses **Wails v2** (`wails.json`), whereas Wails v3 looks for `./build/config.yml`. If you see this error, check `which wails` and `wails version` to make sure you are running Wails v2 (not v3) and that `$(go env GOPATH)/bin` precedes any v3 binary in your `PATH`.
 - **Linux only**: `libgtk-4-dev` and `libwebkitgtk-6.0-dev` (on Ubuntu 22.04 / arm64 / GTK < 4.10, see [Troubleshooting: Ubuntu 22.04 / arm64 (GTK 4.6)](troubleshooting_arm64_gtk46.md) for the `EXTRA_TAGS=purego` build)
 
 ---
@@ -17,22 +16,28 @@
 
 ```bash
 # Development mode with hot reload
-wails dev
+wails3 dev
 
-# macOS (Universal binary for Apple Silicon + Intel -> build/bin/AccordBible.app)
-wails build -platform darwin/universal -clean
+# macOS (Universal binary for Apple Silicon + Intel -> bin/AccordBible.app)
+wails3 task darwin:package:universal
+
+# macOS (current architecture -> bin/AccordBible.app)
+wails3 task darwin:package
 
 # Windows (amd64 + NSIS installer)
-wails build -platform windows/amd64 -nsis -clean
+wails3 task windows:package ARCH=amd64
 
 # Windows (arm64)
-wails build -platform windows/arm64 -clean
+wails3 task windows:build ARCH=arm64
 
 # Linux (amd64)
-wails build -platform linux/amd64 -clean
+wails3 task linux:build ARCH=amd64
 
 # Linux (arm64)
-wails build -platform linux/arm64 -clean
+wails3 task linux:build ARCH=arm64
+
+# Linux (arm64 on Ubuntu 22.04 / Jetson / GTK < 4.10 using purego)
+CGO_ENABLED=0 wails3 task linux:build ARCH=arm64 EXTRA_TAGS=purego
 ```
 
 ---
@@ -55,7 +60,7 @@ go test ./... -count=1
 
 ## macOS Code Signing & Notarization
 
-By default, `wails build` only ad-hoc signs `AccordBible.app`, which triggers macOS Gatekeeper warnings when downloaded. For public distribution:
+By default, `wails3 task` only ad-hoc signs `AccordBible.app`, which triggers macOS Gatekeeper warnings when downloaded. For public distribution:
 
 ### Prerequisites
 1. An **Apple Developer Program** membership (\$99/year).
@@ -65,7 +70,7 @@ By default, `wails build` only ad-hoc signs `AccordBible.app`, which triggers ma
 ### Steps
 1. Build the Universal app:
    ```bash
-   wails build -platform darwin/universal -clean
+   wails3 task darwin:package:universal
    ```
 2. Sign with Hardened Runtime and timestamp:
    ```bash
@@ -73,11 +78,11 @@ By default, `wails build` only ad-hoc signs `AccordBible.app`, which triggers ma
      --timestamp \
      --options runtime \
      --sign "Developer ID Application: Your Name (TEAMID)" \
-     build/bin/AccordBible.app
+     bin/AccordBible.app
    ```
 3. Zip for notarization with `ditto`:
    ```bash
-   ditto -c -k --keepParent build/bin/AccordBible.app /tmp/AccordBible-notarize.zip
+   ditto -c -k --keepParent bin/AccordBible.app /tmp/AccordBible-notarize.zip
    ```
 4. Store notarization credentials once:
    ```bash
@@ -89,5 +94,5 @@ By default, `wails build` only ad-hoc signs `AccordBible.app`, which triggers ma
 5. Submit, wait, and staple:
    ```bash
    xcrun notarytool submit /tmp/AccordBible-notarize.zip --keychain-profile "AC_PASSWORD" --wait
-   xcrun stapler staple build/bin/AccordBible.app
+   xcrun stapler staple bin/AccordBible.app
    ```

@@ -4,12 +4,11 @@
 
 - **Go 1.23+**（模組目標為 Go 1.26）
 - **Node.js 20+**
-- **Wails CLI v2**（非 v3）：
+- **Wails CLI v3**：
   ```bash
-  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  go install github.com/wailsapp/wails/v3/cmd/wails3@latest
   ```
-  > **疑難排解（`open ./build/config.yml: no such file or directory`）：** 本專案使用 **Wails v2**（`wails.json`），而 Wails v3 會尋找 `./build/config.yml`。若出現此錯誤，請執行 `which wails` 與 `wails version` 確認目前使用的是 Wails v2（而非 v3），並確保 `$(go env GOPATH)/bin` 在 `PATH` 中優先於任何 v3 執行檔。
-- **僅限 Linux**：`libgtk-4-dev` 與 `libwebkitgtk-6.0-dev`
+- **僅限 Linux**：`libgtk-4-dev` 與 `libwebkitgtk-6.0-dev`（在 Ubuntu 22.04 / arm64 / GTK < 4.10 上，請參閱 [疑難排解：Ubuntu 22.04 / arm64（GTK 4.6）](troubleshooting_arm64_gtk46.md) 以使用 `EXTRA_TAGS=purego` 建置）
 
 ---
 
@@ -17,22 +16,28 @@
 
 ```bash
 # 開發模式（含熱重載）
-wails dev
+wails3 dev
 
-# macOS（Universal 通用二進位檔，支援 Apple Silicon + Intel -> build/bin/AccordBible.app）
-wails build -platform darwin/universal -clean
+# macOS（Universal 通用二進位檔，支援 Apple Silicon + Intel -> bin/AccordBible.app）
+wails3 task darwin:package:universal
+
+# macOS（目前架構 -> bin/AccordBible.app）
+wails3 task darwin:package
 
 # Windows（amd64 + NSIS 安裝程式）
-wails build -platform windows/amd64 -nsis -clean
+wails3 task windows:package ARCH=amd64
 
 # Windows（arm64）
-wails build -platform windows/arm64 -clean
+wails3 task windows:build ARCH=arm64
 
 # Linux（amd64）
-wails build -platform linux/amd64 -clean
+wails3 task linux:build ARCH=amd64
 
 # Linux（arm64）
-wails build -platform linux/arm64 -clean
+wails3 task linux:build ARCH=arm64
+
+# Linux（arm64，適用於 Ubuntu 22.04 / Jetson / GTK < 4.10，使用 purego）
+CGO_ENABLED=0 wails3 task linux:build ARCH=arm64 EXTRA_TAGS=purego
 ```
 
 ---
@@ -55,7 +60,7 @@ go test ./... -count=1
 
 ## macOS 程式碼簽署與公證
 
-預設情況下，`wails build` 僅會對 `AccordBible.app` 進行臨時（ad-hoc）簽署，導致使用者從網路下載後會被 macOS Gatekeeper 阻擋。若要公開發佈：
+預設情況下，`wails3 task` 僅會對 `AccordBible.app` 進行臨時（ad-hoc）簽署，導致使用者從網路下載後會被 macOS Gatekeeper 阻擋。若要公開發佈：
 
 ### 前置需求
 1. **Apple Developer Program** 會員資格（每年 \$99）。
@@ -65,7 +70,7 @@ go test ./... -count=1
 ### 步驟
 1. 建置 Universal 應用程式：
    ```bash
-   wails build -platform darwin/universal -clean
+   wails3 task darwin:package:universal
    ```
 2. 使用 Hardened Runtime 與時間戳記進行簽署：
    ```bash
@@ -73,11 +78,11 @@ go test ./... -count=1
      --timestamp \
      --options runtime \
      --sign "Developer ID Application: Your Name (TEAMID)" \
-     build/bin/AccordBible.app
+     bin/AccordBible.app
    ```
 3. 使用 `ditto` 打包為暫存 zip 供公證使用：
    ```bash
-   ditto -c -k --keepParent build/bin/AccordBible.app /tmp/AccordBible-notarize.zip
+   ditto -c -k --keepParent bin/AccordBible.app /tmp/AccordBible-notarize.zip
    ```
 4. 一次性將公證憑證儲存至鑰匙圈：
    ```bash
@@ -89,5 +94,5 @@ go test ./... -count=1
 5. 提交公證、等待完成並釘選票證（staple）：
    ```bash
    xcrun notarytool submit /tmp/AccordBible-notarize.zip --keychain-profile "AC_PASSWORD" --wait
-   xcrun stapler staple build/bin/AccordBible.app
+   xcrun stapler staple bin/AccordBible.app
    ```
