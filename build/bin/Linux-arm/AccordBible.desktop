@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AccordBible
+Comment=Native, local-first, AI-powered Bible study desktop application
+Exec=/home/YOUR_USERNAME/.local/bin/AccordBible %u
+Icon=/home/YOUR_USERNAME/.local/share/icons/accordbible.png
+Terminal=false
+Categories=Education;Utility;
+StartupWMClass=AccordBible
+MimeType=x-scheme-handler/accordbible;
