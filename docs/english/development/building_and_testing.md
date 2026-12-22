@@ -9,7 +9,7 @@
   go install github.com/wailsapp/wails/v2/cmd/wails@latest
   ```
   > **Troubleshooting (`open ./build/config.yml: no such file or directory`):** This project uses **Wails v2** (`wails.json`), whereas Wails v3 looks for `./build/config.yml`. If you see this error, check `which wails` and `wails version` to make sure you are running Wails v2 (not v3) and that `$(go env GOPATH)/bin` precedes any v3 binary in your `PATH`.
-- **Linux only**: `libgtk-4-dev` and `libwebkitgtk-6.0-dev`
+- **Linux only**: `libgtk-4-dev` and `libwebkitgtk-6.0-dev` (on Ubuntu 22.04 / arm64 / GTK < 4.10, see [Troubleshooting: Ubuntu 22.04 / arm64 (GTK 4.6)](troubleshooting_arm64_gtk46.md) for the `EXTRA_TAGS=purego` build)
 
 ---
 

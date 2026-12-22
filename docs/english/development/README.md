@@ -8,3 +8,4 @@
 - [Project Structure](project_structure.md) — Complete map of Go backend packages (`main.go`, `app.go`, `internal/*`) and Vue/Quasar frontend (`frontend/src/*`)
 - [Data Access, Bindings & Extending](data_and_api.md) — SQLite pool, Wails-bound `App` methods, query engine (`internal/api/`), adding a new tool, and i18n bundles
 - [Building, Testing & Signing](building_and_testing.md) — `wails dev`, cross-platform production builds, Go & frontend test suites, and macOS code signing & notarization
+- [Troubleshooting: Ubuntu 22.04 / arm64 (GTK 4.6)](troubleshooting_arm64_gtk46.md) — Building on older GTK 4 (< 4.10) devices such as NVIDIA Jetson using the Wails v3 `purego` backend

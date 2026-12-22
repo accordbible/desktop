@@ -161,7 +161,12 @@ wails3 task linux:build ARCH=amd64
 
 # Linux (arm64)
 wails3 task linux:build ARCH=arm64
+
+# Linux (arm64 on Ubuntu 22.04 / Jetson / GTK < 4.10 using purego)
+CGO_ENABLED=0 wails3 task linux:build ARCH=arm64 EXTRA_TAGS=purego
 ```
+
+> On Ubuntu 22.04 / arm64 (or any Linux system with GTK 4 < 4.10), see [Troubleshooting: Ubuntu 22.04 / arm64 (GTK 4.6)](docs/english/development/troubleshooting_arm64_gtk46.md).
 
 ### Running Tests
 
