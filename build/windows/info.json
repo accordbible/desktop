@@ -1,0 +1,17 @@
+{
+	"fixed": {
+		"file_version": "0.1.0",
+		"product_version": "0.1.0"
+	},
+	"info": {
+		"0409": {
+			"FileVersion": "0.1.0",
+			"ProductVersion": "0.1.0",
+			"CompanyName": "AccordBible",
+			"FileDescription": "Native, local-first, AI-powered Bible study desktop application",
+			"LegalCopyright": "© 2025-2026 AccordBible",
+			"ProductName": "AccordBible",
+			"Comments": "This is a comment"
+		}
+	}
+}

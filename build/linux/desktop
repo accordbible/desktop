@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=AccordBible
+Comment=Native, local-first, AI-powered Bible study desktop application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/accordbible %u
+Terminal=false
+Type=Application
+Icon=accordbible
+Categories=Utility;
+StartupWMClass=accordbible
+
+ 
