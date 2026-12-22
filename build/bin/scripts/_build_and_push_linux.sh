@@ -33,17 +33,8 @@ if ! (cd "$REPO_ROOT/frontend" && node -e "require('rollup')" >/dev/null 2>&1); 
   (cd "$REPO_ROOT/frontend" && npm ci)
 fi
 
-EXTRA_TAGS=""
-if command -v pkg-config >/dev/null 2>&1 && ! pkg-config --exists webkit2gtk-4.0 && pkg-config --exists webkit2gtk-4.1; then
-  EXTRA_TAGS="webkit2_41"
-fi
-
 echo "==> Building Linux ($ARCH)..."
-if [[ -n "$EXTRA_TAGS" ]]; then
-  wails3 task linux:build ARCH="$ARCH" EXTRA_TAGS="$EXTRA_TAGS"
-else
-  wails3 task linux:build ARCH="$ARCH"
-fi
+CGO_CFLAGS="${CGO_CFLAGS:-} -Wno-deprecated-declarations" wails3 task linux:build ARCH="$ARCH"
 
 rm -f "$REPO_ROOT/$ARCHIVE_REL"
 (cd "$BUILD_OUT" && zip -q "$REPO_ROOT/$ARCHIVE_REL" AccordBible)

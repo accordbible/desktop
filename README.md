@@ -136,7 +136,7 @@ Read the standalone, comprehensive documentation in **English**, **繁體中文 
 - **Go 1.23+** (module targets Go 1.26)
 - **Node.js 20+**
 - **Wails CLI v3**: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
-- **Linux only**: `libgtk-3-dev` and `libwebkit2gtk-4.0-dev` (or `libwebkit2gtk-4.1-dev` with `-tags webkit2_41`)
+- **Linux only**: `libgtk-4-dev` and `libwebkitgtk-6.0-dev`
 
 ### Build Commands
 
