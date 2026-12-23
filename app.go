@@ -2436,8 +2436,14 @@ func (a *App) CancelAIChat() {
 	}
 }
 
+func (a *App) agentWorkspaceDir() string {
+	dir := filepath.Join(a.cfg.UserDir, "agentic-workspace")
+	_ = os.MkdirAll(dir, 0o755)
+	return dir
+}
+
 func (a *App) GetWorkspaceBackends() map[string]string {
-	return ai.AvailableWorkspaceBackends(a.cfg.UserDir)
+	return ai.AvailableWorkspaceBackends(a.agentWorkspaceDir())
 }
 
 func (a *App) GetAgentBackends() []ai.AgentBackend {
@@ -2466,7 +2472,7 @@ func (a *App) GetAgentCatalog(backend string) ai.AgentCatalog {
 			return cat
 		}
 	}
-	return ai.LoadAgentCatalog(a.cfg.UserDir, backend)
+	return ai.LoadAgentCatalog(a.agentWorkspaceDir(), backend)
 }
 
 func (a *App) ClearAgentSession(backend string) {
@@ -2483,7 +2489,7 @@ func (a *App) ClearAgentSession(backend string) {
 // RunAgentLookup answers a workspace slash command from the local database
 // scripts. Direct is false when the text should be sent to a CLI.
 func (a *App) RunAgentLookup(query string) ai.AgentLookup {
-	text, direct, err := a.aiClient.RunLocalRetriever(a.ctx, a.cfg.UserDir, query)
+	text, direct, err := a.aiClient.RunLocalRetriever(a.ctx, a.agentWorkspaceDir(), query)
 	if !direct {
 		return ai.AgentLookup{}
 	}
@@ -2521,7 +2527,7 @@ func (a *App) StreamWorkspacePrompt(streamID, backend, prompt, persona, skill st
 		}
 		return a.streamRemoteAgent(streamID, base, tok, backend, prompt, persona, skill)
 	}
-	err := a.aiClient.StreamWorkspaceCLI(a.ctx, a.cfg.UserDir, backend, prompt, persona, skill, func(kind, content string) {
+	err := a.aiClient.StreamWorkspaceCLI(a.ctx, a.agentWorkspaceDir(), backend, prompt, persona, skill, func(kind, content string) {
 		a.emitEvent("workspace:event", map[string]string{
 			"id":      streamID,
 			"kind":    kind,

@@ -6,10 +6,10 @@
 
 ## How It Impacts Bible Study
 
-Instead of copy-pasting verses into a browser chatbot without context, **AccordBible Agents** runs directly inside your `~/accordbible/` study directory:
+Instead of copy-pasting verses into a browser chatbot without context, **AccordBible Agents** runs directly inside your `~/accordbible/agentic-workspace/` study directory:
 - **Zero Separate API Keys**: Uses your existing signed-in local AI CLIs (`agy`, `claude`, `grok`, `codex`).
 - **Scripture-Linked Replies**: Every Bible reference in an AI response is clickable and opens directly in your Bible pane.
-- **Workspace-Aware**: Agents can read and write Markdown study files in `~/accordbible/`, use AccordBible's personas and skills, and combine AI reasoning with instant local database lookups.
+- **Workspace-Aware**: Agents can read and write Markdown study files in `~/accordbible/agentic-workspace/` (saving generated studies under `studies/`), use AccordBible's personas and skills, and combine AI reasoning with instant local database lookups in `~/accordbible/data/`.
 
 ---
 
@@ -19,10 +19,10 @@ AccordBible Agents automatically detects signed-in CLIs on `PATH` and common ins
 
 | CLI | Label | Workspace Folder |
 |---|---|---|
-| `agy` | **Antigravity** | `~/accordbible/.agents` |
-| `claude` | **Claude Code** | `~/accordbible/.claude` |
-| `grok` | **Grok Build** | `~/accordbible/.grok` |
-| `codex` | **Codex** | `~/accordbible/.codex` |
+| `agy` | **Antigravity** | `~/accordbible/agentic-workspace/.agents` |
+| `claude` | **Claude Code** | `~/accordbible/agentic-workspace/.claude` |
+| `grok` | **Grok Build** | `~/accordbible/agentic-workspace/.grok` |
+| `codex` | **Codex** | `~/accordbible/agentic-workspace/.codex` |
 
 Uninstalled or unavailable CLIs appear disabled.
 
@@ -47,7 +47,7 @@ Install and sign in to any of the CLIs in your terminal, then restart AccordBibl
 
 ## Personas, Skills & Slash Commands (`/`)
 
-- **Personas & Skills**: Toggle **Persona** and **Skill** selectors to shape how the agent approaches your study; options load dynamically from the active CLI's workspace folder in `~/accordbible/` and can be filtered by typing.
+- **Personas & Skills**: Toggle **Persona** and **Skill** selectors to shape how the agent approaches your study; options load dynamically from the active CLI's workspace folder in `~/accordbible/agentic-workspace/` and can be filtered by typing.
 - **Slash Command Autocomplete (`/`)**: Type `/` in the prompt box to open a scrollable menu of every local lookup, skill, and command file in that CLI's workspace folder. Use `Arrow Up` / `Arrow Down` to navigate and `Tab` or `Enter` to insert.
 - **New Conversation**: Clears the current CLI session to start fresh.
 
@@ -62,12 +62,12 @@ While a CLI is running, three collapsible panels stream live progress and collap
 
 ### Interactive Links & Workspace Browser
 - **Scripture Links**: Clicking any scripture reference in an Agent reply (e.g., `Psalm 121:3–4`) opens it in the Bible pane.
-- **File & Web Links**: Relative file links resolve from `~/accordbible/` and open in the built-in workspace file viewer/editor; external URLs open in your default browser.
+- **File & Web Links**: Relative file links resolve from `~/accordbible/agentic-workspace/` and open in the built-in workspace file viewer/editor; external URLs open in your default browser.
 - **Workspace Folder Browser (`Saved studies`)**:
-  - Click the **Folder** button to browse `~/accordbible/` study files, create new topic notes (defaulting to `~/accordbible/notes/topics/`), rename, delete, or export them.
+  - Click the **Folder** button to browse `~/accordbible/agentic-workspace/` study files, create new topic notes (defaulting to `~/accordbible/agentic-workspace/notes/topics/`), rename, delete, or export them.
   - Click anywhere outside the file panel (such as the chat or editor area) to close it automatically.
   - **Edit Mode & Saving**: When editing a Markdown file, clicking **Save** (or pressing `Ctrl + S` / `Cmd + S`) saves your changes and keeps you in edit mode so you can continue writing; click **Read** when you want to switch back to reader mode.
-  - **Automatic Note Sync & Live Refresh**: Creating, editing, renaming, or deleting files under `~/accordbible/notes/`—whether via the Agents UI or an external Agent CLI—automatically rebuilds the note index, triggers Google Drive sync (showing `Saved and synced!` once synced online), and refreshes open Notes/Notepad tabs and the file browser. You can also click the **Google Drive** cloud button in the **Saved studies** toolbar to sync manually.
+  - **Automatic Note Sync & Live Refresh**: Creating, editing, renaming, or deleting files under `~/accordbible/agentic-workspace/notes/`—whether via the Agents UI or an external Agent CLI—automatically rebuilds the note index, triggers Google Drive sync (showing `Saved and synced!` once synced online), and refreshes open Notes/Notepad tabs and the file browser. You can also click the **Google Drive** cloud button in the **Saved studies** toolbar to sync manually.
 
 ---
 

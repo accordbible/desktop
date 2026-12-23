@@ -19,10 +19,10 @@
 
 | CLI | 名稱 | 工作區資料夾 |
 |---|---|---|
-| `agy` | **Antigravity** | `~/accordbible/.agents` |
-| `claude` | **Claude Code** | `~/accordbible/.claude` |
-| `grok` | **Grok Build** | `~/accordbible/.grok` |
-| `codex` | **Codex** | `~/accordbible/.codex` |
+| `agy` | **Antigravity** | `~/accordbible/agentic-workspace/.agents` |
+| `claude` | **Claude Code** | `~/accordbible/agentic-workspace/.claude` |
+| `grok` | **Grok Build** | `~/accordbible/agentic-workspace/.grok` |
+| `codex` | **Codex** | `~/accordbible/agentic-workspace/.codex` |
 
 未安裝或不可用的 CLI 會顯示為停用狀態。
 

@@ -19,10 +19,10 @@
 
 | CLI | 名称 | 工作区文件夹 |
 |---|---|---|
-| `agy` | **Antigravity** | `~/accordbible/.agents` |
-| `claude` | **Claude Code** | `~/accordbible/.claude` |
-| `grok` | **Grok Build** | `~/accordbible/.grok` |
-| `codex` | **Codex** | `~/accordbible/.codex` |
+| `agy` | **Antigravity** | `~/accordbible/agentic-workspace/.agents` |
+| `claude` | **Claude Code** | `~/accordbible/agentic-workspace/.claude` |
+| `grok` | **Grok Build** | `~/accordbible/agentic-workspace/.grok` |
+| `codex` | **Codex** | `~/accordbible/agentic-workspace/.codex` |
 
 未安装或不可用的 CLI 会显示为禁用状态。
 
