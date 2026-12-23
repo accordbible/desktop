@@ -19,3 +19,9 @@
 | **笔记、笔记本与同步** | 本地优先 Markdown 笔记、笔记本、Google Drive 同步与 `.zip` 备份 | [笔记、笔记本与同步](tool_notes_notepad.md) |
 | **研经中心（Study Hub）** | 荧光标记（自定义分类名称）、笔记与 `#标签`、背诵经文（间隔重复）与具名研经工作阶段 | [研经中心（Study Hub）](tool_study_hub.md) |
 | **词汇查询与离线发音** | 离线英文、中文、希伯来文与希腊文查词＋原文字词研经＋跨平台离线 TTS 发音 | [词汇查询与离线发音](tool_word_lookup.md) |
+| **圣经地图与旅程规划** | 交互式 Leaflet OSM 地图、距离测量、多站旅程排序与 PNG 导出 | [地图与旅程](tool_maps_and_journey.md) |
+| **家族树与人物关系图** | 交互式父母／配偶／兄弟姐妹卡片与可重用关系图 | [家族树与关系图](tool_family_graph.md) |
+| **圣经名称词典** | 2,619+ 可搜索本地化名称与含义，支持跳转与导出 | [圣经名称](tool_bible_names.md) |
+| **主题集合（应许与平行经文）** | 主题与大纲、分布图、平行经文文字差异高亮与导出 | [应许与平行经文](tool_collections.md) |
+| **基督降临（Parousia）时间轴** | 双语交互式末世论经文时间轴 | [Parousia 时间轴](tool_parousia.md) |
+| **数据库初始化与模块管理** | 首次启动同步、离线回退与按需安装／删除模块 | [模块管理](tool_manage_modules.md) |

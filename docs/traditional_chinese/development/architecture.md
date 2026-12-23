@@ -1,43 +1,21 @@
 # 系統架構
 
-**同心聖經** 將純 Go 原生後端與內嵌於 Wails v2 原生 WebView 的 Vue 3 + Quasar 單頁前端應用程式結合在一起。
+**同心聖經桌面版（AccordBible Desktop）** 結合 **純 Go 原生後端** 與 **Vue 3 + Quasar + Pinia + TypeScript** 單頁前端，承載於 **Wails v3**（`github.com/wailsapp/wails/v3`）原生 WebView 中。
 
 ```mermaid
 flowchart LR
-    UI["Vue 3 + Quasar + Pinia (frontend/src)"] <-->|"Wails v2 Bindings"| App["App (app.go)"]
-    App --> Config["internal/config (設定與資源)"]
-    App --> DB["internal/db (SQLite 連線池與提示)"]
-    App --> Parser["internal/parser (出處、HTML、差異)"]
-    App --> Export["internal/export (.txt, .docx, .xlsx)"]
-    App --> Notes["internal/notes (Markdown 與 GDrive)"]
-    App --> AI["internal/ai (CLI 執行器與本地查詢)"]
-    App --> Update["internal/update (自動更新)"]
-    Main["main.go"] --> Media["媒體伺服器與資產中介軟體"]
-    Main --> HTTP["選用本地 HTTP API (127.0.0.1:33355)"]
+    UI["Vue 3 + Quasar + Pinia<br/>(frontend/src)"] <-->|"Wails v3 綁定<br/>(bridge/wails.ts)"| App["App (app.go)"]
+    App --> Internal["internal/*<br/>(config, db, parser, export, notes, ai,<br/>tts, install, update, mapimg, i18n, deeplink)"]
+    Main["main.go"] --> Media["本機媒體伺服器與資產中介軟體"]
+    Main --> HTTP["選用本地 HTTP API<br/>(127.0.0.1:33355)"]
     HTTP --> API["internal/api (查詢引擎)"]
-    DB --> SQLite[("~/accordbible/data 與 data_custom")]
+    Internal --> Data[("~/accordbible/data & data_custom")]
+    Internal --> Notes[("~/accordbible/notes/*.md")]
 ```
 
----
-
-## 核心架構支柱
-
-### 1. 純 Go 後端（無需 CGO）
-- **SQLite**：採用 `modernc.org/sqlite`，跨平台編譯至 Windows、macOS（`darwin/universal`）與 Linux（`amd64` / `arm64`）皆無需 CGO。
-- **原生匯出器（`internal/export/`）**：直接在 Go 中產生 `.txt`、`.docx` 與 `.xlsx`（`xuri/excelize/v2`），不依賴 `pandoc` 或外部執行檔。
-- **QR Code 與地圖繪製**：使用 `skip2/go-qrcode` 產生 QR Code，並透過 `journey_map.go` 與 `internal/mapimg/` 在後端拼接 OSM 圖磚並匯出 `.png`。
-
-### 2. 本地媒體伺服器與 Wails 資產中介軟體
-`main.go` 同時執行資產伺服器中介軟體與本地迴環媒體伺服器（`127.0.0.1:<ephemeral>`），提供：
-- `/bhs5_audio/`、`/ognt_audio/`、`/lxx_audio/` 與 `/lxx_a_audio/` — 希伯來文、希臘文新約與七十士譯本（LXX / LXX-a）單詞／詞根語音
-- `/audio/` — 來自 `data/audio` 與 `data_custom/audio` 的章節語音
-- `/podcast/` — `.m3u` 播放清單指向的廣播 `.mp3` 檔案
-- `/timelines/` — 互動式時間軸 SVG 資源
-- `/bookmedia/` — 參考書籍媒體資源（含路徑穿越防護）
-- `/dbimage/` — 即時從 `images.sqlite` 擷取的圖片 Blob
-
-### 3. 單實例鎖定與深層連結
-`main.go` 設定了 `SingleInstanceLock`（`com.eliranwong.biblematedesktop`）與 macOS `OnUrlOpen`。啟動第二個實例或點擊 `accordbible://` 連結時，會透過 `AcceptDeepLink` / `AcceptDeepLinkArgs` 將 URL 轉送至目前開啟的視窗。
-
-### 4. 應用程式內自動更新（`app_update.go`、`internal/update/`）
-比對目前作業系統與架構對應的 GitHub 發佈壓縮檔，下載並安全替換執行檔（`swap_unix.go` / `swap_windows.go`）後重新啟動。
+## 核心支柱
+1. **純 Go 後端**：SQLite 使用 `modernc.org/sqlite`（唯讀模式 `mode=ro&immutable=1&_pragma=query_only(ON)`）；原生 `.txt`/`.docx`/`.xlsx` 匯出（無須 `pandoc`）；`skip2/go-qrcode` 與 `internal/mapimg/` 繪製 PNG 地圖。
+2. **Wails v3 與 Linux `purego`**：透過 `Taskfile.yml` 與 `wails3 task` 建置。在 Ubuntu 22.04 / Jetson（GTK 4.6）上使用 `CGO_ENABLED=0 wails3 task linux:build ARCH=arm64 EXTRA_TAGS=purego`（詳見 [疑難排解：Ubuntu 22.04 / arm64](troubleshooting_arm64_gtk46.md)）。
+3. **本機媒體伺服器 (`main.go`)**：提供 `/bhs5_audio/`、`/ognt_audio/`、`/lxx_audio/`、`/lxx_a_audio/`、`/audio/`、`/podcast/`、`/timelines/`、`/bookmedia/` 與 `/dbimage/`。
+4. **本地優先筆記與選用 Google Drive 同步 (`internal/notes/`)**：筆記永遠先以純 Markdown 寫入 `~/accordbible/notes/`；Google Drive 同步詳見 [設定與疑難排解](../integrations/google_drive_sync.md)。
+5. **單實例鎖定、深層連結、AI 代理與自動更新**：支援 `accordbible://`、本地 CLI（`agy`、`claude`、`grok`、`codex`）與 GitHub 發佈自動更新（`internal/update/`）。

@@ -19,3 +19,9 @@
 | **筆記、筆記本與同步** | 本地優先 Markdown 筆記、筆記本、Google Drive 同步與 `.zip` 備份 | [筆記、筆記本與同步](tool_notes_notepad.md) |
 | **研經中心（Study Hub）** | 螢光標記（自訂分類名稱）、筆記與 `#標籤`、背誦經文（間隔重複）與具名研經工作階段 | [研經中心（Study Hub）](tool_study_hub.md) |
 | **詞彙查詢與離線發音** | 離線英文、中文、希伯來文與希臘文查詞＋原文字詞研經＋跨平台離線 TTS 發音 | [詞彙查詢與離線發音](tool_word_lookup.md) |
+| **聖經地圖與旅程規劃** | 互動式 Leaflet OSM 地圖、距離測量、多站旅程排序與 PNG 匯出 | [地圖與旅程](tool_maps_and_journey.md) |
+| **家族樹與人物關係圖** | 互動式父母／配偶／兄弟姊妹卡片與可重用關係圖 | [家族樹與關係圖](tool_family_graph.md) |
+| **聖經名稱詞典** | 2,619+ 可搜尋本地化名稱與含義，支援跳轉與匯出 | [聖經名稱](tool_bible_names.md) |
+| **主題集合（應許與平行經文）** | 主題與大綱、分佈圖、平行經文文字差異高亮與匯出 | [應許與平行經文](tool_collections.md) |
+| **基督降臨（Parousia）時間軸** | 雙語互動式末世論經文時間軸 | [Parousia 時間軸](tool_parousia.md) |
+| **資料庫初始化與模組管理** | 首次啟動同步、離線退回與按需安裝／刪除模組 | [模組管理](tool_manage_modules.md) |

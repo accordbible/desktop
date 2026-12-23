@@ -6,6 +6,7 @@ AccordBible is designed as an interconnected ecosystem: every verse, word, tool,
 
 - [Custom Resources (`~/accordbible/data_custom/`)](custom_resources.md) — Adding your own custom `.bible`, `.commentary`, `.book`, `.clause`, audio, and podcast files without touching core libraries
 - [Deep Links (`accordbible://`) & Local HTTP API](deep_links_and_local_api.md) — `accordbible://` deep links, QR code sharing, single-instance routing, local REST API (`127.0.0.1:33355`), and the triple-colon (`:::`) query engine
+- [Google Drive Notes Sync — Setup & Troubleshooting](google_drive_sync.md) — Complete Google Cloud OAuth 2.0 setup, direct Console links, fixing blocked auth URLs (`access_denied`, `redirect_uri_mismatch`, `invalid_grant`, `invalid_client`), and rotating/resetting existing keys
 
 ---
 

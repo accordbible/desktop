@@ -1,6 +1,6 @@
 # AccordBible Documentation
 
-Complete documentation for **AccordBible** (`AccordBible` / `AccordBible.app`) — a native, local-first, AI-powered Bible study application built with Go (Wails v2) and Vue 3 + Quasar.
+Complete documentation for **AccordBible** (`AccordBible` / `AccordBible.app`) — a native, local-first, AI-powered Bible study application built with Go (Wails v3) and Vue 3 + Quasar.
 
 See the [main README](../../README.md) for download links and quick-start build commands.
 
@@ -29,6 +29,7 @@ See the [main README](../../README.md) for download links and quick-start build 
 
 ### [Basics](basics/README.md)
 - [Getting Started & Library Setup](basics/getting_started.md) — First launch, automatic GitHub library sync, offline mode, directory layout, optional Ollama & Agents
+- [Step-by-Step Study Workflows](basics/study_workflows.md) — 5 practical workflows combining split panes, Multi-Tool Workspace, original languages, notes, and AI Agents
 - [Navigation, Quick Search & Shortcuts](basics/navigation_and_shortcuts.md) — Toolbar, Quick Search jump box, Back/Forward (`Alt+Left`/`Alt+Right`), Bookmarks, History, Share & QR Code
 - [Languages, Fonts & Appearance](basics/languages_and_fonts.md) — English / 繁體中文 / 简体中文 UI, Hebrew & Greek fonts, font scaling, dark mode, theme colors
 - [FAQ & Troubleshooting](basics/faq.md) — Common questions, Gatekeeper, library sync, semantic search, and agent discovery
@@ -52,7 +53,14 @@ See the [main README](../../README.md) for download links and quick-start build 
 - [Bible Audio & Podcast](tools/tool_audio_podcast.md) — Numeric-sorted chapter audio, BHS5/OGNT word-by-word playback, speed/loop, `.m3u` podcasts
 - [Timelines, Chronology, Reading Plan & Books](tools/tool_timelines_chronology_reading.md) — Interactive SVG timelines, BCE/CE chronology, 365-day reading plan, and `.book` reference library
 - [Notes, Notepad & Sync](tools/tool_notes_notepad.md) — Local-first Markdown notes, global Notepad, live reference linking, Google Drive two-way sync, `.zip` archives
+- [Study Hub](tools/tool_study_hub.md) — Highlights (with custom category labels), Notes & `#tags`, Memory Verses (SRS), and Named Study Sessions
 - [Word Lookup & Offline Pronunciation (TTS)](tools/tool_word_lookup.md) — Offline English (WordNet) & Chinese (MOEDict/CC-CEDICT) lookup, accent settings, platform TTS setup (macOS/Windows/Linux/Mobile), and troubleshooting
+- [Bible Maps & Journey Builder](tools/tool_maps_and_journey.md) — Interactive Leaflet OSM maps, distance calculator, drag-and-drop journeys & PNG export
+- [Family Tree & Relationship Graphs](tools/tool_family_graph.md) — Parents, spouses, children, siblings, half-siblings & interactive graph
+- [Bible Names Directory](tools/tool_bible_names.md) — 2,619+ searchable localized names & meanings with exports
+- [Collections: Promises & Parallels](tools/tool_collections.md) — Topics, Outlines, distribution charts, synoptic side-by-side word-diff & exports
+- [Parousia Event Timeline](tools/tool_parousia.md) — Bilingual interactive eschatology timeline with clickable verse chips
+- [Library Setup & Manage Modules](tools/tool_manage_modules.md) — Automatic first-launch sync, offline fallback, and on-demand module install/delete
 
 ### [Search & Reference](search/README.md)
 - [Bible Verse Search](search/verse_search.md) — Literal, Regex, Semantic (Ollama), scope prefixes, study IDs, distribution charts, word-diff comparison, exports
@@ -65,6 +73,7 @@ See the [main README](../../README.md) for download links and quick-start build 
 - [Integrations Overview](integrations/README.md) — Context menus, Resource Map, one-click study workflows
 - [Custom Resources (`~/accordbible/data_custom/`)](integrations/custom_resources.md) — Adding custom Bibles, commentaries, books, clauses, audio, and podcasts
 - [Deep Links (`accordbible://`) & Local HTTP API](integrations/deep_links_and_local_api.md) — Deep link parameters, QR codes, single-instance routing, REST endpoints (`127.0.0.1:33355`)
+- [Google Drive Notes Sync — Setup & Troubleshooting](integrations/google_drive_sync.md) — Complete OAuth 2.0 setup, direct Console links, fixing blocked auth URLs, and rotating/resetting keys
 
 ### [Settings Reference](settings/README.md)
 - Every option in the Settings dialog, in-app updates, and `~/accordbible/accordbible.json`
@@ -74,7 +83,8 @@ See the [main README](../../README.md) for download links and quick-start build 
 ## For Developers
 
 ### [Development Guide](development/README.md)
-- [Architecture](development/architecture.md) — Go (Wails v2) + Vue 3 + Quasar + Pinia, media server & asset middleware, pure-Go SQLite & exporters, single-instance & auto-updater
+- [Architecture](development/architecture.md) — Go (Wails v3) + Vue 3 + Quasar + Pinia, media server & asset middleware, pure-Go SQLite & exporters, single-instance & auto-updater
 - [Project Structure](development/project_structure.md) — Backend (`main.go`, `app.go`, `internal/*`) and Frontend (`src/*`) map
 - [Data Access, Bindings & Extending](development/data_and_api.md) — SQLite pool, `app.go` Wails bindings, query engine, adding a tool, i18n bundles
-- [Building, Testing & Signing](development/building_and_testing.md) — `wails dev`, cross-platform builds, running tests, macOS code signing & notarization
+- [Building, Testing & Signing](development/building_and_testing.md) — `wails3 dev`, cross-platform builds, running tests, macOS code signing & notarization
+- [Troubleshooting: Ubuntu 22.04 / arm64 (GTK 4.6)](development/troubleshooting_arm64_gtk46.md) — Building on older GTK 4 (< 4.10) devices using the Wails v3 `purego` backend

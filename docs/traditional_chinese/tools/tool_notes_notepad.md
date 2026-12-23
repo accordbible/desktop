@@ -53,10 +53,12 @@
 
 ### 在 同心聖經 中填入憑證並連接
 
-1. 開啟 同心聖經 的**設定**，將上述數值分別貼到 **Google 用戶端 ID** 與 **Google 用戶端密鑰** 後儲存。*（也可在 `~/accordbible/accordbible.json` 或 `~/accordbible/biblemateweb.config` 中填寫 `google_client_id` 與 `google_client_secret`；`google_redirect_uri` 留空即可，預設使用 `http://127.0.0.1:33355/auth`。）*
+1. 開啟 同心聖經 的**設定**，將上述數值分別貼到 **Google 用戶端 ID** 與 **Google 用戶端密鑰** 後儲存。*（也可在 `~/accordbible/accordbible.json` 中填寫 `google_client_id` 與 `google_client_secret`；若兩者皆空，會退回讀取 `~/biblemate/biblemateweb.config`。`google_redirect_uri` 留空即可，預設使用 `http://127.0.0.1:33355/auth`。）*
 2. 在**筆記**中點擊**連接 Google Drive**（或**同步**按鈕），在瀏覽器中登入 Google 並授予權限。
 3. 隨時點擊**立即同步**（或在儲存筆記後自動執行背景同步）。
 4. **安全的衝突處理**：若本地與雲端在同步前各自被修改，同心聖經 會將衝突複本儲存於 `~/accordbible/notes/conflicts/`，絕不覆蓋您的心血。
+
+> **登入網址被封鎖或需排解既有金鑰問題？** 請參閱完整的 [Google Drive 筆記同步 — 設定與疑難排解指南](../integrations/google_drive_sync.md)，內含 Google Cloud 頁面直達連結，以及 `Error 403: access_denied`、`redirect_uri_mismatch`、`invalid_client`、7 天權杖過期（`invalid_grant`）、連接埠 `33355` 衝突與重設金鑰的詳細步驟。
 
 ---
 

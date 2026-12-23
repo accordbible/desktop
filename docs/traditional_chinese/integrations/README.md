@@ -6,6 +6,7 @@
 
 - [自訂資源（`~/accordbible/data_custom/`）](custom_resources.md) — 在不動到核心資料庫的前提下，加入您自己的 `.bible`、`.commentary`、`.book`、`.clause` 與語音檔案
 - [深層連結（`accordbible://`）與本地 HTTP API](deep_links_and_local_api.md) — `accordbible://` 深層連結、QR Code 分享、單實例路由、本地 REST API（`127.0.0.1:33355`）與三冒號（`:::`）查詢引擎
+- [Google Drive 筆記同步 — 設定與疑難排解](google_drive_sync.md) — 完整 Google Cloud OAuth 2.0 設定、直達連結、修復被封鎖的登入網址（`access_denied`、`redirect_uri_mismatch`、`invalid_grant`、`invalid_client`）以及更換／重設既有金鑰
 
 ---
 

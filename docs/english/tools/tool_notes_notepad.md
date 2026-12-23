@@ -79,9 +79,11 @@ Once Google Drive is connected, syncing works **both automatically and manually*
 
 ### Connect & Sync in AccordBible
 
-1. Open **Settings** in AccordBible, paste the values into **Google client ID** and **Google client secret**, and save. *(Alternatively, you can add `google_client_id` and `google_client_secret` to `~/accordbible/accordbible.json` or `~/accordbible/biblemateweb.config`; `google_redirect_uri` can be left blank to use the default `http://127.0.0.1:33355/auth`.)*
+1. Open **Settings** in AccordBible, paste the values into **Google client ID** and **Google client secret**, and save. *(Alternatively, you can add `google_client_id` and `google_client_secret` to `~/accordbible/accordbible.json`; if both are empty, AccordBible falls back to `~/biblemate/biblemateweb.config`. `google_redirect_uri` can be left blank to use the default `http://127.0.0.1:33355/auth`.)*
 2. In **Notes**, **Notepad**, or the **Saved studies** panel in **AccordBible Agents**, click the **Google Drive** cloud button to sign in with Google in your browser and grant access.
 3. Click the **Google Drive** cloud button anytime to sync immediately, or let auto-sync run automatically after saving, at startup, and every minute in the background.
+
+> **Blocked sign-in URL or troubleshooting an existing key?** See the full [Google Drive Notes Sync — Setup & Troubleshooting Guide](../integrations/google_drive_sync.md) for direct Google Cloud Console links and fixes for `Error 403: access_denied`, `redirect_uri_mismatch`, `invalid_client`, 7-day token expiration (`invalid_grant`), port `33355` conflicts, and resetting/rotating keys.
 
 ---
 

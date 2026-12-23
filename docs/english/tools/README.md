@@ -19,3 +19,9 @@ AccordBible includes a rich suite of study tools that stay synchronized with you
 | **Notes, Notepad & Sync** | Local-first Markdown notes, Notepad, Google Drive sync & `.zip` archives | [Notes, Notepad & Sync](tool_notes_notepad.md) |
 | **Study Hub** | Highlights (with custom category labels), Notes & `#tags`, Memory Verses (SRS), and Named Study Sessions | [Study Hub](tool_study_hub.md) |
 | **Word Lookup & Offline TTS** | Offline English, Chinese, Hebrew & Greek lookup + Original Word Study + cross-platform TTS | [Word Lookup & Offline TTS](tool_word_lookup.md) |
+| **Bible Maps & Journey Builder** | Interactive Leaflet OSM maps, distance measurement, multi-stop routes & PNG export | [Maps & Journey](tool_maps_and_journey.md) |
+| **Family Tree & Relationship Graphs** | Interactive parents/spouses/siblings cards & reusable relationship graph | [Family & Relationship Graphs](tool_family_graph.md) |
+| **Bible Names Directory** | Searchable 2,619+ localized names & meanings with tool jumps & XLSX/TXT export | [Bible Names](tool_bible_names.md) |
+| **Collections (Promises & Parallels)** | Topics & Outlines, distribution charts, synoptic side-by-side word-diff & exports | [Collections](tool_collections.md) |
+| **Parousia Event Timeline** | Bilingual interactive Premillennial & Post-tribulation Scripture timeline | [Parousia Timeline](tool_parousia.md) |
+| **Library Setup & Manage Modules** | First-launch sync, offline fallback, and on-demand Bible/Commentary/Book install & delete | [Library Setup & Manage Modules](tool_manage_modules.md) |

@@ -1,6 +1,6 @@
 # AccordBible Documentation
 
-Complete, standalone documentation for **AccordBible** (`AccordBible` / `AccordBible.app`) — a native, local-first, AI-powered Bible study desktop application built with Go (Wails v2) and Vue 3 + Quasar.
+Complete, standalone documentation for **AccordBible** (`AccordBible` / `AccordBible.app`) — a native, local-first, AI-powered Bible study desktop application built with Go (Wails v3) and Vue 3 + Quasar.
 
 Project: [https://github.com/accordbible/desktop](https://github.com/accordbible/desktop)
 
