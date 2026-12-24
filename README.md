@@ -61,9 +61,9 @@
 
 ## Download & Install
 
-Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.3**](https://github.com/accordbible/desktop/releases/tag/v1.0.3)) and in `build/bin/`:
+Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.4**](https://github.com/accordbible/desktop/releases/tag/v1.0.4)) and in `build/bin/`:
 
-> **Latest Release (`v1.0.3` — 2026-12-24):** Fixes Linux GNOME dock icon matching and **Pin to Dash** support by updating the desktop entry filename to `org.accordbible.desktop.desktop` and `StartupWMClass=org.accordbible.desktop`, plus rebuilt Linux (`amd64` / `arm64`) binaries.
+> **Latest Release (`v1.0.4` — 2026-12-24):** Rebuilt binaries for all platforms (Windows `amd64`/`arm64`, macOS Universal, Linux `amd64`/`arm64`) with streamlined and expanded AccordBible Agents documentation and reference guides.
 
 | Platform | Architecture | Download / Install |
 | :--- | :--- | :--- |
