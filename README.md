@@ -61,7 +61,9 @@
 
 ## Download & Install
 
-Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release](https://github.com/accordbible/desktop/releases/latest)) and in [`build/bin/`](build/bin/README.md):
+Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.2**](https://github.com/accordbible/desktop/releases/tag/v1.0.2)) and in `build/bin/`:
+
+> **Latest Release (`v1.0.2` — 2026-12-24):** Adds remote agent server support, isolates the agent workspace to `~/accordbible/agentic-workspace/`, and refreshes Wails v3 & feature documentation across English, Traditional Chinese, and Simplified Chinese.
 
 | Platform | Architecture | Download / Install |
 | :--- | :--- | :--- |
