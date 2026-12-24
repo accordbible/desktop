@@ -61,9 +61,9 @@
 
 ## Download & Install
 
-Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.2**](https://github.com/accordbible/desktop/releases/tag/v1.0.2)) and in `build/bin/`:
+Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.3**](https://github.com/accordbible/desktop/releases/tag/v1.0.3)) and in `build/bin/`:
 
-> **Latest Release (`v1.0.2` — 2026-12-24):** Adds remote agent server support, isolates the agent workspace to `~/accordbible/agentic-workspace/`, and refreshes Wails v3 & feature documentation across English, Traditional Chinese, and Simplified Chinese.
+> **Latest Release (`v1.0.3` — 2026-12-24):** Fixes Linux GNOME dock icon matching and **Pin to Dash** support by updating the desktop entry filename to `org.accordbible.desktop.desktop` and `StartupWMClass=org.accordbible.desktop`, plus rebuilt Linux (`amd64` / `arm64`) binaries.
 
 | Platform | Architecture | Download / Install |
 | :--- | :--- | :--- |
