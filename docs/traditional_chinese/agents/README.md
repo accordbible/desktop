@@ -1,6 +1,6 @@
 # 同心聖經 代理（桌面版）
 
-**同心聖經 代理**是同心聖經桌面版的統一 AI 研經工作區。隨時可從頂部工具列的**機器人圖示**、左側抽屜或工具窗格 `+` 選單開啟。
+**同心聖經 代理（AccordBible Agents）** 是同心聖經桌面版的統一 AI 研經工作區。隨時可從頂部工具列的**機器人圖示**、左側抽屜或工具窗格 `+` 選單開啟。
 
 ---
 
@@ -11,22 +11,13 @@
 1. **本機 CLI 模式 *（預設）*** — 直接在本機執行已登入的 AI CLI（`agy`、`claude`、`grok`、`codex`），於 `~/accordbible/agentic-workspace/` 內運作，無需另設 API 金鑰或伺服器。
 2. **遠端代理伺服器模式（Remote Agent Server）** — 無需在本機安裝 CLI，可連線至集中式電腦或雲端伺服器（桌面版、網頁版與行動版共用同一套代理與研究檔案）：
    - **已有配對連結（Pairing URI）？** 向伺服器管理者／開發者取得 `agentapp://connect?...` 配對連結（或伺服器網址 + Token），貼上至 **設定 → 同心聖經代理 → Remote Agent Server** 即可連線。
-   - **想自行架設遠端代理伺服器？** 請依照 **[https://github.com/accordbible/agents](https://github.com/accordbible/agents)** 的安裝與啟動說明架設獨立伺服器（預設連接埠 `33378`），或參閱 [遠端代理伺服器設定指南](remote_agent_server.md)。若您已執行 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（連接埠 `9420`），直接將 `~/accordbible/agentic-workspace` 加入現有工作區即可。
+   - **想自行架設遠端代理伺服器？** 請依照 **[https://github.com/accordbible/agents](https://github.com/accordbible/agents)** 的說明架設獨立伺服器（預設連接埠 `33378`），或參閱 [遠端代理伺服器設定指南](remote_agent_server.md)。若您已執行 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（連接埠 `9420`），直接將 `~/accordbible/agentic-workspace` 加入現有工作區即可。
 
 ---
 
-## 對研經的影響
+## 支援的 AI CLI
 
-無需將經文複製貼上到缺少上下文的瀏覽器聊天視窗，**同心聖經 代理**直接在您的 `~/accordbible/agentic-workspace/` 研經目錄內運作：
-- **免額外 API 金鑰**：直接使用您本機（或遠端伺服器）已登入的 AI CLI（`agy`、`claude`、`grok`、`codex`）。
-- **可點擊經文的回覆**：AI 回覆中的每處經文引用皆可點擊，直接在聖經窗格開啟。
-- **感知工作區**：代理能讀寫 `~/accordbible/agentic-workspace/` 中的 Markdown 研經檔案（研究報告儲存於 `studies/`）、套用同心聖經的角色與技能，並可透過頂部工具列右側 **⋮（更多）** 選單或 `/` 指令即時查詢本地資料庫。
-
----
-
-## 支援的本地 CLI
-
-同心聖經 代理會自動從 `PATH` 與常見安裝路徑（`~/.local/bin`、`~/.grok/bin`、`/opt/homebrew/bin`、`/usr/local/bin`、`~/.nvm`）偵測已登入的 CLI：
+系統會自動從 `PATH` 與常見安裝路徑（`~/.local/bin`、`~/.grok/bin`、`/opt/homebrew/bin`、`/usr/local/bin`、`~/.nvm`）偵測已登入的 CLI：
 
 | CLI | 名稱 | 工作區資料夾 |
 |---|---|---|
@@ -35,88 +26,100 @@
 | `grok` | **Grok Build** | `~/accordbible/agentic-workspace/.grok` |
 | `codex` | **Codex** | `~/accordbible/agentic-workspace/.codex` |
 
-未安裝或不可用的 CLI 會顯示為停用狀態。
-
 ### 安裝與登入
-
-在終端機中安裝並登入以下任一 CLI，然後重新啟動 同心聖經（或重新開啟**代理**標籤頁）即可自動偵測：
-
-- **Antigravity (`agy`)**
-  - **下載**：[antigravity.google/download](https://antigravity.google/download)（該頁面提供不同平台的下載選項，請注意選擇 **CLI** 版本）。
-  - **登入**：在終端機執行 `agy`，依提示完成登入驗證。
-- **Claude Code (`claude`)**
-  - **下載**：[code.claude.com/docs/en/quickstart](https://code.claude.com/docs/en/quickstart)
-  - **登入**：安裝後在終端機執行 `claude`，依互動提示完成登入流程。
-- **Grok Build (`grok`)**
-  - **下載**：[grok.com/news/grok-build-cli](https://grok.com/news/grok-build-cli)
-  - **登入**：安裝後在終端機執行 `grok`，依提示完成登入驗證。
-- **Codex (`codex`)**
-  - **下載**：[learn.chatgpt.com/docs/codex/cli#getting-started](https://learn.chatgpt.com/docs/codex/cli#getting-started)
-  - **登入**：安裝後在終端機執行 `codex`，依提示完成登入流程。
+- **Antigravity (`agy`)**：[antigravity.google/download](https://antigravity.google/download)（請選 **CLI** 版本），執行 `agy` 登入。
+- **Claude Code (`claude`)**：[code.claude.com/docs/en/quickstart](https://code.claude.com/docs/en/quickstart)，執行 `claude` 登入。
+- **Grok Build (`grok`)**：[grok.com/news/grok-build-cli](https://grok.com/news/grok-build-cli)，執行 `grok` 登入。
+- **Codex (`codex`)**：[learn.chatgpt.com/docs/codex/cli#getting-started](https://learn.chatgpt.com/docs/codex/cli#getting-started)，執行 `codex` 登入。
 
 ---
 
-## 角色、技能與斜線指令（`/`）
+## 完整代理介面操作指南
 
-- **角色（Personas）與技能（Skills）**：依需要切換**角色**與**技能**選擇器以引導代理的研經視角；選項會從該 CLI 位於 `~/accordbible/` 的工作區資料夾動態載入，並支援輸入篩選。
-- **斜線指令自動補全（`/`）**：在輸入框輸入 `/` 會開啟可捲動選單，列出該 CLI 工作區內的所有本地查詢、技能與指令檔。使用`向上／向下鍵`瀏覽，按 `Tab` 或 `Enter` 插入。
-- **新對話**：清除目前 CLI 工作階段並展開全新對話。
+### 頂部工具列
 
----
-
-## 即時執行面板與工作區檔案
-
-當 CLI 執行時，三個可折疊面板會即時串流進度，並在回合結束時自動收合（隨時可重新展開）：
-1. **思考獨白（Thinking Monologue）**：即時推理串流（來自 Antigravity 的對話紀錄、Grok 的訊息串流或 Codex 的推理摘要）。
-2. **工具執行（Tool Execution）**：即時工具呼叫與子代理規劃步驟。
-3. **系統日誌（System Log）**：CLI 執行狀態與診斷日誌。
-
-### 互動連結與工作區瀏覽器
-- **經文連結**：點擊代理回覆中的任何經文引用（例如 `Psalm 121:3–4`），即會在聖經窗格開啟。
-- **檔案與網頁連結**：相對路徑檔案連結會從 `~/accordbible/` 解析並在內建工作區檔案檢視／編輯器開啟；外部網址則在預設瀏覽器開啟。
-- **工作區資料夾瀏覽器**：點擊**資料夾**按鈕即可瀏覽 `~/accordbible/` 研經檔案、閱讀或編輯 Markdown，或匯出檔案。
-
----
-
-## 引用文字與經文
-
-- **引用反白文字**：在聖經窗格、研經工具、代理回覆或輸入框中反白選取任何文字，點擊**引用反白內容**（或從單節右鍵選單／搜索結果選擇**在代理中引用**）。
-- **引用本節經文**：將目前選取的聖經經文插入提示詞。
-- 引用的片段會在發送前以可移除的標籤顯示於輸入框上方。
-
----
-
-## 即時本地查詢（無需啟動 AI CLI）
-
-對話下方的快捷按鈕——或輸入對應的 `/` 指令——會立即查詢您本地的 `~/accordbible/data/` 資料庫，完全不消耗 AI CLI 配額：
-
-| 指令 | 範例 | 動作 |
+| 按鈕 | 圖示 | 功能 |
 |---|---|---|
-| `/bible` | `/bible NET John 3:16` | 載入聖經經文 |
-| `/commentary` | `/commentary AIC John 3:16` | 載入註釋條目 |
-| `/lexicon` | `/lexicon BDB H430` | 載入原文詞典條目 |
-| `/search` | `/search NET love` | 搜尋聖經經文 |
-| `/summary` | `/summary John 3` | 載入整章摘要 |
-| `/analysis` | `/analysis John` | 載入書卷分析 |
-| `/testimony` | `/testimony faith` | 列出或搜尋本地見證 |
-
-任何非上述本地查詢的提示詞，皆會透過您選定的 AI CLI 串流執行。
-
----
-
-## 快捷鍵
-
-- `Ctrl + S` / `Cmd + S`：送出提示詞
-- `Ctrl + Enter` / `Cmd + Enter`：送出提示詞
+| **後端選擇器** | 下拉選單 | 切換 `agy`、`claude`、`grok`、`codex`。 |
+| **角色與技能** | `tune` | 展開／收合可搜尋的 **Persona（角色）** 與 **Skill（技能）** 下拉選單。 |
+| **已儲存研究** | `folder` | 開啟工作區檔案瀏覽器（`studies/`、`preferences/`、`notes/`、`images/`、`export/`、`bibles/`）。 |
+| **歷史對話** | `history` | 檢視、繼續或刪除先前對話（顯示後端與時間戳記）。 |
+| **新對話** | `add_comment` | 清除目前 CLI 工作階段並開始新對話。 |
+| **清除** | `delete_sweep` | 清除目前畫面上的對話紀錄。 |
+| **匯出 DOCX** | `download` | 將目前對話匯出為 `.docx` 檔。 |
+| **列印** | `print` | 列印目前對話。 |
 
 ---
 
-## 遠端代理伺服器（選用替代方案）
+### 輸入框上方工具列
 
-如果您不想在這台電腦安裝本地 AI CLI，或希望多台電腦、手機與瀏覽器共用同一部主力工作站／雲端伺服器，同心聖經桌面版支援透過統一協定連線至 **[AccordBible Agents](https://github.com/accordbible/agents)**（`accordbible-agent-server`，預設連接埠 `33378`）或 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（預設連接埠 `9420`）：
+所有精簡圖示按鈕皆集中於輸入框正上方（滑鼠移上可顯示提示文字 Tooltip）：
 
-1. 開啟 **設定 → 同心聖經 代理**，將模式由 **本機 CLI** 切換為 **遠端代理伺服器**。
-2. 貼上 **`Pairing URI`**（`agentapp://connect?url=...&token=...`）並點擊 **Import URI**，或手動填入 **遠端代理伺服器網址**（例如 `http://192.168.1.50:33378` 或 `https://...`）與 **遠端代理權杖（選填）**，點擊 **Test & Load** 選擇 **Remote Workspace**（預設自動選擇 `accordbible`），然後點擊**儲存**。
-3. 開啟 **同心聖經 代理** 面板，即可直接載入並即時串流遠端伺服器上已登入的 CLI、角色設定（Personas）、技能（Skills）、`/` 快速查詢與遠端工作區檔案（支援 **Remote / Local** 切換）。
+1. **引用反白文字（Quote highlight，`format_quote`）** — 擷取您在聖經窗格、研經工具或代理回覆中**實際反白選取的文字**，以及該選取所在的**精確經文出處**（而非頂端捲動停留的節數）。
+   - 以可移除標籤顯示**選取文字預覽 + 出處**（例如 `"lived with Laban" · Genesis 32:4`），滑鼠懸停可查看完整文字。
+   - 亦可從浮動選取列、經文右鍵選單或搜尋結果點擊 **Quote in Agents**。
+2. **引用本節經文（Quote this verse，`menu_book`）** — 擷取並附上**目前作用中的完整聖經經文**（含譯本與出處，例如 `NET John 3:16`）。
+3. **預設指令（Presets，`bolt`）** — 位於「引用本節經文」與「建議」按鈕之間，依序提供 10 個針對目前書卷／章／節的一鍵指令：
 
-👉 **詳細架設教學：** [遠端代理伺服器設定指南](remote_agent_server.md)
+   | 選單項目 | 送出指令 | 執行方式 |
+   |---|---|---|
+   | **Bible** | `/bible <目前譯本> <出處>` | 即時本機資料庫查詢 *（自動採用目前聖經窗格的譯本，覆寫 `preferences/bible.md`）* |
+   | **Book Analysis** | `/analysis <書卷>` | 即時基準書卷導論查詢 |
+   | **Chapter Summary** | `/summary <書卷> <章>` | 即時基準章節摘要查詢 |
+   | **Commentary** | `/commentary <常用註釋> <出處>` | 即時本機資料庫查詢 |
+   | **Cross-references** | `/xrefs <目前譯本> <出處>` | 即時本機資料庫查詢 |
+   | **Morphology** | `/morphology <出處>` | 即時本機資料庫查詢 |
+   | **Interlinear** | `/interlinear <出處>` | 即時本機資料庫查詢 |
+   | **Hebrew/Greek** | `/original <出處>` | 即時本機資料庫查詢 |
+   | **Testimony** | `/testimony <出處>` | **完整 AI CLI 技能**（本地資料庫 + 網路查證 + 經文查詢 + 儲存至 `studies/`） |
+   | **Application** | `/application <出處>` | **完整 AI CLI 技能** |
+
+4. **建議（Suggestion，`auto_awesome`）** — 提供 5 種內建研經提問範本；點擊後若尚無引用標籤會自動附上目前經文並填入輸入框，方便修改後送出：
+   - **Full Analysis**（完整分析）、**Structural Outline**（結構大綱）、**Word Study**（原文字詞研究）、**Cross-references**（串珠綜合）、**Practical Living**（實踐靈修）。
+5. **自動捲動（Auto-scroll）** — 串流回覆時自動捲動至底部（儲存於 `settings.auto_scroll`）。
+
+---
+
+## `/` 斜線指令、即時查詢與指定聖經譯本
+
+在輸入框輸入 `/` 會彈出所有查詢、技能與指令檔案的自動完成選單（`↑` / `↓` 移動，`Tab` / `Enter` 插入）。
+
+### 如何在 `/bible` 指定不同聖經譯本
+在 `/bible` 後面、經文出處前面填入一個或多個已安裝的譯本縮寫（不分大小寫，可用空白、逗號或分號分隔）：
+- **單一譯本**：`/bible KJV John 3:16`、`/bible CUV John 3:16-18`
+- **多譯本對照**：`/bible KJV NET CUV John 3:16`、`/bible BSB, ESV Romans 8:1-4`
+- **預設譯本**：`/bible John 3:16` 會使用 `preferences/bible.md`（預設 `NET`）。
+- 凡位於 `~/accordbible/data/bibles/` 或 `~/accordbible/data_custom/bibles/` 下的 `.bible` 檔案皆可自動辨識。
+- 點擊 **Presets (`bolt`) → Bible** 會自動帶入**目前聖經窗格的譯本**。
+
+### 即時直接查詢（免呼叫 AI CLI）
+`/bible`、`/commentary`、`/xrefs`、`/lexicon`、`/morphology`、`/interlinear`、`/original`、`/search`、`/summary`（`/chapter-summary`）、`/analysis`（`/book-analysis`）會直接執行本機 Python 查詢腳本（遠端模式則呼叫 `POST /api/workspaces/:ws/lookup`）。
+
+### 完整 AI 代理技能（由 AI CLI 執行）
+其餘指令（包含 **`/testimony`**、**`/application`**、**`/update-agents`**、講章／靈修等技能與所有自由提問）一律交由選定的 AI CLI 完整執行 `SKILL.md` 工作流程。
+
+---
+
+## 執行面板、智慧連結與檔案瀏覽器（`Saved studies`）
+
+- 串流時提供三個可收合面板：**Thinking Monologue**、**Tool Execution**、**System Log**。
+- 點擊經文連結可跳轉聖經窗格；點擊檔案連結（即使顯示文字含經文出處）會於內建閱讀器／編輯器開啟。
+- **Saved studies**：依最新修改時間排序，支援 **Filter files…**、完整列點擊展開資料夾／開啟檔案、新增主題筆記、重新命名、刪除、匯出，以及遠端模式下的 **Remote / Local** 切換；修改 `agentic-workspace/notes/` 會自動重建索引並觸發 Google Drive 同步。
+- **更新技能**：執行 `/update-agents` 可從 `accordbible-agentic-workspace.zip` 更新技能並完整保留 `studies/`、`notes/`、`images/`、`export/`、`bibles/` 與 `preferences/`。
+
+---
+
+## 快捷鍵與開發者參考
+
+- `Ctrl + S` / `Cmd + S`：編輯模式儲存筆記，或對話模式送出訊息。
+- `Ctrl + Enter` / `Cmd + Enter`：送出訊息。
+
+| 項目 | 實作位置 |
+|---|---|
+| **介面元件** | `frontend/src/components/ai/AiChatView.vue`、`AgentFileTreeNode.vue`、`SettingsDialog.vue` |
+| **選取追蹤** | `selectionForSearchWithArea()`（`frontend/src/composables/useBibleEvents.ts`）回傳 `{ text, area, bcv }` |
+| **直接查詢路由** | `internal/ai/retriever.go`（已排除 `/testimony`、`/application` 等代理技能） |
+| **遠端代理用戶端** | `remote_agent.go`（`/lookup`、`/chat/stream`、`/chat/cancel`、`/chat/clear`、`/events` WebSocket） |
+| **工作區檔案 API** | `workspace_files.go`（含 `mirrorPreferenceFile` 與 `isNotesWorkspacePath` 同步保護） |
+
+👉 **遠端伺服器架設指南：** [Remote Agent Server Setup](remote_agent_server.md)
