@@ -56,6 +56,8 @@ type App struct {
 	aiClient       *ai.Client
 	remoteCancelMu sync.Mutex
 	remoteCancel   context.CancelFunc
+	fileSourceMu   sync.Mutex
+	fileSourceMode string // "" or "remote" (when remote agent configured) vs "local"
 	linkMu         sync.Mutex
 	pendingLink    *deeplink.Link
 	frontendReady  bool
@@ -2346,7 +2348,10 @@ func (a *App) ExportMarkdown(defaultName, content string) (string, error) {
 	} else if !strings.HasSuffix(strings.ToLower(defaultName), ".md") {
 		defaultName += ".md"
 	}
-	notesDir := filepath.Join(a.cfg.UserDir, "notes")
+	notesDir := a.cfg.NotesDir
+	if strings.TrimSpace(notesDir) == "" {
+		notesDir = filepath.Join(a.cfg.UserDir, "agentic-workspace", "notes")
+	}
 	if isTopic {
 		notesDir = filepath.Join(notesDir, "topics")
 	}
@@ -2427,12 +2432,8 @@ func (a *App) CancelAIChat() {
 	if cancel != nil {
 		cancel()
 	}
-	if base, tok := a.hasRemoteAgent(); base != "" {
-		go func() {
-			ctx, c := context.WithTimeout(context.Background(), 5*time.Second)
-			defer c()
-			_, _ = remoteRPC[any](ctx, base, tok, "CancelAIChat")
-		}()
+	if base, tok, ws := a.hasRemoteAgent(); base != "" {
+		go a.remoteCancelChat(base, tok, ws)
 	}
 }
 
@@ -2443,15 +2444,36 @@ func (a *App) agentWorkspaceDir() string {
 }
 
 func (a *App) GetWorkspaceBackends() map[string]string {
+	if base, tok, ws := a.hasRemoteAgent(); base != "" {
+		parent := a.ctx
+		if parent == nil {
+			parent = context.Background()
+		}
+		ctx, cancel := context.WithTimeout(parent, 8*time.Second)
+		defer cancel()
+		if list, err := a.remoteGetBackends(ctx, base, tok, ws); err == nil {
+			out := map[string]string{}
+			for _, b := range list {
+				if b.Available {
+					out[b.ID] = b.Label
+				}
+			}
+			return out
+		}
+	}
 	return ai.AvailableWorkspaceBackends(a.agentWorkspaceDir())
 }
 
 func (a *App) GetAgentBackends() []ai.AgentBackend {
 	if a.isRemoteAgentMode() {
-		if base, tok := a.hasRemoteAgent(); base != "" {
-			ctx, cancel := context.WithTimeout(a.ctx, 8*time.Second)
+		if base, tok, ws := a.hasRemoteAgent(); base != "" {
+			parent := a.ctx
+			if parent == nil {
+				parent = context.Background()
+			}
+			ctx, cancel := context.WithTimeout(parent, 8*time.Second)
 			defer cancel()
-			if remote, err := remoteRPC[[]ai.AgentBackend](ctx, base, tok, "GetAgentBackends"); err == nil && len(remote) > 0 {
+			if remote, err := a.remoteGetBackends(ctx, base, tok, ws); err == nil && len(remote) > 0 {
 				return remote
 			}
 		}
@@ -2465,10 +2487,14 @@ func (a *App) GetAgentBackends() []ai.AgentBackend {
 }
 
 func (a *App) GetAgentCatalog(backend string) ai.AgentCatalog {
-	if base, tok := a.hasRemoteAgent(); base != "" {
-		ctx, cancel := context.WithTimeout(a.ctx, 8*time.Second)
+	if base, tok, ws := a.hasRemoteAgent(); base != "" {
+		parent := a.ctx
+		if parent == nil {
+			parent = context.Background()
+		}
+		ctx, cancel := context.WithTimeout(parent, 8*time.Second)
 		defer cancel()
-		if cat, err := remoteRPC[ai.AgentCatalog](ctx, base, tok, "GetAgentCatalog", backend); err == nil {
+		if cat, err := a.remoteGetCatalog(ctx, base, tok, ws, backend); err == nil {
 			return cat
 		}
 	}
@@ -2477,18 +2503,27 @@ func (a *App) GetAgentCatalog(backend string) ai.AgentCatalog {
 
 func (a *App) ClearAgentSession(backend string) {
 	a.aiClient.ClearSession(backend)
-	if base, tok := a.hasRemoteAgent(); base != "" {
-		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			_, _ = remoteRPC[any](ctx, base, tok, "ClearAgentSession", backend)
-		}()
+	if base, tok, ws := a.hasRemoteAgent(); base != "" {
+		go a.remoteClearSession(base, tok, ws, backend)
 	}
 }
 
 // RunAgentLookup answers a workspace slash command from the local database
-// scripts. Direct is false when the text should be sent to a CLI.
+// scripts (or the remote agent server when in remote mode). Direct is false
+// when the text should be sent to a CLI.
 func (a *App) RunAgentLookup(query string) ai.AgentLookup {
+	if base, tok, ws := a.hasRemoteAgent(); base != "" {
+		parent := a.ctx
+		if parent == nil {
+			parent = context.Background()
+		}
+		ctx, cancel := context.WithTimeout(parent, 60*time.Second)
+		defer cancel()
+		if res, err := a.remoteRunLookup(ctx, base, tok, ws, query); err == nil && res.Direct {
+			return res
+		}
+		return ai.AgentLookup{}
+	}
 	text, direct, err := a.aiClient.RunLocalRetriever(a.ctx, a.agentWorkspaceDir(), query)
 	if !direct {
 		return ai.AgentLookup{}
@@ -2515,7 +2550,7 @@ func (a *App) RunAgentLookup(query string) ai.AgentLookup {
 
 func (a *App) StreamWorkspacePrompt(streamID, backend, prompt, persona, skill string) error {
 	if a.isRemoteAgentMode() {
-		base, tok := a.hasRemoteAgent()
+		base, tok, ws := a.hasRemoteAgent()
 		if base == "" {
 			err := fmt.Errorf("configure a Remote Agent Server URL in Settings (or switch AccordBible Agents to Local CLI)")
 			a.emitEvent("workspace:event", map[string]string{
@@ -2525,7 +2560,7 @@ func (a *App) StreamWorkspacePrompt(streamID, backend, prompt, persona, skill st
 			})
 			return err
 		}
-		return a.streamRemoteAgent(streamID, base, tok, backend, prompt, persona, skill)
+		return a.streamRemoteAgent(streamID, base, tok, ws, backend, prompt, persona, skill)
 	}
 	err := a.aiClient.StreamWorkspaceCLI(a.ctx, a.agentWorkspaceDir(), backend, prompt, persona, skill, func(kind, content string) {
 		a.emitEvent("workspace:event", map[string]string{

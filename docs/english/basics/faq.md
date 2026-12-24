@@ -30,10 +30,10 @@ AccordBible only enables CLIs that are installed and executable on your system (
 ## Notes & Sync
 
 ### Where are my notes stored?
-All verse, chapter, and book notes plus your global `notepad.md` and topic notes (`~/accordbible/notes/topics/*.md`) are stored as plain Markdown files inside `~/accordbible/notes/` and sync with Google Drive automatically (after saving, on startup, and every minute in the background) as well as manually.
+All verse, chapter, and book notes plus your global `notepad.md` and topic notes (`~/accordbible/agentic-workspace/notes/topics/*.md`) are stored as plain Markdown files inside `~/accordbible/agentic-workspace/notes/` and sync with Google Drive automatically (after saving, on startup, and every minute in the background) as well as manually.
 
 ### What happens if there is a Google Drive sync conflict?
-AccordBible never silently overwrites conflicting edits. If both local and remote versions of a note changed since the last sync, a conflict copy is saved in `~/accordbible/notes/conflicts/` so you can review and merge both versions safely. For step-by-step instructions on creating your Google Client ID and Client Secret, see [Notes, Notepad & Google Drive Sync](../tools/tool_notes_notepad.md#google-drive-two-way-sync).
+AccordBible never silently overwrites conflicting edits. If both local and remote versions of a note changed since the last sync, a conflict copy is saved in `~/accordbible/agentic-workspace/notes/conflicts/` so you can review and merge both versions safely. For step-by-step instructions on creating your Google Client ID and Client Secret, see [Notes, Notepad & Google Drive Sync](../tools/tool_notes_notepad.md#google-drive-two-way-sync).
 
 ---
 

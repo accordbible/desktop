@@ -15,6 +15,8 @@ export type {
     JourneyPin,
     LocationArticle,
     MapPlace,
+    RemoteServerInfo,
+    RemoteWorkspaceSummary,
     StudySearch,
     VerseCompareRow,
     WorkspaceDoc,

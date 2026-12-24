@@ -1,6 +1,6 @@
 # Google Drive Notes Sync — Setup & Troubleshooting
 
-**AccordBible** syncs your personal Markdown notes (`~/accordbible/notes/`) using **your own Google Cloud OAuth 2.0 credentials**. Your notes are stored privately inside your Google Drive **App Data folder** (`drive.appdata`) — AccordBible only accesses files it creates, never your other Drive files.
+**AccordBible** syncs your personal Markdown notes (`~/accordbible/agentic-workspace/notes/`) using **your own Google Cloud OAuth 2.0 credentials**. Your notes are stored privately inside your Google Drive **App Data folder** (`drive.appdata`) — AccordBible only accesses files it creates, never your other Drive files.
 
 This guide covers:
 1. [Quick Reference: Google Cloud Pages & Local Files](#quick-reference-google-cloud-pages--local-files)
@@ -35,9 +35,9 @@ Make sure the **same Google Cloud project** is selected in the top project dropd
 | **Default Redirect URI** | `http://127.0.0.1:33355/auth` | Used during browser sign-in (`127.0.0.1`, not `localhost`, no trailing slash) |
 | **Primary Credentials File** | `~/accordbible/accordbible.json` | Keys: `google_client_id`, `google_client_secret`, optional `google_redirect_uri` |
 | **Legacy Fallback File** | `~/biblemate/biblemateweb.config` | Used only when desktop settings are empty (`config.google_client_id="..."`) |
-| **Saved OAuth Token** | `~/accordbible/notes/.drive-token.json` | Stores access/refresh token (safe to delete to force re-login) |
-| **Sync State File** | `~/accordbible/notes/.drive-sync.json` | Tracks content hashes & `last_sync` timestamp |
-| **Conflict Copies** | `~/accordbible/notes/conflicts/` | Local-only; preserves the losing version if both sides changed |
+| **Saved OAuth Token** | `~/accordbible/agentic-workspace/notes/.drive-token.json` | Stores access/refresh token (safe to delete to force re-login) |
+| **Sync State File** | `~/accordbible/agentic-workspace/notes/.drive-sync.json` | Tracks content hashes & `last_sync` timestamp |
+| **Conflict Copies** | `~/accordbible/agentic-workspace/notes/conflicts/` | Local-only; preserves the losing version if both sides changed |
 
 ---
 
@@ -115,7 +115,7 @@ Use this table to jump straight to the exact Google page for your error:
 | **`Error 400: redirect_uri_mismatch`** — *"Access blocked: This app's request is invalid"* | Existing **Web application** client does not list `http://127.0.0.1:33355/auth` exactly | [Clients](https://console.cloud.google.com/auth/clients) → edit client → **Authorized redirect URIs** |
 | **"This app is blocked"** (no `Advanced` link) | Sensitive scope missing, Workspace/org policy blocks unverified apps, or wrong account | [Data Access](https://console.cloud.google.com/auth/scopes) / use a personal `@gmail.com` / Workspace Admin |
 | **`Error 401: invalid_client`** or `unauthorized_client` | Wrong/deleted Client ID or Client Secret, or mismatched pair | [Clients](https://console.cloud.google.com/auth/clients) → verify or regenerate secret |
-| **`Error 400: invalid_grant`** or sync stops after **7 days** | Refresh token expired (Testing mode expires tokens after 7 days) or revoked | Delete `~/accordbible/notes/.drive-token.json`, reconnect; optionally publish app to **In production** |
+| **`Error 400: invalid_grant`** or sync stops after **7 days** | Refresh token expired (Testing mode expires tokens after 7 days) or revoked | Delete `~/accordbible/agentic-workspace/notes/.drive-token.json`, reconnect; optionally publish app to **In production** |
 | **`403 accessNotConfigured`** — *"Google Drive API has not been used in project..."* | Drive API is disabled on the project that owns this Client ID | [Drive API Library](https://console.cloud.google.com/apis/library/drive.googleapis.com) → **Enable** |
 | **`Stop biblemateweb, or anything else using port 33355`** | Another process is bound to `127.0.0.1:33355` | Stop that process or configure a different `google_redirect_uri` |
 | **Still uses an old/wrong key even after editing** | Stale token or `~/biblemate/biblemateweb.config` fallback overriding expectations | See [§8 Check Credentials & Reset Token](#8-check-which-credentials-are-active) |
@@ -175,7 +175,7 @@ When a Google Cloud OAuth app is in **Testing** mode, Google automatically expir
 
 1. Delete the cached token file:
    ```bash
-   rm -f ~/accordbible/notes/.drive-token.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-token.json
    ```
 2. Reconnect using the **Google Drive** cloud button in **Notes** or **Notepad**.
 3. To prevent this from happening every 7 days, switch your app's **Publishing status** to **In production** on the [Audience](https://console.cloud.google.com/auth/audience) page.
@@ -207,17 +207,17 @@ AccordBible checks credentials in this order:
 
 ## Replacing, Rotating, or Resetting an Existing Key
 
-Your local notes in `~/accordbible/notes/` are **never deleted** when you replace or reset OAuth credentials.
+Your local notes in `~/accordbible/agentic-workspace/notes/` are **never deleted** when you replace or reset OAuth credentials.
 
-1. **(Optional) Back up your notes first** using **Export Notes Zip** in Notes, or copy `~/accordbible/notes/`.
+1. **(Optional) Back up your notes first** using **Export Notes Zip** in Notes, or copy `~/accordbible/agentic-workspace/notes/`.
 2. Update your Client ID & Client Secret in **Settings → Cloud Notes Sync** and click **Save** (or edit `~/accordbible/accordbible.json`).
 3. Remove the old cached token so AccordBible forces a fresh sign-in with the new key:
    ```bash
-   rm -f ~/accordbible/notes/.drive-token.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-token.json
    ```
 4. If you are switching to a **different Google Cloud project** or **different Google account**, also remove the sync state file so AccordBible re-indexes against the new Drive `appDataFolder`:
    ```bash
-   rm -f ~/accordbible/notes/.drive-sync.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-sync.json
    ```
    *(Remember: Drive's `appDataFolder` is isolated per Google Cloud project/app. Notes created under one Google Cloud project are not visible to a Client ID from a different project — keeping the same project preserves existing cloud notes.)*
 5. Restart AccordBible and click the **Google Drive** cloud button to sign in again.
@@ -227,10 +227,10 @@ Your local notes in `~/accordbible/notes/` are **never deleted** when you replac
 ## What Is Synced & Conflict Handling
 
 - **Synced** (inside Drive's hidden `appDataFolder`):
-  - Verse, chapter, and book notes (`~/accordbible/notes/<b>_<c>_<v>.md` ↔ `<b_c_v>.json` + `bible_index.json`)
-  - Global Notepad (`~/accordbible/notes/notepad.md` ↔ `topic_notepad.json`)
-  - Topic notes (`~/accordbible/notes/topics/<name>.md` ↔ `topic_<name>.json`)
+  - Verse, chapter, and book notes (`~/accordbible/agentic-workspace/notes/<b>_<c>_<v>.md` ↔ `<b_c_v>.json` + `bible_index.json`)
+  - Global Notepad (`~/accordbible/agentic-workspace/notes/notepad.md` ↔ `topic_notepad.json`)
+  - Topic notes (`~/accordbible/agentic-workspace/notes/topics/<name>.md` ↔ `topic_<name>.json`)
 - **Not synced**:
-  - `~/accordbible/notes/conflicts/`
-  - Arbitrary `.md` files directly in `~/accordbible/notes/` root that do not match `<b>_<c>_<v>.md` or `notepad.md`
-- **Conflict resolution**: If both local and Drive copies changed since the last sync, the newer copy becomes active and the other copy is saved safely under `~/accordbible/notes/conflicts/`.
+  - `~/accordbible/agentic-workspace/notes/conflicts/`
+  - Arbitrary `.md` files directly in `~/accordbible/agentic-workspace/notes/` root that do not match `<b>_<c>_<v>.md` or `notepad.md`
+- **Conflict resolution**: If both local and Drive copies changed since the last sync, the newer copy becomes active and the other copy is saved safely under `~/accordbible/agentic-workspace/notes/conflicts/`.

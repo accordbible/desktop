@@ -1,6 +1,6 @@
 # 筆記、筆記本與 Google Drive 同步
 
-**同心聖經** 對您的個人研經筆記採用**本地優先（Local-First）**設計：每則筆記都以標準 **Markdown（`.md`）** 檔案儲存在您電腦上的 `~/accordbible/notes/`，並可選用 Google Drive 雙向同步與 `.zip` 備份封存。
+**同心聖經** 對您的個人研經筆記採用**本地優先（Local-First）**設計：每則筆記都以標準 **Markdown（`.md`）** 檔案儲存在您電腦上的 `~/accordbible/agentic-workspace/notes/`，並可選用 Google Drive 雙向同步與 `.zip` 備份封存。
 
 ---
 
@@ -17,7 +17,7 @@
 ### 單節、整章與書卷筆記（`Notes`）
 - **三種範圍**：在目前經文的**單節**、**整章**與**書卷**筆記之間無縫切換。
 - **筆記標記**：已有筆記的經節與書卷會在聖經閱讀器中顯示圖示標記。
-- **搜尋全部筆記**：搜尋 `~/accordbible/notes/` 內的所有筆記檔案，並直接跳轉至對應經文。
+- **搜尋全部筆記**：搜尋 `~/accordbible/agentic-workspace/notes/` 內的所有筆記檔案，並直接跳轉至對應經文。
 - **即時經文連結**：預覽模式下的經文連結點擊後會在聖經窗格開啟。
 
 ### 全局筆記本（`Notepad`）
@@ -27,7 +27,7 @@
 
 ## Google Drive 雙向同步
 
-可選用您自己的 Google Drive OAuth 憑證在多台裝置間同步 `~/accordbible/notes/`。Google 需要 OAuth 2.0 **用戶端 ID（Client ID）**與**用戶端密鑰（Client Secret）**，同心聖經 才能登入您的 Google 帳號並將筆記私密儲存在您的 Google Drive 應用程式專用資料夾中。
+可選用您自己的 Google Drive OAuth 憑證在多台裝置間同步 `~/accordbible/agentic-workspace/notes/`。Google 需要 OAuth 2.0 **用戶端 ID（Client ID）**與**用戶端密鑰（Client Secret）**，同心聖經 才能登入您的 Google 帳號並將筆記私密儲存在您的 Google Drive 應用程式專用資料夾中。
 
 ### 如何建立 Google 用戶端 ID 與用戶端密鑰
 
@@ -56,7 +56,7 @@
 1. 開啟 同心聖經 的**設定**，將上述數值分別貼到 **Google 用戶端 ID** 與 **Google 用戶端密鑰** 後儲存。*（也可在 `~/accordbible/accordbible.json` 中填寫 `google_client_id` 與 `google_client_secret`；若兩者皆空，會退回讀取 `~/biblemate/biblemateweb.config`。`google_redirect_uri` 留空即可，預設使用 `http://127.0.0.1:33355/auth`。）*
 2. 在**筆記**中點擊**連接 Google Drive**（或**同步**按鈕），在瀏覽器中登入 Google 並授予權限。
 3. 隨時點擊**立即同步**（或在儲存筆記後自動執行背景同步）。
-4. **安全的衝突處理**：若本地與雲端在同步前各自被修改，同心聖經 會將衝突複本儲存於 `~/accordbible/notes/conflicts/`，絕不覆蓋您的心血。
+4. **安全的衝突處理**：若本地與雲端在同步前各自被修改，同心聖經 會將衝突複本儲存於 `~/accordbible/agentic-workspace/notes/conflicts/`，絕不覆蓋您的心血。
 
 > **登入網址被封鎖或需排解既有金鑰問題？** 請參閱完整的 [Google Drive 筆記同步 — 設定與疑難排解指南](../integrations/google_drive_sync.md)，內含 Google Cloud 頁面直達連結，以及 `Error 403: access_denied`、`redirect_uri_mismatch`、`invalid_client`、7 天權杖過期（`invalid_grant`）、連接埠 `33355` 衝突與重設金鑰的詳細步驟。
 
@@ -64,5 +64,5 @@
 
 ## `.zip` 備份與匯入
 
-- **匯出筆記 Zip**：透過系統原生儲存對話框將整個 `~/accordbible/notes/` 資料夾打包為 `.zip` 備份。
+- **匯出筆記 Zip**：透過系統原生儲存對話框將整個 `~/accordbible/agentic-workspace/notes/` 資料夾打包為 `.zip` 備份。
 - **匯入筆記封存檔**：從 `.zip` 備份檔還原或合併筆記。

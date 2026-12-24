@@ -12,7 +12,7 @@
 2. **下載與解壓縮**：
    - 自動下載並解壓縮缺少的聖經資料庫、註釋模組、原文詞典、廣播播放清單、預設聖經語音（`NET`、`AHGB`、`BHS5`、`OGNT`）以及代理工作區。
    - 新壓縮檔會先安全解壓縮，再取代舊檔案。
-   - 更新代理工作區時，您的個人**筆記**（`~/accordbible/notes/`）、**設定**（`~/accordbible/accordbible.json`）與自訂 **`data_custom/`** 資料夾都會完整保留。
+   - 更新代理工作區時，您的個人**筆記**（`~/accordbible/agentic-workspace/notes/`）、**設定**（`~/accordbible/accordbible.json`）與自訂 **`data_custom/`** 資料夾都會完整保留。
 3. **既有使用者免重複下載**：若您先前已安裝過 `biblemateweb` 或 `UniqueBible`，在沒有 `.installed_manifest.json` 的情況下，同心聖經 會自動辨識並記錄既有檔案，不會重複下載。
 4. **離線模式**：若無法連線至 GitHub 且本地資料庫已存在，應用程式會直接使用本地檔案正常啟動。
 5. **自訂資料夾**：啟動時會自動建立 `~/accordbible/data_custom/` 下的子目錄，方便您隨時放入自訂模組。
@@ -29,7 +29,7 @@
 |---|---|
 | `~/accordbible/data/` | 核心 SQLite 資料庫（`.bible`、`.clause`、`.commentary`、`.lexicon`、`.book`、`morphology.sqlite`、`images.sqlite`、`vectors/*.db`、`audio/`、`podcast/`） |
 | `~/accordbible/data_custom/` | 您自訂的聖經、註釋、參考書、子句與語音檔案 |
-| `~/accordbible/notes/` | 本地優先的 Markdown 單節、整章、書卷筆記與全局 `notepad.md`（`notes/conflicts/` 存放同步衝突備份） |
+| `~/accordbible/agentic-workspace/notes/` | 本地優先的 Markdown 單節、整章、書卷筆記與全局 `notepad.md`（`notes/conflicts/` 存放同步衝突備份） |
 | `~/accordbible/accordbible.json` | 桌面應用程式偏好設定、書籤、閱讀歷史、經文螢光標記、讀經計畫進度、佈局狀態與 Google Drive 憑證 |
 | `~/accordbible/.installed_manifest.json` | 記錄已安裝的 GitHub 資料庫版本，用於增量更新 |
 | `~/accordbible/biblemateweb.config` | 共用網頁設定（僅當 `biblematedesktop.json` 中的兩個 Google 欄位為空時，才會讀取此處的憑證） |

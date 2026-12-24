@@ -1,6 +1,17 @@
-# AccordBible Agents
+# AccordBible Agents (Desktop)
 
-**AccordBible Agents** is the unified AI workspace in AccordBible (replacing the separate Chat, Partner, Agent, and Studio modes of the web version). Open it anytime from the **robot icon** in the top toolbar, the Left Drawer, or a Tool Pane `+` menu.
+**AccordBible Agents** is the unified AI Bible study workspace in AccordBible Desktop. Open it anytime from the **robot icon** in the top toolbar, the Left Drawer, or a Tool Pane `+` menu.
+
+---
+
+## Two Ways to Run AccordBible Agents on Desktop
+
+Choose your preferred mode under **Settings → AccordBible Agents**:
+
+1. **Local CLI Mode *(Default)*** — Run signed-in AI CLIs (`agy`, `claude`, `grok`, `codex`) directly on this computer inside `~/accordbible/agentic-workspace/`. No separate API key or server is required.
+2. **Remote Agent Server Mode** — Connect AccordBible Desktop to a remote server instead of installing CLIs locally (great for sharing one central workstation or cloud server across Desktop, Web, and Mobile):
+   - **Already have a Pairing URI?** Ask the server owner/developer for the `agentapp://connect?...` Pairing URI (or Server URL + Token) and paste it in **Settings → AccordBible Agents → Remote Agent Server**.
+   - **Want to host your own server?** Follow the setup instructions at **[https://github.com/accordbible/agents](https://github.com/accordbible/agents)** (recommended standalone server, default port `33378`) or see our [Remote Agent Server Setup Guide](remote_agent_server.md). If you already run **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)** (port `9420`), simply add `~/accordbible/agentic-workspace` to it.
 
 ---
 
@@ -64,8 +75,11 @@ While a CLI is running, three collapsible panels stream live progress and collap
 - **Scripture Links**: Clicking any scripture reference in an Agent reply (e.g., `Psalm 121:3–4`) opens it in the Bible pane.
 - **File & Web Links**: Relative file links resolve from `~/accordbible/agentic-workspace/` and open in the built-in workspace file viewer/editor; external URLs open in your default browser.
 - **Workspace Folder Browser (`Saved studies`)**:
-  - Click the **Folder** button to browse `~/accordbible/agentic-workspace/` study files, create new topic notes (defaulting to `~/accordbible/agentic-workspace/notes/topics/`), rename, delete, or export them.
+  - Click the **Folder** button to browse `~/accordbible/agentic-workspace/` (`studies/`, `preferences/`, `notes/`, `images/`, `export/`, `bibles/`), filter files live via **Filter files…**, click any folder row to expand/collapse or any file row to open, create new topic notes, rename, delete, reveal in file manager (local mode), or export.
+  - Folders are ordered by their most recently modified visible item, and items inside each folder are ordered newest-first.
+  - When connected to a **Remote Agent Server**, a **Remote / Local** toggle in the drawer header lets you switch between the remote workspace and your local desktop workspace.
   - Click anywhere outside the file panel (such as the chat or editor area) to close it automatically.
+  - **Updating Skills (`/update-agents`)**: Run `/update-agents` in any CLI backend to download the latest `accordbible-agentic-workspace.zip` and refresh `.agents/`, `.claude/`, `.codex/`, `.grok/`, `.cursor/`, and `preferences/` while preserving your `studies/`, `notes/`, `images/`, `export/`, and `bibles/`.
   - **Edit Mode & Saving**: When editing a Markdown file, clicking **Save** (or pressing `Ctrl + S` / `Cmd + S`) saves your changes and keeps you in edit mode so you can continue writing; click **Read** when you want to switch back to reader mode.
   - **Automatic Note Sync & Live Refresh**: Creating, editing, renaming, or deleting files under `~/accordbible/agentic-workspace/notes/`—whether via the Agents UI or an external Agent CLI—automatically rebuilds the note index, triggers Google Drive sync (showing `Saved and synced!` once synced online), and refreshes open Notes/Notepad tabs and the file browser. You can also click the **Google Drive** cloud button in the **Saved studies** toolbar to sync manually.
 
@@ -81,7 +95,7 @@ While a CLI is running, three collapsible panels stream live progress and collap
 
 ## Instant Local Lookups (No CLI Required)
 
-The quick-action buttons below the conversation—or typing the corresponding `/` command—query your local `~/accordbible/data/` databases instantaneously without invoking an AI CLI:
+Open the top-right **⋮ (More)** menu in the Agents toolbar—or type the corresponding `/` command—to query your local `~/accordbible/data/` databases instantaneously without invoking an AI CLI:
 
 | Command | Example | Action |
 |---|---|---|
@@ -106,10 +120,10 @@ Any prompt that is not one of these local lookups streams from your selected AI 
 
 ## Remote Agent Server (Optional Alternative)
 
-Prefer not to install AI CLIs on this computer (or want to share one central workstation/server across multiple computers)? AccordBible can connect to a **AccordBible Remote Agent Server** (`biblemate-server`) instead of running local CLIs:
+Prefer not to install AI CLIs on this computer (or want to share one central workstation/server across Desktop, Web, and Mobile)? AccordBible Desktop supports the unified **[AccordBible Agents](https://github.com/accordbible/agents)** server (`accordbible-agent-server`, default port `33378`) as well as **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)** (default port `9420`):
 
 1. Open **Settings → AccordBible Agents** and switch from **Local CLI** to **Remote Agent Server**.
-2. Enter your **Remote Agent Server URL** (for example `http://192.168.1.50:33356` or `https://...`) and **Remote Agent Token (optional)**, then click **Save**.
-3. Open **AccordBible Agents**—installed CLIs, personas, and skills on the remote server load automatically and stream live.
+2. Paste a **`Pairing URI`** (`agentapp://connect?url=...&token=...`) and click **Import URI**, or enter your **Remote Agent Server URL** (e.g. `http://192.168.1.50:33378` or `https://...`), optional **Remote Agent Token**, and click **Test & Load** to pick a **Remote Workspace** (`accordbible` auto-selected).
+3. Click **Save**, then open **AccordBible Agents**—installed CLIs, personas, skills, `/bible ...` lookups, and remote workspace files load automatically and stream live.
 
 👉 **Step-by-step server setup guide:** [Remote Agent Server Setup](remote_agent_server.md)

@@ -1,6 +1,6 @@
 # Google Drive 筆記同步 — 設定與疑難排解
 
-**同心聖經（AccordBible）** 使用**您自己的 Google Cloud OAuth 2.0 憑證**來同步個人 Markdown 筆記（`~/accordbible/notes/`）。筆記會私密儲存在您 Google Drive 的**應用程式資料資料夾**（`drive.appdata`）中——同心聖經 只會存取自己建立的檔案，絕不會讀取您的其他 Drive 檔案。
+**同心聖經（AccordBible）** 使用**您自己的 Google Cloud OAuth 2.0 憑證**來同步個人 Markdown 筆記（`~/accordbible/agentic-workspace/notes/`）。筆記會私密儲存在您 Google Drive 的**應用程式資料資料夾**（`drive.appdata`）中——同心聖經 只會存取自己建立的檔案，絕不會讀取您的其他 Drive 檔案。
 
 本指南涵蓋：
 1. [快速參考：Google Cloud 頁面與本地檔案](#快速參考google-cloud-頁面與本地檔案)
@@ -35,9 +35,9 @@
 | **預設重新導向 URI** | `http://127.0.0.1:33355/auth` | 瀏覽器登入回呼網址（必須是 `127.0.0.1`，非 `localhost`，無結尾斜線） |
 | **主要憑證設定檔** | `~/accordbible/accordbible.json` | 欄位：`google_client_id`、`google_client_secret`、選填 `google_redirect_uri` |
 | **舊版備用設定檔** | `~/biblemate/biblemateweb.config` | 僅在桌面版憑證為空時使用（`config.google_client_id="..."`） |
-| **已儲存的 OAuth 權杖** | `~/accordbible/notes/.drive-token.json` | 儲存存取／重新整理權杖（刪除即可強制重新登入） |
-| **同步狀態檔** | `~/accordbible/notes/.drive-sync.json` | 記錄內容雜湊值與 `last_sync` 時間戳記 |
-| **衝突複本資料夾** | `~/accordbible/notes/conflicts/` | 僅存本地；若雙邊皆修改，會保留另一份版本避免遺失 |
+| **已儲存的 OAuth 權杖** | `~/accordbible/agentic-workspace/notes/.drive-token.json` | 儲存存取／重新整理權杖（刪除即可強制重新登入） |
+| **同步狀態檔** | `~/accordbible/agentic-workspace/notes/.drive-sync.json` | 記錄內容雜湊值與 `last_sync` 時間戳記 |
+| **衝突複本資料夾** | `~/accordbible/agentic-workspace/notes/conflicts/` | 僅存本地；若雙邊皆修改，會保留另一份版本避免遺失 |
 
 ---
 
@@ -114,7 +114,7 @@
 | **`Error 400: redirect_uri_mismatch`** — *「存取遭拒：這個應用程式的要求無效」* | 既有的**網頁應用程式**用戶端未列出完全一致的 `http://127.0.0.1:33355/auth` | [用戶端](https://console.cloud.google.com/auth/clients) → 編輯用戶端 → **已授權的重新導向 URI** |
 | **「這個應用程式已遭封鎖」**（沒有「進階」按鈕） | 缺少權限範圍、Workspace 組織政策封鎖未驗證應用程式，或帳號不符 | [資料存取權](https://console.cloud.google.com/auth/scopes) ／ 改用個人 `@gmail.com` ／ 聯絡管理員 |
 | **`Error 401: invalid_client`** 或 `unauthorized_client` | 用戶端 ID 或密鑰錯誤、已刪除或彼此不配對 | [用戶端](https://console.cloud.google.com/auth/clients) → 核對或重新產生密鑰 |
-| **`Error 400: invalid_grant`** 或 **7 天後自動停止同步** | 測試模式的重新整理權杖會在 7 天後過期，或授權已被撤銷 | 刪除 `~/accordbible/notes/.drive-token.json` 後重新登入；或將應用程式發佈為**正式環境** |
+| **`Error 400: invalid_grant`** 或 **7 天後自動停止同步** | 測試模式的重新整理權杖會在 7 天後過期，或授權已被撤銷 | 刪除 `~/accordbible/agentic-workspace/notes/.drive-token.json` 後重新登入；或將應用程式發佈為**正式環境** |
 | **`403 accessNotConfigured`** — *「Google Drive API has not been used in project...」* | 此用戶端 ID 所屬專案尚未啟用 Google Drive API | [Drive API 程式庫](https://console.cloud.google.com/apis/library/drive.googleapis.com) → **啟用** |
 | **`Stop biblemateweb, or anything else using port 33355`** | 其他程式佔用了 `127.0.0.1:33355` | 停止該程式，或設定其他 `google_redirect_uri` |
 | **修改後似乎仍在使用舊金鑰** | 舊權杖快取未清，或受到 `~/biblemate/biblemateweb.config` 備用路徑影響 | 請見 [§8 檢查目前生效的憑證](#8-檢查目前生效的憑證) |
@@ -171,7 +171,7 @@
 
 1. 刪除快取權杖檔：
    ```bash
-   rm -f ~/accordbible/notes/.drive-token.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-token.json
    ```
 2. 在**筆記**或**筆記本**中點擊 **Google Drive** 雲端按鈕重新登入。
 3. 若想永久解決，請前往 [目標對象](https://console.cloud.google.com/auth/audience) 將發佈狀態切換為**正式環境（In production）**。
@@ -203,17 +203,17 @@
 
 ## 更換、輪換或重設既有金鑰
 
-更換或重設 OAuth 憑證**絕不會刪除**您在 `~/accordbible/notes/` 中的本地筆記。
+更換或重設 OAuth 憑證**絕不會刪除**您在 `~/accordbible/agentic-workspace/notes/` 中的本地筆記。
 
-1. *（選用）* 先使用**匯出筆記 Zip** 備份 `~/accordbible/notes/`。
+1. *（選用）* 先使用**匯出筆記 Zip** 備份 `~/accordbible/agentic-workspace/notes/`。
 2. 在**設定 → 雲端筆記同步**更新用戶端 ID 與密鑰並儲存（或編輯 `~/accordbible/accordbible.json`）。
 3. 刪除舊權杖，強制使用新金鑰重新登入：
    ```bash
-   rm -f ~/accordbible/notes/.drive-token.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-token.json
    ```
 4. 若切換至**不同的 Google Cloud 專案**或**不同的 Google 帳號**，請一併刪除同步狀態檔：
    ```bash
-   rm -f ~/accordbible/notes/.drive-sync.json
+   rm -f ~/accordbible/agentic-workspace/notes/.drive-sync.json
    ```
    *（提醒：Drive 的 `appDataFolder` 依 Google Cloud 專案隔離；在舊專案建立的雲端筆記不會出現在新專案下——保留同一個專案即可延續既有雲端筆記。）*
 5. 重啟 同心聖經，點擊 **Google Drive** 雲端按鈕重新登入。
@@ -223,10 +223,10 @@
 ## 同步範圍與衝突處理
 
 - **會同步**（位於 Drive 隱藏的 `appDataFolder`）：
-  - 單節、整章與書卷筆記（`~/accordbible/notes/<b>_<c>_<v>.md` ↔ `<b_c_v>.json` + `bible_index.json`）
-  - 全局筆記本（`~/accordbible/notes/notepad.md` ↔ `topic_notepad.json`）
-  - 主題筆記（`~/accordbible/notes/topics/<name>.md` ↔ `topic_<name>.json`）
+  - 單節、整章與書卷筆記（`~/accordbible/agentic-workspace/notes/<b>_<c>_<v>.md` ↔ `<b_c_v>.json` + `bible_index.json`）
+  - 全局筆記本（`~/accordbible/agentic-workspace/notes/notepad.md` ↔ `topic_notepad.json`）
+  - 主題筆記（`~/accordbible/agentic-workspace/notes/topics/<name>.md` ↔ `topic_<name>.json`）
 - **不會同步**：
-  - `~/accordbible/notes/conflicts/`
-  - 直接放在 `~/accordbible/notes/` 根目錄且不符合 `<b>_<c>_<v>.md` 或 `notepad.md` 的任意 `.md` 檔案
-- **衝突處理**：若本地與雲端在同步前各自被修改，較新的版本會作為作用中筆記，另一份版本會安全儲存在 `~/accordbible/notes/conflicts/`。
+  - `~/accordbible/agentic-workspace/notes/conflicts/`
+  - 直接放在 `~/accordbible/agentic-workspace/notes/` 根目錄且不符合 `<b>_<c>_<v>.md` 或 `notepad.md` 的任意 `.md` 檔案
+- **衝突處理**：若本地與雲端在同步前各自被修改，較新的版本會作為作用中筆記，另一份版本會安全儲存在 `~/accordbible/agentic-workspace/notes/conflicts/`。

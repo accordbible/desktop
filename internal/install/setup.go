@@ -328,9 +328,7 @@ func ensureFolders(req Request) {
 	for _, name := range []string{"lexicons", "commentaries", "audio", "bibles", "books", "clauses", "lookup", "tts"} {
 		_ = os.MkdirAll(filepath.Join(req.CustomDir, name), 0o755)
 	}
-	for _, name := range []string{"notes", "images", "export", "bibles"} {
-		_ = os.MkdirAll(filepath.Join(req.UserDir, name), 0o755)
-	}
+	_ = os.MkdirAll(filepath.Join(req.UserDir, "agentic-workspace", "notes"), 0o755)
 	_ = os.MkdirAll(filepath.Join(req.DataDir, "lookup"), 0o755)
 	_ = os.MkdirAll(filepath.Join(req.DataDir, "tts"), 0o755)
 }
@@ -571,8 +569,9 @@ func syncPodcast(ctx context.Context, req Request, report *Report, emit func(Pro
 
 func syncWorkspace(ctx context.Context, req Request, report *Report, emit func(Progress)) error {
 	wsDir := filepath.Join(req.UserDir, "agentic-workspace")
-	_ = os.MkdirAll(filepath.Join(wsDir, "studies"), 0o755)
-	_ = os.MkdirAll(filepath.Join(wsDir, "images"), 0o755)
+	for _, sub := range []string{"studies", "images", "notes", "export", "bibles"} {
+		_ = os.MkdirAll(filepath.Join(wsDir, sub), 0o755)
+	}
 
 	blobs, err := listBlobs(ctx, workspaceRepo, branchMain)
 	if err != nil {

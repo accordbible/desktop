@@ -3,6 +3,9 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as ai$0 from "./internal/ai/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as db$0 from "./internal/db/models.js";
 
 /**
@@ -82,6 +85,32 @@ export interface MapPlace {
     "name": string;
     "lat": number;
     "lng": number;
+}
+
+/**
+ * RemoteServerInfo matches GET /api/server.
+ */
+export interface RemoteServerInfo {
+    "name": string;
+    "version": string;
+    "backends": ai$0.AgentBackend[] | null;
+    "workspaces": RemoteWorkspaceSummary[] | null;
+}
+
+/**
+ * RemoteWorkspaceSummary matches GET /api/server from accordbible/agents and
+ * remote-agent-server-client-app.
+ */
+export interface RemoteWorkspaceSummary {
+    "id": string;
+    "name": string;
+    "description"?: string;
+    "icon": string;
+    "color": string;
+    "defaultBackend"?: string;
+    "readOnly": boolean;
+    "wildcardRoots": boolean;
+    "roots": string[] | null;
 }
 
 /**

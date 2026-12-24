@@ -58,7 +58,13 @@ Controls how many closest articles or verses are kept for offline fuzzy/phonetic
 
 ### 3. AccordBible Agents
 
-- **Overview**: Explains that **AccordBible Agents** runs through your signed-in **Antigravity**, **Claude Code**, **Grok Build**, or **Codex** CLI—no API key is used. Choose the CLI, a persona, and a skill inside the **Agents** panel.
+- **Local CLI / Remote Agent Server** (`agent_mode`): Choose between running signed-in local CLIs (**Antigravity**, **Claude Code**, **Grok Build**, **Codex**) in `~/accordbible/agentic-workspace/` or connecting to a unified remote agent server ([AccordBible Agents](https://github.com/accordbible/agents) on port `33378` or [Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app) on port `9420`).
+- **Remote Agent settings** (when **Remote Agent Server** is selected):
+  - **Paste Pairing URI** + **Import URI**: Auto-fills URL and token from `agentapp://connect?url=...&token=...` and tests the connection.
+  - **Remote Agent Server URL** (`remote_agent_url`): e.g. `http://192.168.1.50:33378` or `https://...`
+  - **Remote Agent Token (optional)** (`remote_agent_token`): Bearer token sent on HTTP and WebSocket `/events`.
+  - **Remote Workspace** (`remote_agent_workspace`): Workspace ID to target (auto-selects `accordbible` when blank).
+  - **Test & Load**: Verifies server connectivity and loads available workspaces and CLIs.
 - **Agents instructions**: Opens the localized [AccordBible Agents](../agents/README.md) documentation.
 
 ---

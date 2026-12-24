@@ -12,7 +12,7 @@ On every launch (when **Check for library updates on launch** is enabled in Sett
 2. **Download & Unpack**:
    - Missing Bible databases, commentary modules, lexicons, podcast playlists, default Bible audio (`NET`, `AHGB`, `BHS5`, `OGNT`), and the agent workspace are downloaded and unpacked automatically.
    - New archives are unpacked safely before old files are replaced.
-   - Your personal **notes** (`~/accordbible/notes/`), **settings** (`~/accordbible/accordbible.json`), and custom **`data_custom/`** folder are preserved when the agent workspace updates.
+   - Your personal **notes** (`~/accordbible/agentic-workspace/notes/`), **settings** (`~/accordbible/accordbible.json`), and custom **`data_custom/`** folder are preserved when the agent workspace updates.
 3. **Zero Re-Download for Existing Users**: If you already have `~/accordbible/data/` from an earlier AccordBible installation (e.g. `biblemateweb` or `UniqueBible`) without a `.installed_manifest.json`, AccordBible recognizes and records your existing files instead of downloading them again.
 4. **Offline Mode**: If GitHub is unreachable and your local libraries are already present, the application launches immediately using your local files.
 5. **Custom Data Folders**: Subdirectories under `~/accordbible/data_custom/` are created automatically on startup so you can drop in your own modules anytime.
@@ -29,7 +29,7 @@ By default, AccordBible stores all data, notes, and configuration under `~/accor
 |---|---|
 | `~/accordbible/data/` | Core SQLite databases (`.bible`, `.clause`, `.commentary`, `.lexicon`, `.book`, `morphology.sqlite`, `images.sqlite`, `vectors/*.db`, `audio/`, `podcast/`) |
 | `~/accordbible/data_custom/` | Your own custom Bibles, commentaries, reference books, clauses, and audio |
-| `~/accordbible/notes/` | Local-first Markdown verse, chapter, and book notes + global `notepad.md` (`notes/topics/` stores topic notes; `notes/conflicts/` stores sync conflict copies) |
+| `~/accordbible/agentic-workspace/notes/` | Local-first Markdown verse, chapter, and book notes + global `notepad.md` (`notes/topics/` stores topic notes; `notes/conflicts/` stores sync conflict copies) |
 | `~/accordbible/accordbible.json` | Desktop application preferences, bookmarks, reading history, verse highlights, reading plan progress, layout state, and Google Drive credentials |
 | `~/accordbible/.installed_manifest.json` | Recorded GitHub library versions for incremental updates |
 | `~/accordbible/biblemateweb.config` | Shared web configuration (Google Drive reads client credentials from here only if the fields in `biblematedesktop.json` are empty) |

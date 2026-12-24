@@ -65,4 +65,4 @@ AccordBible shines when you combine its **two-pane workspace**, **synced tabs**,
    - `/summary Romans 8`
    - `/analysis Romans`
 3. Highlight a verse or paragraph in the Bible pane and click **Quote in Agents** on the **Selection Action Bar** to send exact Scripture context to your connected CLI (`agy`, `claude`, `grok`, or `codex`).
-4. Save valuable AI outputs directly into `~/accordbible/notes/topics/` — they stay local-first as plain Markdown and automatically sync if Google Drive sync is configured.
+4. Save valuable AI outputs directly into `~/accordbible/agentic-workspace/notes/topics/` — they stay local-first as plain Markdown and automatically sync if Google Drive sync is configured.

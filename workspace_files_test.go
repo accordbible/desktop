@@ -5,37 +5,57 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestWorkspaceTreeAndEdit(t *testing.T) {
 	root := t.TempDir()
-	study := filepath.Join(root, "biblemate")
+	study := filepath.Join(root, "studies")
 	if err := os.MkdirAll(study, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(study, "2026-hope.md"), []byte("# Hope\n\nA study."), 0o644); err != nil {
+	studyFile := filepath.Join(study, "2026-hope.md")
+	if err := os.WriteFile(studyFile, []byte("# Hope\n\nA study."), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "docs", "guide.md"), []byte("guide"), 0o644); err != nil {
+	docsFile := filepath.Join(root, "docs", "guide.md")
+	if err := os.WriteFile(docsFile, []byte("guide"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(root, "preferences"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	prefFile := filepath.Join(root, "preferences", "bible.md")
+	if err := os.WriteFile(prefFile, []byte("NET"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Make studyFile the newest edited item so studies sorts on top.
+	old := time.Unix(1700000000, 0)
+	newer := time.Unix(1700000100, 0)
+	_ = os.Chtimes(docsFile, old, old)
+	_ = os.Chtimes(prefFile, old, old)
+	_ = os.Chtimes(studyFile, newer, newer)
+
 	nodes := listWorkspaceTree(root)
-	if len(nodes) == 0 || nodes[0].ID != "biblemate" {
+	if len(nodes) != 3 || nodes[0].ID != "studies" {
 		t.Fatalf("tree = %+v", nodes)
 	}
-	doc, err := readWorkspaceDoc(root, "biblemate/2026-hope.md")
+	doc, err := readWorkspaceDoc(root, "studies/2026-hope.md")
 	if err != nil || !strings.Contains(doc.Text, "A study.") {
 		t.Fatalf("read = %+v %v", doc, err)
 	}
-	if err := saveWorkspaceMarkdown(root, "biblemate/2026-hope.md", "# Hope\n\nEdited."); err != nil {
+	if err := saveWorkspaceMarkdown(root, "studies/2026-hope.md", "# Hope\n\nEdited."); err != nil {
 		t.Fatal(err)
 	}
-	doc, err = readWorkspaceDoc(root, "biblemate/2026-hope.md")
+	doc, err = readWorkspaceDoc(root, "studies/2026-hope.md")
 	if err != nil || !strings.Contains(doc.Text, "Edited.") {
 		t.Fatalf("saved = %+v %v", doc, err)
+	}
+	if err := saveWorkspaceMarkdown(root, "preferences/bible.md", "KJV"); err != nil {
+		t.Fatalf("preferences should be editable: %v", err)
 	}
 	if err := saveWorkspaceMarkdown(root, "docs/guide.md", "no"); err == nil {
 		t.Fatal("docs should stay read-only")

@@ -128,6 +128,7 @@ export interface UserSettings {
     "agent_mode": string;
     "remote_agent_url": string;
     "remote_agent_token": string;
+    "remote_agent_workspace": string;
     "shortcuts": { [_ in string]?: string } | null;
     "tabs_state": { [_ in string]?: any } | null;
 }

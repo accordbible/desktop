@@ -402,6 +402,14 @@ export function GetReadingPlan(): $CancellablePromise<{ [_ in string]?: string[]
     return $Call.ByID(733943602);
 }
 
+/**
+ * GetRemoteServerInfo connects to an accordbible/agents or remote-agent-server-client-app
+ * server and returns its metadata, available CLIs, and exposed workspaces.
+ */
+export function GetRemoteServerInfo(baseURL: string, token: string): $CancellablePromise<$models.RemoteServerInfo> {
+    return $Call.ByID(3518305490, baseURL, token);
+}
+
 export function GetResources(): $CancellablePromise<{ [_ in string]?: any } | null> {
     return $Call.ByID(2167352808);
 }
@@ -479,6 +487,14 @@ export function GetWordStudy(query: string): $CancellablePromise<db$0.WordStudyR
 
 export function GetWorkspaceBackends(): $CancellablePromise<{ [_ in string]?: string } | null> {
     return $Call.ByID(1393999437);
+}
+
+/**
+ * GetWorkspaceFileSource tells the UI whether the Files panel is currently browsing
+ * the remote agent server workspace or local desktop workspace files.
+ */
+export function GetWorkspaceFileSource(): $CancellablePromise<{ [_ in string]?: any } | null> {
+    return $Call.ByID(423266495);
 }
 
 export function GetXrefs(bible: string, b: number, c: number, v: number, query: string): $CancellablePromise<{ [_ in string]?: any } | null> {
@@ -637,7 +653,7 @@ export function PrintHTML(html: string): $CancellablePromise<void> {
 
 /**
  * ReadAgentFileLink opens a path from an Agents reply in the same reader as the file tree.
- * A relative path starts at ~/biblemate. An absolute path or a file URL names the file itself.
+ * A relative path starts at ~/accordbible/agentic-workspace (or the remote workspace when active).
  */
 export function ReadAgentFileLink(href: string): $CancellablePromise<$models.WorkspaceDoc> {
     return $Call.ByID(1543782072, href);
@@ -696,7 +712,8 @@ export function RevealWorkspaceFile(rel: string): $CancellablePromise<void> {
 
 /**
  * RunAgentLookup answers a workspace slash command from the local database
- * scripts. Direct is false when the text should be sent to a CLI.
+ * scripts (or the remote agent server when in remote mode). Direct is false
+ * when the text should be sent to a CLI.
  */
 export function RunAgentLookup(query: string): $CancellablePromise<ai$0.AgentLookup> {
     return $Call.ByID(2197892369, query);
@@ -787,6 +804,13 @@ export function SearchNotes(query: string): $CancellablePromise<notes$0.NoteHit[
 
 export function SetFullscreen(on: boolean): $CancellablePromise<void> {
     return $Call.ByID(4058253674, on);
+}
+
+/**
+ * SetWorkspaceFileSource switches the AI Files panel between "remote" and "local".
+ */
+export function SetWorkspaceFileSource(mode: string): $CancellablePromise<{ [_ in string]?: any } | null> {
+    return $Call.ByID(3585107723, mode);
 }
 
 /**

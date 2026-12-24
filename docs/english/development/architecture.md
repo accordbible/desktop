@@ -21,7 +21,7 @@ flowchart LR
     Main --> HTTP["Optional Local HTTP API<br/>(127.0.0.1:33355)"]
     HTTP --> API["internal/api<br/>(Triple-Colon Query Engine)"]
     DB --> SQLite[("~/accordbible/data & data_custom")]
-    Notes --> LocalMD[("~/accordbible/notes/*.md")]
+    Notes --> LocalMD[("~/accordbible/agentic-workspace/notes/*.md")]
 ```
 
 ---
@@ -49,9 +49,9 @@ flowchart LR
 - `/dbimage/` — Image blobs extracted on demand from `images.sqlite`
 
 ### 4. Local-First Notes & Optional Google Drive Sync (`internal/notes/`)
-- Notes are **always** written immediately as plain Markdown (`.md`) files under `~/accordbible/notes/` — completely functional offline and with zero cloud setup.
+- Notes are **always** written immediately as plain Markdown (`.md`) files under `~/accordbible/agentic-workspace/notes/` — completely functional offline and with zero cloud setup.
 - Optional two-way Google Drive sync (`drive.go`, `drive_google.go`) layers on top using the user's own OAuth 2.0 credentials and Drive's hidden `appDataFolder` (`drive.appdata` scope).
-- Conflicts never overwrite data: the newer copy becomes active and the losing version is saved in `~/accordbible/notes/conflicts/`. See [Google Drive Notes Sync](../integrations/google_drive_sync.md).
+- Conflicts never overwrite data: the newer copy becomes active and the losing version is saved in `~/accordbible/agentic-workspace/notes/conflicts/`. See [Google Drive Notes Sync](../integrations/google_drive_sync.md).
 
 ### 5. Single-Instance Lock, Deep Links & Local HTTP API
 - `main.go` enforces single-instance routing and handles OS URL opens for `accordbible://` links, forwarding them to the active window via `AcceptDeepLink` / `AcceptDeepLinkArgs`.

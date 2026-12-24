@@ -1,6 +1,6 @@
 # 笔记、笔记本与 Google Drive 同步
 
-**同心圣经** 对您的个人研经笔记采用**本地优先（Local-First）**设计：每条笔记都以标准 **Markdown（`.md`）** 文件存储在您电脑上的 `~/accordbible/notes/`，并可选用 Google Drive 双向同步与 `.zip` 备份归档。
+**同心圣经** 对您的个人研经笔记采用**本地优先（Local-First）**设计：每条笔记都以标准 **Markdown（`.md`）** 文件存储在您电脑上的 `~/accordbible/agentic-workspace/notes/`，并可选用 Google Drive 双向同步与 `.zip` 备份归档。
 
 ---
 
@@ -17,7 +17,7 @@
 ### 单节、整章与书卷笔记（`Notes`）
 - **三种范围**：在当前经文的**单节**、**整章**与**书卷**笔记之间无缝切换。
 - **笔记标记**：已有笔记的经节与书卷会在圣经阅读器中显示图标标记。
-- **搜索全部笔记**：搜索 `~/accordbible/notes/` 内的所有笔记文件，并直接跳转至对应经文。
+- **搜索全部笔记**：搜索 `~/accordbible/agentic-workspace/notes/` 内的所有笔记文件，并直接跳转至对应经文。
 - **实时经文链接**：预览模式下的经文链接点击后会在圣经窗格打开。
 
 ### 全局笔记本（`Notepad`）
@@ -27,7 +27,7 @@
 
 ## Google Drive 双向同步
 
-可选用您自己的 Google Drive OAuth 凭据在多台设备间同步 `~/accordbible/notes/`。Google 需要 OAuth 2.0 **客户端 ID（Client ID）**与**客户端密钥（Client Secret）**，同心圣经 才能登录您的 Google 账号并将笔记私密保存在您的 Google Drive 应用专用文件夹中。
+可选用您自己的 Google Drive OAuth 凭据在多台设备间同步 `~/accordbible/agentic-workspace/notes/`。Google 需要 OAuth 2.0 **客户端 ID（Client ID）**与**客户端密钥（Client Secret）**，同心圣经 才能登录您的 Google 账号并将笔记私密保存在您的 Google Drive 应用专用文件夹中。
 
 ### 如何创建 Google 客户端 ID 与客户端密钥
 
@@ -56,7 +56,7 @@
 1. 打开 同心圣经 的**设置**，将上述值分别粘贴到 **Google 客户端 ID** 与 **Google 客户端密钥** 后保存。*（也可在 `~/accordbible/accordbible.json` 中填写 `google_client_id` 与 `google_client_secret`；若两者均为空，会回退读取 `~/biblemate/biblemateweb.config`。`google_redirect_uri` 留空即可，默认使用 `http://127.0.0.1:33355/auth`。）*
 2. 在**笔记**中点击**连接 Google Drive**（或**同步**按钮），在浏览器中登录 Google 并授予权限。
 3. 随时点击**立即同步**（或在保存笔记后自动执行后台同步）。
-4. **安全的冲突处理**：若本地与云端在同步前各自被修改，同心圣经 会将冲突副本保存于 `~/accordbible/notes/conflicts/`，绝不覆盖您的心血。
+4. **安全的冲突处理**：若本地与云端在同步前各自被修改，同心圣经 会将冲突副本保存于 `~/accordbible/agentic-workspace/notes/conflicts/`，绝不覆盖您的心血。
 
 > **登录网址被拦截或需排查既有密钥问题？** 请参阅完整的 [Google Drive 笔记同步 — 设置与故障排除指南](../integrations/google_drive_sync.md)，内含 Google Cloud 页面直达链接，以及 `Error 403: access_denied`、`redirect_uri_mismatch`、`invalid_client`、7 天令牌过期（`invalid_grant`）、端口 `33355` 冲突与重置密钥的详细步骤。
 
@@ -64,5 +64,5 @@
 
 ## `.zip` 备份与导入
 
-- **导出笔记 Zip**：通过系统原生保存对话框将整个 `~/accordbible/notes/` 文件夹打包为 `.zip` 备份。
+- **导出笔记 Zip**：通过系统原生保存对话框将整个 `~/accordbible/agentic-workspace/notes/` 文件夹打包为 `.zip` 备份。
 - **导入笔记归档**：从 `.zip` 备份文件还原或合并笔记。

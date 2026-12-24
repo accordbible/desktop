@@ -1,6 +1,6 @@
 # Notes, Notepad & Google Drive Sync
 
-**AccordBible** takes a **local-first** approach to your personal study notes: every note is stored as a standard **Markdown (`.md`)** file on your own computer in `~/accordbible/notes/`, with optional two-way Google Drive sync and `.zip` backup archives.
+**AccordBible** takes a **local-first** approach to your personal study notes: every note is stored as a standard **Markdown (`.md`)** file on your own computer in `~/accordbible/agentic-workspace/notes/`, with optional two-way Google Drive sync and `.zip` backup archives.
 
 ---
 
@@ -22,10 +22,10 @@ Your insights, sermon outlines, and devotional reflections belong to you:
 - **Quick Save Shortcut**: Press `Ctrl + S` (Windows/Linux) or `Cmd + S` (macOS) while editing to save without leaving the editor.
 
 ### Global Notepad & Multiple Topic Notes (`Notepad`)
-- **Default Notepad (`notepad.md`)**: A persistent, general-purpose Markdown scratchpad (`~/accordbible/notes/notepad.md`) for quick study notes or pasting quotes from AccordBible Agents and the Bible reader.
-- **Multiple Topic Notes (`~/accordbible/notes/topics/*.md`)**: Click **Add Note** (`note_add`) in the Notepad toolbar to create separate topical Markdown files (for example `faith.md` or `prayer.md`) inside `~/accordbible/notes/topics/`.
+- **Default Notepad (`notepad.md`)**: A persistent, general-purpose Markdown scratchpad (`~/accordbible/agentic-workspace/notes/notepad.md`) for quick study notes or pasting quotes from AccordBible Agents and the Bible reader.
+- **Multiple Topic Notes (`~/accordbible/agentic-workspace/notes/topics/*.md`)**: Click **Add Note** (`note_add`) in the Notepad toolbar to create separate topical Markdown files (for example `faith.md` or `prayer.md`) inside `~/accordbible/agentic-workspace/notes/topics/`.
 - **Topics Drawer**: Click **Topics** to browse, filter, and switch between `Notepad` and all saved topic notes.
-- **Manage & Export**: Delete individual topic notes from the toolbar (or use **Clear notepad** in the menu for `notepad.md`). **Save as** in Notepad/Topics defaults to `~/accordbible/notes/topics/`.
+- **Manage & Export**: Delete individual topic notes from the toolbar (or use **Clear notepad** in the menu for `notepad.md`). **Save as** in Notepad/Topics defaults to `~/accordbible/agentic-workspace/notes/topics/`.
 - **Quick Save Shortcut**: Press `Ctrl + S` / `Cmd + S` to save at any time.
 
 ---
@@ -36,12 +36,12 @@ Optionally synchronize your notes across devices using your own Google Drive OAu
 
 ### What Is Synced (and What Is Not)
 - **Synced**:
-  - **Verse, Chapter, and Book notes** (`~/accordbible/notes/<b>_<c>_<v>.md`, stored on Drive as `<b_c_v>.json` alongside `bible_index.json` for compatibility with AccordBible Web).
-  - **Global Notepad** (`~/accordbible/notes/notepad.md`, stored on Drive as `topic_notepad.json`).
-  - **Topic notes** (`~/accordbible/notes/topics/<name>.md`, stored on Drive as `topic_<name>.json`).
+  - **Verse, Chapter, and Book notes** (`~/accordbible/agentic-workspace/notes/<b>_<c>_<v>.md`, stored on Drive as `<b_c_v>.json` alongside `bible_index.json` for compatibility with AccordBible Web).
+  - **Global Notepad** (`~/accordbible/agentic-workspace/notes/notepad.md`, stored on Drive as `topic_notepad.json`).
+  - **Topic notes** (`~/accordbible/agentic-workspace/notes/topics/<name>.md`, stored on Drive as `topic_<name>.json`).
 - **Not Synced**:
-  - Local conflict copies in `~/accordbible/notes/conflicts/`.
-  - Arbitrary `.md` files placed directly in `~/accordbible/notes/` root that do not match `<b>_<c>_<v>.md` or `notepad.md` (place topical study notes in `~/accordbible/notes/topics/` so they sync).
+  - Local conflict copies in `~/accordbible/agentic-workspace/notes/conflicts/`.
+  - Arbitrary `.md` files placed directly in `~/accordbible/agentic-workspace/notes/` root that do not match `<b>_<c>_<v>.md` or `notepad.md` (place topical study notes in `~/accordbible/agentic-workspace/notes/topics/` so they sync).
 
 ### When Sync Runs
 Once Google Drive is connected, syncing works **both automatically and manually**:
@@ -53,7 +53,7 @@ Once Google Drive is connected, syncing works **both automatically and manually*
 ### Save Notifications & Offline Behavior
 - **Local-First**: Saving always writes to disk immediately and shows **`Saved!`**, even when offline or before Google Drive is configured.
 - **Sync Confirmation**: When Google Drive is connected and online, once the background sync completes without errors you will also see **`Saved and synced!`**.
-- **Safe Conflict Handling**: If both local and remote copies of a note changed independently since the last sync, AccordBible keeps the newer copy as the active note and saves the other version in `~/accordbible/notes/conflicts/` so nothing is ever lost.
+- **Safe Conflict Handling**: If both local and remote copies of a note changed independently since the last sync, AccordBible keeps the newer copy as the active note and saves the other version in `~/accordbible/agentic-workspace/notes/conflicts/` so nothing is ever lost.
 
 ### How to Create a Google Client ID & Client Secret
 
@@ -89,5 +89,5 @@ Once Google Drive is connected, syncing works **both automatically and manually*
 
 ## `.zip` Backup & Import
 
-- **Export Notes Zip**: Package your entire `~/accordbible/notes/` folder into a `.zip` archive via the native OS Save dialog.
+- **Export Notes Zip**: Package your entire `~/accordbible/agentic-workspace/notes/` folder into a `.zip` archive via the native OS Save dialog.
 - **Import Notes Archive**: Restore or merge notes from a `.zip` backup archive.

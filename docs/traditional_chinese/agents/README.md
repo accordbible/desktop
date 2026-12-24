@@ -1,15 +1,26 @@
-# 同心聖經 代理
+# 同心聖經 代理（桌面版）
 
-**同心聖經 代理**是 同心聖經 中的統一 AI 工作區（整合並取代了網頁版的 Chat、Partner、Agent 與 Studio 模式）。隨時可從頂部工具列的**機器人圖示**、左側抽屜或工具窗格 `+` 選單開啟。
+**同心聖經 代理**是同心聖經桌面版的統一 AI 研經工作區。隨時可從頂部工具列的**機器人圖示**、左側抽屜或工具窗格 `+` 選單開啟。
+
+---
+
+## 桌面版使用代理的兩種方式
+
+在 **設定 → 同心聖經代理（AccordBible Agents）** 中可自由切換以下模式：
+
+1. **本機 CLI 模式 *（預設）*** — 直接在本機執行已登入的 AI CLI（`agy`、`claude`、`grok`、`codex`），於 `~/accordbible/agentic-workspace/` 內運作，無需另設 API 金鑰或伺服器。
+2. **遠端代理伺服器模式（Remote Agent Server）** — 無需在本機安裝 CLI，可連線至集中式電腦或雲端伺服器（桌面版、網頁版與行動版共用同一套代理與研究檔案）：
+   - **已有配對連結（Pairing URI）？** 向伺服器管理者／開發者取得 `agentapp://connect?...` 配對連結（或伺服器網址 + Token），貼上至 **設定 → 同心聖經代理 → Remote Agent Server** 即可連線。
+   - **想自行架設遠端代理伺服器？** 請依照 **[https://github.com/accordbible/agents](https://github.com/accordbible/agents)** 的安裝與啟動說明架設獨立伺服器（預設連接埠 `33378`），或參閱 [遠端代理伺服器設定指南](remote_agent_server.md)。若您已執行 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（連接埠 `9420`），直接將 `~/accordbible/agentic-workspace` 加入現有工作區即可。
 
 ---
 
 ## 對研經的影響
 
-無需將經文複製貼上到缺少上下文的瀏覽器聊天視窗，**同心聖經 代理**直接在您的 `~/accordbible/` 研經目錄內運作：
-- **免額外 API 金鑰**：直接使用您本機已登入的 AI CLI（`agy`、`claude`、`grok`、`codex`）。
+無需將經文複製貼上到缺少上下文的瀏覽器聊天視窗，**同心聖經 代理**直接在您的 `~/accordbible/agentic-workspace/` 研經目錄內運作：
+- **免額外 API 金鑰**：直接使用您本機（或遠端伺服器）已登入的 AI CLI（`agy`、`claude`、`grok`、`codex`）。
 - **可點擊經文的回覆**：AI 回覆中的每處經文引用皆可點擊，直接在聖經窗格開啟。
-- **感知工作區**：代理能讀寫 `~/accordbible/` 中的 Markdown 研經檔案、套用 同心聖經 的角色與技能，並將 AI 推理與即時本地資料庫查詢結合。
+- **感知工作區**：代理能讀寫 `~/accordbible/agentic-workspace/` 中的 Markdown 研經檔案（研究報告儲存於 `studies/`）、套用同心聖經的角色與技能，並可透過頂部工具列右側 **⋮（更多）** 選單或 `/` 指令即時查詢本地資料庫。
 
 ---
 
@@ -102,10 +113,10 @@
 
 ## 遠端代理伺服器（選用替代方案）
 
-如果您不想在這台電腦安裝本地 AI CLI，或希望多台電腦共用同一部主力工作站／雲端伺服器，同心聖經 支援改用 **同心聖經 遠端代理伺服器**（`biblemate-server`）：
+如果您不想在這台電腦安裝本地 AI CLI，或希望多台電腦、手機與瀏覽器共用同一部主力工作站／雲端伺服器，同心聖經桌面版支援透過統一協定連線至 **[AccordBible Agents](https://github.com/accordbible/agents)**（`accordbible-agent-server`，預設連接埠 `33378`）或 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（預設連接埠 `9420`）：
 
 1. 開啟 **設定 → 同心聖經 代理**，將模式由 **本機 CLI** 切換為 **遠端代理伺服器**。
-2. 填入 **遠端代理伺服器網址**（例如 `http://192.168.1.50:33356` 或 `https://...`）與 **遠端代理權杖（選填）**，然後點擊**儲存**。
-3. 開啟 **同心聖經 代理** 面板，即可直接載入並即時串流遠端伺服器上已登入的 CLI、角色設定（Personas）與技能（Skills）。
+2. 貼上 **`Pairing URI`**（`agentapp://connect?url=...&token=...`）並點擊 **Import URI**，或手動填入 **遠端代理伺服器網址**（例如 `http://192.168.1.50:33378` 或 `https://...`）與 **遠端代理權杖（選填）**，點擊 **Test & Load** 選擇 **Remote Workspace**（預設自動選擇 `accordbible`），然後點擊**儲存**。
+3. 開啟 **同心聖經 代理** 面板，即可直接載入並即時串流遠端伺服器上已登入的 CLI、角色設定（Personas）、技能（Skills）、`/` 快速查詢與遠端工作區檔案（支援 **Remote / Local** 切換）。
 
 👉 **詳細架設教學：** [遠端代理伺服器設定指南](remote_agent_server.md)

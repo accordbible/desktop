@@ -485,6 +485,33 @@
             @update:model-value="store.settings.agent_mode = $event"
           />
           <div v-if="(store.settings.agent_mode || 'local') === 'remote'" class="row q-col-gutter-sm q-mt-xs">
+            <div class="col-12 text-caption text-grey-6">
+              {{ store.t('Connect to AccordBible Agent Server (port 33378) or Remote Agent Server & Client App (port 9420).') }}
+            </div>
+            <div class="col-12 col-sm-8">
+              <q-input
+                v-model="pairingUriInput"
+                dense
+                outlined
+                clearable
+                autocomplete="off"
+                :label="store.t('Paste Pairing URI (optional)')"
+                placeholder="agentapp://connect?url=http://...&token=..."
+              />
+            </div>
+            <div class="col-12 col-sm-4">
+              <q-btn
+                outline
+                dense
+                no-caps
+                color="primary"
+                class="full-width"
+                icon="qr_code_2"
+                :label="store.t('Import URI')"
+                :disable="!String(pairingUriInput || '').trim()"
+                @click="importPairingUri"
+              />
+            </div>
             <div class="col-12 col-sm-6">
               <q-input
                 v-model="store.settings.remote_agent_url"
@@ -493,7 +520,7 @@
                 clearable
                 autocomplete="off"
                 :label="store.t('Remote Agent Server URL')"
-                placeholder="http://192.168.1.x:33356 or https://..."
+                placeholder="http://192.168.1.x:33378 or https://..."
               />
             </div>
             <div class="col-12 col-sm-6">
@@ -509,6 +536,48 @@
                   <q-icon :name="showRemoteToken ? 'visibility_off' : 'visibility'" class="cursor-pointer" @click="showRemoteToken = !showRemoteToken" />
                 </template>
               </q-input>
+            </div>
+            <div class="col-12 col-sm-8">
+              <q-select
+                v-if="remoteWorkspaces.length > 0"
+                v-model="store.settings.remote_agent_workspace"
+                :options="remoteWorkspaces"
+                option-value="id"
+                option-label="label"
+                emit-value
+                map-options
+                dense
+                outlined
+                clearable
+                :label="store.t('Remote Workspace')"
+              />
+              <q-input
+                v-else
+                v-model="store.settings.remote_agent_workspace"
+                dense
+                outlined
+                clearable
+                autocomplete="off"
+                :label="store.t('Remote Workspace ID (auto if blank)')"
+                placeholder="accordbible"
+              />
+            </div>
+            <div class="col-12 col-sm-4">
+              <q-btn
+                outline
+                dense
+                no-caps
+                color="secondary"
+                class="full-width"
+                icon="sync"
+                :loading="remoteCheckLoading"
+                :disable="!String(store.settings.remote_agent_url || '').trim()"
+                :label="store.t('Test & Load')"
+                @click="testRemoteServer"
+              />
+            </div>
+            <div v-if="remoteCheckStatus" class="col-12 text-caption" :class="remoteCheckOk ? 'text-positive' : 'text-negative'">
+              {{ remoteCheckStatus }}
             </div>
           </div>
         </div>
@@ -752,6 +821,89 @@ const showGoogleId = ref(false)
 const showGoogleSecret = ref(false)
 const showRemoteToken = ref(false)
 const showDevToken = ref(false)
+const pairingUriInput = ref('')
+const remoteWorkspaces = ref<{ id: string; label: string }[]>([])
+const remoteCheckLoading = ref(false)
+const remoteCheckStatus = ref('')
+const remoteCheckOk = ref(false)
+
+function resetRemoteCheckState() {
+  remoteWorkspaces.value = []
+  remoteCheckStatus.value = ''
+  remoteCheckOk.value = false
+}
+
+watch(
+  () => [store.settings.agent_mode, store.settings.remote_agent_url] as const,
+  ([mode, nextUrl], [prevMode, prevUrl]) => {
+    const cleanNext = String(nextUrl || '').trim()
+    const cleanPrev = String(prevUrl || '').trim()
+    if (mode !== prevMode || cleanNext !== cleanPrev) {
+      resetRemoteCheckState()
+      if (!cleanNext) {
+        store.settings.remote_agent_workspace = ''
+      }
+    }
+  },
+)
+
+function parsePairingURI(raw: string): { url: string; token: string } | null {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return null
+  try {
+    const u = new URL(trimmed)
+    const targetUrl = String(u.searchParams.get('url') || '').trim().replace(/\/+$/, '')
+    if (!targetUrl) return null
+    return { url: targetUrl, token: String(u.searchParams.get('token') || '').trim() }
+  } catch {
+    return null
+  }
+}
+
+async function testRemoteServer() {
+  const url = String(store.settings.remote_agent_url || '').trim().replace(/\/+$/, '')
+  const token = String(store.settings.remote_agent_token || '').trim()
+  if (!url) return
+  remoteCheckLoading.value = true
+  remoteCheckStatus.value = ''
+  try {
+    const info = await callGo<{
+      name: string
+      backends?: { id: string; label: string; available: boolean }[]
+      workspaces?: { id: string; name: string; icon?: string }[]
+    }>('GetRemoteServerInfo', url, token)
+    const list = (info?.workspaces || []).map((w) => ({
+      id: w.id,
+      label: `${w.icon ? w.icon + ' ' : ''}${w.name} (${w.id})`,
+    }))
+    remoteWorkspaces.value = list
+    if (!store.settings.remote_agent_workspace && list.length > 0) {
+      const preferred = list.find((w) => w.id === 'accordbible') || list[0]
+      store.settings.remote_agent_workspace = preferred.id
+    }
+    const avail = (info?.backends || []).filter((b) => b.available).map((b) => b.label)
+    remoteCheckOk.value = true
+    remoteCheckStatus.value = `Connected to ${info?.name || url} — ${list.length} workspace(s), CLIs: ${avail.length ? avail.join(', ') : 'none'}`
+  } catch (err: any) {
+    remoteCheckOk.value = false
+    remoteCheckStatus.value = err?.message || String(err)
+  } finally {
+    remoteCheckLoading.value = false
+  }
+}
+
+async function importPairingUri() {
+  const parsed = parsePairingURI(pairingUriInput.value)
+  if (!parsed) {
+    remoteCheckOk.value = false
+    remoteCheckStatus.value = 'Invalid Pairing URI (expected agentapp://connect?url=...&token=...)'
+    return
+  }
+  store.settings.remote_agent_url = parsed.url
+  store.settings.remote_agent_token = parsed.token
+  pairingUriInput.value = ''
+  await testRemoteServer()
+}
 const devTokenState = ref<'idle' | 'ok' | 'err'>('idle')
 const devTokenError = ref('')
 
@@ -1043,7 +1195,12 @@ function restore() {
 watch(
   () => store.settingsDialogOpen,
   (open) => {
-    if (open) snapshot = JSON.parse(JSON.stringify(store.settings))
+    if (open) {
+      snapshot = JSON.parse(JSON.stringify(store.settings))
+      if ((store.settings.agent_mode || 'local') !== 'remote' || !String(store.settings.remote_agent_url || '').trim()) {
+        resetRemoteCheckState()
+      }
+    }
   },
 )
 
@@ -1084,6 +1241,11 @@ async function saveAndClose() {
     store.settings.developer_data_token = String(store.settings.developer_data_token || '').trim()
     store.settings.remote_agent_url = String(store.settings.remote_agent_url || '').trim()
     store.settings.remote_agent_token = String(store.settings.remote_agent_token || '').trim()
+    store.settings.remote_agent_workspace = String(store.settings.remote_agent_workspace || '').trim()
+    if ((store.settings.agent_mode || 'local') !== 'remote' || !store.settings.remote_agent_url) {
+      if (!store.settings.remote_agent_url) store.settings.remote_agent_workspace = ''
+      resetRemoteCheckState()
+    }
     store.settings.google_client_id = String(store.settings.google_client_id || '').trim()
     store.settings.google_client_secret = String(store.settings.google_client_secret || '').trim()
     store.settings.lxx_pair_min_conf = clampLxxConf(store.settings.lxx_pair_min_conf)

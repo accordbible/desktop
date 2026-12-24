@@ -1,15 +1,26 @@
-# 同心圣经 代理
+# 同心圣经 代理（桌面版）
 
-**同心圣经 代理**是 同心圣经 中的统一 AI 工作区（整合并取代了网页版的 Chat、Partner、Agent 与 Studio 模式）。随时可从顶部工具栏的**机器人图标**、左侧抽屉或工具窗格 `+` 菜单打开。
+**同心圣经 代理**是同心圣经桌面版的统一 AI 研经工作区。随时可从顶部工具栏的**机器人图标**、左侧抽屉或工具窗格 `+` 菜单打开。
+
+---
+
+## 桌面版使用代理的两种方式
+
+在 **设置 → 同心圣经代理（AccordBible Agents）** 中可自由切换以下模式：
+
+1. **本地 CLI 模式 *（默认）*** — 直接在本机运行已登录的 AI CLI（`agy`、`claude`、`grok`、`codex`），在 `~/accordbible/agentic-workspace/` 内运行，无需额外 API 密钥或服务器。
+2. **远程代理服务器模式（Remote Agent Server）** — 无需在本机安装 CLI，可连接至集中式电脑或云服务器（桌面版、网页版与移动版共用同一套代理与研究文件）：
+   - **已有配对链接（Pairing URI）？** 向服务器管理员／开发者获取 `agentapp://connect?...` 配对链接（或服务器地址 + Token），粘贴至 **设置 → 同心圣经代理 → Remote Agent Server** 即可连接。
+   - **想自行架设远程代理服务器？** 请依照 **[https://github.com/accordbible/agents](https://github.com/accordbible/agents)** 的安装与启动说明架设独立服务器（默认端口 `33378`），或参阅 [远程代理服务器配置指南](remote_agent_server.md)。若您已运行 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（端口 `9420`），直接将 `~/accordbible/agentic-workspace` 加入现有工作区即可。
 
 ---
 
 ## 对研经的影响
 
-无需将经文复制粘贴到缺少上下文的浏览器聊天窗口，**同心圣经 代理**直接在您的 `~/accordbible/` 研经目录内运行：
-- **免额外 API 密钥**：直接使用您本机已登录的 AI CLI（`agy`、`claude`、`grok`、`codex`）。
+无需将经文复制粘贴到缺少上下文的浏览器聊天窗口，**同心圣经 代理**直接在您的 `~/accordbible/agentic-workspace/` 研经目录内运行：
+- **免额外 API 密钥**：直接使用您本机（或远程服务器）已登录的 AI CLI（`agy`、`claude`、`grok`、`codex`）。
 - **可点击经文的回复**：AI 回复中的每处经文引用均可点击，直接在圣经窗格打开。
-- **感知工作区**：代理能读写 `~/accordbible/` 中的 Markdown 研经文件、应用 同心圣经 的角色与技能，并将 AI 推理与即时本地数据库查询结合。
+- **感知工作区**：代理能读写 `~/accordbible/agentic-workspace/` 中的 Markdown 研经文件（研究报告保存于 `studies/`）、应用同心圣经的角色与技能，并可通过顶部工具栏右侧 **⋮（更多）** 菜单或 `/` 指令即时查询本地数据库。
 
 ---
 
@@ -102,10 +113,10 @@
 
 ## 远程代理服务器（可选替代方案）
 
-如果您不想在这台电脑安装本地 AI CLI，或希望多台电脑共用同一台主力工作站／云服务器，同心圣经 支持改用 **同心圣经 远程代理服务器**（`biblemate-server`）：
+如果您不想在这台电脑安装本地 AI CLI，或希望多台电脑、手机与浏览器共用同一台主力工作站／云服务器，同心圣经桌面版支持通过统一协议连接至 **[AccordBible Agents](https://github.com/accordbible/agents)**（`accordbible-agent-server`，默认端口 `33378`）或 **[Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app)**（默认端口 `9420`）：
 
 1. 打开 **设置 → 同心圣经 代理**，将模式由 **本机 CLI** 切换为 **远程代理服务器**。
-2. 填入 **远程代理服务器网址**（例如 `http://192.168.1.50:33356` 或 `https://...`）与 **远程代理令牌（可选）**，然后点击**保存**。
-3. 打开 **同心圣经 代理** 面板，即可直接加载并实时流式使用远程服务器上已登录的 CLI、角色设定（Personas）与技能（Skills）。
+2. 粘贴 **`Pairing URI`**（`agentapp://connect?url=...&token=...`）并点击 **Import URI**，或手动填入 **远程代理服务器网址**（例如 `http://192.168.1.50:33378` 或 `https://...`）与 **远程代理令牌（可选）**，点击 **Test & Load** 选择 **Remote Workspace**（默认自动选择 `accordbible`），然后点击**保存**。
+3. 打开 **同心圣经 代理** 面板，即可直接加载并实时流式使用远程服务器上已登录的 CLI、角色设定（Personas）、技能（Skills）、`/` 快速查询与远程工作区文件（支持 **Remote / Local** 切换）。
 
 👉 **详细搭建教程：** [远程代理服务器设置指南](remote_agent_server.md)

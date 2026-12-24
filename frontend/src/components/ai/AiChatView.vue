@@ -66,6 +66,22 @@
         <q-btn flat dense round icon="print" size="sm" @click="printChat">
           <q-tooltip>{{ store.t('Print') }}</q-tooltip>
         </q-btn>
+        <q-btn flat dense round icon="more_vert" size="sm" :aria-label="store.t('More')" :disable="streaming">
+          <q-tooltip>{{ store.t('More') }}</q-tooltip>
+          <q-menu auto-close>
+            <q-list dense style="min-width: 180px">
+              <q-item
+                v-for="item in lookups"
+                :key="item.label"
+                clickable
+                :disable="streaming"
+                @click="tapLookup(item)"
+              >
+                <q-item-section>{{ item.label }}</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
       </div>
       <div v-if="showOptions" class="row items-center no-wrap q-gutter-xs q-mt-xs">
         <q-select
@@ -104,6 +120,20 @@
     <div v-if="filesOpen" ref="fileTreeRef" class="bm-file-tree column no-wrap" @click.stop>
       <div class="row items-center q-px-sm q-py-xs">
         <div class="text-caption text-weight-bold col">{{ store.t('Saved studies') }}</div>
+        <q-btn
+          v-if="fileSource.remoteConfigured"
+          flat
+          dense
+          no-caps
+          size="xs"
+          :color="fileSource.mode === 'remote' ? 'primary' : 'grey-7'"
+          :icon="fileSource.mode === 'remote' ? 'cloud_done' : 'computer'"
+          :label="fileSource.mode === 'remote' ? store.t('Remote') : store.t('Local')"
+          class="q-mr-xs"
+          @click="toggleFileSource"
+        >
+          <q-tooltip>{{ fileSource.mode === 'remote' ? store.t('Browsing remote agent workspace (click for local)') : store.t('Browsing local files (click for remote)') }}</q-tooltip>
+        </q-btn>
         <q-btn flat dense round icon="cloud" size="sm" :title="driveMessage" @click="driveAction">
           <q-tooltip>{{ driveMessage }}</q-tooltip>
         </q-btn>
@@ -131,6 +161,7 @@
           <q-tooltip>{{ store.t('Rename') }}</q-tooltip>
         </q-btn>
         <q-btn
+          v-if="fileSource.mode !== 'remote'"
           flat
           dense
           round
@@ -153,39 +184,36 @@
           <q-tooltip>{{ store.t('Delete') }}</q-tooltip>
         </q-btn>
       </div>
-      <q-scroll-area class="col">
-        <q-tree
-          :nodes="fileNodes"
-          node-key="id"
+      <div class="q-px-sm q-pb-xs">
+        <q-input
+          v-model="fileFilter"
           dense
-          no-connectors
-          :selected="selectedFileId"
-          @update:selected="onSelectFile"
-        >
-          <template #default-header="prop">
-            <div class="row items-center full-width no-wrap">
-              <span class="ellipsis">{{ prop.node.label }}</span>
-              <q-menu v-if="!prop.node.dir" context-menu auto-close>
-                <q-list dense style="min-width: 190px">
-                  <q-item v-if="canManageFile(prop.node.id)" clickable @click="renameWorkspaceFile(prop.node.id)">
-                    <q-item-section avatar><q-icon name="drive_file_rename_outline" size="xs" /></q-item-section>
-                    <q-item-section>{{ store.t('Rename') }}</q-item-section>
-                  </q-item>
-                  <q-item clickable @click="revealWorkspaceFile(prop.node.id)">
-                    <q-item-section avatar><q-icon name="folder_open" size="xs" /></q-item-section>
-                    <q-item-section>{{ store.t('Reveal in File Manager') }}</q-item-section>
-                  </q-item>
-                  <q-separator v-if="canManageFile(prop.node.id)" />
-                  <q-item v-if="canManageFile(prop.node.id)" clickable class="text-negative" @click="deleteWorkspaceFile(prop.node.id)">
-                    <q-item-section avatar><q-icon name="delete" size="xs" /></q-item-section>
-                    <q-item-section>{{ store.t('Delete') }}</q-item-section>
-                  </q-item>
-                </q-list>
-              </q-menu>
-            </div>
-          </template>
-        </q-tree>
-        <div v-if="!fileNodes.length" class="text-caption text-grey q-pa-sm">{{ store.t('No files yet') }}</div>
+          outlined
+          clearable
+          :placeholder="store.t('Filter files...')"
+          @click.stop
+        />
+      </div>
+      <q-scroll-area class="col">
+        <div v-if="filteredFileNodes.length" class="q-py-xs">
+          <AgentFileTreeNode
+            v-for="node in filteredFileNodes"
+            :key="node.id"
+            :node="node"
+            :expanded-ids="expandedFolders"
+            :selected-id="selectedFileId"
+            :filter-query="fileFilter"
+            :can-manage-file="canManageFile"
+            :can-reveal-file="fileSource.mode !== 'remote'"
+            :t="store.t"
+            @toggle-dir="toggleFolder"
+            @select-file="onSelectFile"
+            @rename-file="renameWorkspaceFile"
+            @reveal-file="revealWorkspaceFile"
+            @delete-file="deleteWorkspaceFile"
+          />
+        </div>
+        <div v-else class="text-caption text-grey q-pa-sm">{{ store.t('No files yet') }}</div>
       </q-scroll-area>
     </div>
 
@@ -399,32 +427,14 @@
       </q-chip>
     </div>
     <div class="row items-center q-gutter-xs q-px-sm q-pt-xs" style="flex-wrap: wrap">
-      <q-btn
-        v-for="item in lookups"
-        :key="item.label"
-        flat
-        dense
-        no-caps
-        size="sm"
-        color="secondary"
-        :label="item.label"
-        :disable="streaming"
-        @click="tapLookup(item)"
-      />
-    </div>
-    <div class="row items-center q-gutter-xs q-px-sm q-pt-xs" style="flex-wrap: wrap">
-      <q-btn flat dense no-caps icon="format_quote" :label="store.t('Quote highlight')" :disable="streaming" @mousedown.prevent @click="quoteHighlight" />
-      <q-btn flat dense no-caps icon="menu_book" :label="store.t('Quote this verse')" :disable="streaming" @click="quoteVerse" />
-      <span>
-        <q-toggle
-          v-model="store.settings.auto_scroll"
-          dense
-          :label="store.t('Auto-scroll')"
-          @update:model-value="store.saveSettings()"
-        />
-        <q-tooltip>{{ store.t('Scroll to the end automatically') }}</q-tooltip>
-      </span>
-      <q-btn flat dense no-caps icon="auto_awesome" :label="store.t('Suggestion')" :disable="streaming">
+      <q-btn flat dense round icon="format_quote" :aria-label="store.t('Quote highlight')" :disable="streaming" @mousedown.prevent @click="quoteHighlight">
+        <q-tooltip>{{ store.t('Quote highlight') }}</q-tooltip>
+      </q-btn>
+      <q-btn flat dense round icon="menu_book" :aria-label="store.t('Quote this verse')" :disable="streaming" @click="quoteVerse">
+        <q-tooltip>{{ store.t('Quote this verse') }}</q-tooltip>
+      </q-btn>
+      <q-btn flat dense round icon="auto_awesome" :aria-label="store.t('Suggestion')" :disable="streaming">
+        <q-tooltip>{{ store.t('Suggestion') }}</q-tooltip>
         <q-menu auto-close>
           <q-list dense style="min-width: 220px">
             <q-item
@@ -439,6 +449,15 @@
           </q-list>
         </q-menu>
       </q-btn>
+      <span>
+        <q-toggle
+          v-model="store.settings.auto_scroll"
+          dense
+          :label="store.t('Auto-scroll')"
+          @update:model-value="store.saveSettings()"
+        />
+        <q-tooltip>{{ store.t('Scroll to the end automatically') }}</q-tooltip>
+      </span>
     </div>
     <div v-if="slashVisible" class="q-px-sm q-pt-xs">
       <q-list ref="slashListEl" dense bordered class="bm-slash rounded-borders">
@@ -491,6 +510,7 @@ import { callGo, onGoEvent } from '../../bridge/wails'
 import { selectedText } from '../../composables/useBibleEvents'
 import { TabItem, useAppStore } from '../../stores/appStore'
 import { printActiveArea } from '../../utils/print'
+import AgentFileTreeNode from './AgentFileTreeNode.vue'
 
 function printChat() {
   printActiveArea('tool', {
@@ -556,6 +576,17 @@ const showOptions = ref(localStorage.getItem('bm-agent-options') === '1')
 const panelOpen = ref<Record<string, boolean>>({})
 const filesOpen = ref(false)
 const fileNodes = ref<WorkspaceNode[]>([])
+const fileFilter = ref('')
+const EXPANDED_FOLDERS_KEY = 'bm-agent-expanded-folders'
+const expandedFolders = ref<Set<string>>((() => {
+  try {
+    const raw = localStorage.getItem(EXPANDED_FOLDERS_KEY)
+    const arr = raw ? JSON.parse(raw) : []
+    return new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+})())
 const selectedFileId = ref('')
 const doc = ref<WorkspaceDoc | null>(null)
 const editing = ref(false)
@@ -622,8 +653,11 @@ function markPendingSyncNotify() {
 function onOutsideFileClick(ev: MouseEvent) {
   if (!filesOpen.value) return
   const target = ev.target as HTMLElement | null
-  if (!target) return
-  if (fileTreeRef.value?.contains(target)) return
+  if (!target || !target.isConnected) return
+  if (fileTreeRef.value) {
+    if (fileTreeRef.value.contains(target)) return
+    if (typeof ev.composedPath === 'function' && ev.composedPath().includes(fileTreeRef.value)) return
+  }
   if (target.closest('.q-menu, .q-dialog')) return
   filesOpen.value = false
 }
@@ -1045,7 +1079,7 @@ function saveToStudies(text: string) {
     const clean = (name || '').trim().replace(/^\/+/, '')
     if (!clean) return
     const withExt = clean.toLowerCase().endsWith('.md') ? clean : `${clean}.md`
-    const allowedRoots = ['biblemate/', 'bibles/', 'export/', 'images/', 'notes/']
+    const allowedRoots = ['studies/', 'biblemate/', 'bibles/', 'export/', 'images/', 'notes/']
     const rel = allowedRoots.some((r) => withExt.toLowerCase().startsWith(r)) ? withExt : `notes/topics/${withExt}`
     try {
       await callGo('SaveWorkspaceFile', rel, `${body}\n`)
@@ -1089,10 +1123,16 @@ async function exportChat() {
 }
 
 async function loadCatalog() {
-  const catalog = await callGo<{ personas?: { name: string }[]; skills?: string[]; commands?: string[] }>('GetAgentCatalog', backend.value)
-  personas.value = (catalog?.personas || []).map((p) => p.name)
-  skills.value = catalog?.skills?.length ? catalog.skills : ['Auto']
-  workspaceCommands.value = catalog?.commands || []
+  try {
+    const catalog = await callGo<{ personas?: { name: string }[]; skills?: string[]; commands?: string[] }>('GetAgentCatalog', backend.value)
+    personas.value = (catalog?.personas || []).map((p) => p.name)
+    skills.value = catalog?.skills?.length ? catalog.skills : ['Auto']
+    workspaceCommands.value = catalog?.commands || []
+  } catch {
+    personas.value = ['Auto']
+    skills.value = ['Auto']
+    workspaceCommands.value = []
+  }
   if (!personas.value.length) personas.value = ['Auto']
   if (!personas.value.includes(persona.value)) persona.value = 'Auto'
   if (!skills.value.includes(skill.value)) skill.value = 'Auto'
@@ -1108,19 +1148,24 @@ function takeInbox() {
 }
 
 async function refreshAgentBackends() {
-  backends.value = (await callGo<BackendRow[]>('GetAgentBackends')) || []
-  if (!backends.value.some((b) => b.id === backend.value && b.available)) {
-    const first = backends.value.find((b) => b.available)
-    if (first) backend.value = first.id
+  try {
+    backends.value = (await callGo<BackendRow[]>('GetAgentBackends')) || []
+    if (!backends.value.some((b) => b.id === backend.value && b.available)) {
+      const first = backends.value.find((b) => b.available) || backends.value[0]
+      if (first) backend.value = first.id
+    }
+  } catch {
+    backends.value = []
   }
   await loadCatalog()
 }
 
 watch(
-  () => [store.settingsDialogOpen, store.settings.agent_mode, store.settings.remote_agent_url, store.settings.remote_agent_token] as const,
+  () => [store.settingsDialogOpen, store.settings.agent_mode, store.settings.remote_agent_url, store.settings.remote_agent_token, store.settings.remote_agent_workspace] as const,
   ([open], [wasOpen]) => {
     if (!open && wasOpen) {
       void refreshAgentBackends()
+      if (filesOpen.value) void loadFiles()
     }
   }
 )
@@ -1229,9 +1274,82 @@ function toggleFiles() {
   if (filesOpen.value) void loadFiles()
 }
 
+const fileSource = ref<{ remoteConfigured: boolean; mode: 'remote' | 'local'; workspace?: string }>({
+  remoteConfigured: false,
+  mode: 'local',
+})
+
 async function loadFiles() {
-  fileNodes.value = (await callGo<WorkspaceNode[]>('ListWorkspaceFiles')) || []
+  try {
+    const src = await callGo<{ remoteConfigured?: boolean; mode?: string; workspace?: string }>('GetWorkspaceFileSource')
+    if (src) {
+      fileSource.value = {
+        remoteConfigured: !!src.remoteConfigured,
+        mode: src.mode === 'remote' ? 'remote' : 'local',
+        workspace: src.workspace || '',
+      }
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    fileNodes.value = (await callGo<WorkspaceNode[]>('ListWorkspaceFiles')) || []
+  } catch (err) {
+    fileNodes.value = []
+    $q.notify({ message: String(err), type: 'warning' })
+  }
 }
+
+async function toggleFileSource() {
+  const next = fileSource.value.mode === 'remote' ? 'local' : 'remote'
+  try {
+    const src = await callGo<{ remoteConfigured?: boolean; mode?: string; workspace?: string }>('SetWorkspaceFileSource', next)
+    if (src) {
+      fileSource.value = {
+        remoteConfigured: !!src.remoteConfigured,
+        mode: src.mode === 'remote' ? 'remote' : 'local',
+        workspace: src.workspace || '',
+      }
+    }
+  } catch {
+    // ignore
+  }
+  await loadFiles()
+}
+
+function toggleFolder(id: string) {
+  const next = new Set(expandedFolders.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  expandedFolders.value = next
+  try {
+    localStorage.setItem(EXPANDED_FOLDERS_KEY, JSON.stringify(Array.from(next)))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function filterTreeNodes(nodes: WorkspaceNode[], q: string): WorkspaceNode[] {
+  const out: WorkspaceNode[] = []
+  for (const n of nodes) {
+    const labelMatch = (n.label || '').toLowerCase().includes(q) || (n.id || '').toLowerCase().includes(q)
+    if (n.dir) {
+      const kids = filterTreeNodes(n.children || [], q)
+      if (labelMatch || kids.length > 0) {
+        out.push({ ...n, children: labelMatch && kids.length === 0 ? (n.children || []) : kids })
+      }
+    } else if (labelMatch) {
+      out.push(n)
+    }
+  }
+  return out
+}
+
+const filteredFileNodes = computed(() => {
+  const q = String(fileFilter.value || '').trim().toLowerCase()
+  if (!q) return fileNodes.value
+  return filterTreeNodes(fileNodes.value, q)
+})
 
 function findNode(nodes: WorkspaceNode[], id: string): WorkspaceNode | null {
   for (const node of nodes) {
@@ -1262,6 +1380,7 @@ function canManageFile(id: string) {
   if (lower === 'readme.md' || lower.endsWith('/readme.md')) return false
   if (lower === 'docs' || lower.startsWith('docs/')) return false
   if (lower === 'images/timelines' || lower.startsWith('images/timelines/')) return false
+  if (fileSource.value.mode === 'remote') return true
   return ['studies/', 'biblemate/', 'bibles/', 'export/', 'images/', 'notes/'].some((r) => lower.startsWith(r) && lower.length > r.length)
 }
 
@@ -1282,7 +1401,7 @@ function createNoteFile() {
     const clean = (name || '').trim().replace(/^\/+/, '')
     if (!clean) return
     const withExt = clean.toLowerCase().endsWith('.md') ? clean : `${clean}.md`
-    const allowedRoots = ['biblemate/', 'bibles/', 'export/', 'images/', 'notes/']
+    const allowedRoots = ['studies/', 'biblemate/', 'bibles/', 'export/', 'images/', 'notes/']
     const rel = allowedRoots.some((r) => withExt.toLowerCase().startsWith(r)) ? withExt : `notes/topics/${withExt}`
     const title = withExt.split('/').pop()?.replace(/\.md$/i, '') || 'Note'
     try {
@@ -1358,7 +1477,11 @@ async function revealWorkspaceFile(id: string) {
 async function onSelectFile(id: string) {
   if (!id) return
   const node = findNode(fileNodes.value, id)
-  if (!node || node.dir) return
+  if (!node) return
+  if (node.dir) {
+    toggleFolder(id)
+    return
+  }
   selectedFileId.value = id
   try {
     const got = await callGo<{ kind: string; name: string; text: string; image: string; path?: string }>('ReadWorkspaceFile', id)
@@ -1501,10 +1624,10 @@ watch(() => store.agentInbox, () => takeInbox())
 .bm-file-tree {
   position: absolute;
   z-index: 4;
-  top: 42px;
+  top: 50px;
   bottom: 0;
   left: 0;
-  width: 280px;
+  width: min(300px, 84vw);
   background: #fff;
   border-right: 1px solid rgba(128, 128, 128, 0.35);
 }

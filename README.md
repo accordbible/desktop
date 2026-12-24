@@ -49,13 +49,13 @@
 - **Audio & Podcasts**: Numeric-sorted **Bible Audio** (including BHS5/OGNT word-by-word verse playback, `0.75×`–`2×` speed, loop, and on-demand downloads) and **Bible Podcast** (classic Mac `.m3u` playlist support, chapter 0 overviews, auto-advance).
 
 ### Local-First Notes, Native Exports & Deep Links
-- **Markdown Notes & Sync**: Verse, chapter, and book notes plus a global **Notepad** saved locally in `~/accordbible/notes/`, with live reference linking, note indicators in the Bible text, optional two-way **Google Drive** sync, and `.zip` archive import/export.
+- **Markdown Notes & Sync**: Verse, chapter, and book notes plus a global **Notepad** saved locally in `~/accordbible/agentic-workspace/notes/`, with live reference linking, note indicators in the Bible text, optional two-way **Google Drive** sync, and `.zip` archive import/export.
 - **Pure-Go Native Exports**: Export chapters, search results, cross-references, commentaries, morphology tables, indexes, and timelines as `.txt`, `.docx`, `.xlsx`, or `.png` using native OS Save dialogs—no `pandoc` required.
 - **Deep Links & Local HTTP API**: Open and share `accordbible://` links and QR codes, and optionally enable the local REST API (`127.0.0.1:33355/api/data`).
 
 ### AccordBible Agents
-- Unified **AccordBible Agents** panel integrating your signed-in local AI CLIs: **Antigravity (`agy`)**, **Claude Code (`claude`)**, **Grok Build (`grok`)**, and **Codex (`codex`)**.
-- Runs inside `~/accordbible` using each CLI's workspace personas, skills, and `/` slash commands, with live thinking/tool/system-log panels, text/verse quoting, workspace file browsing/editing, and instant local `/bible`, `/commentary`, `/lexicon`, `/search`, `/summary`, `/analysis`, and `/testimony` lookups.
+- Unified **AccordBible Agents** panel supporting both **Local CLI** (**Antigravity (`agy`)**, **Claude Code (`claude`)**, **Grok Build (`grok`)**, and **Codex (`codex`)**) and **Remote Agent Server** ([AccordBible Agents](https://github.com/accordbible/agents) on port `33378` or [Remote Agent Server & Client App](https://github.com/eliranwong/remote-agent-server-client-app) on port `9420`, with Pairing URI import, workspace selector, and Remote/Local file toggle).
+- Runs inside `~/accordbible/agentic-workspace/` using each CLI's workspace personas, skills (including `/update-agents`), and `/` slash commands, with live thinking/tool/system-log panels, text/verse quoting, searchable folder/file browser (`studies/`, `preferences/`, `notes/`, `images/`, `export/`, `bibles/`), and instant `/bible`, `/commentary`, `/lexicon`, `/search`, `/summary`, `/analysis`, and `/testimony` lookups.
 
 ---
 
@@ -89,7 +89,7 @@ This downloads `AccordBible`, installs it to `~/.local/bin/`, and sets up the ap
 
 ### 1. First Launch & Automatic Library Setup
 When you launch **AccordBible**, it automatically checks `~/accordbible/data/`:
-- If libraries are missing or updated on GitHub, the built-in **Library Setup** downloads and unpacks the Bible databases, podcast playlists, default audio (`NET`, `AHGB`, `BHS5`, `OGNT`), and agent workspace into `~/accordbible/`.
+- If libraries are missing or updated on GitHub, the built-in **Library Setup** downloads and unpacks the Bible databases, podcast playlists, default audio (`NET`, `AHGB`, `BHS5`, `OGNT`), and `accordbible-agentic-workspace.zip` into `~/accordbible/agentic-workspace/`.
 - Existing libraries are recognized automatically without re-downloading.
 - If you are offline and libraries are already present, the app launches immediately using your local files.
 
