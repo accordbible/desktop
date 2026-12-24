@@ -7,5 +7,5 @@ Exec=/home/YOUR_USERNAME/.local/bin/AccordBible %u
 Icon=/home/YOUR_USERNAME/.local/share/icons/accordbible.png
 Terminal=false
 Categories=Education;Utility;
-StartupWMClass=AccordBible
+StartupWMClass=org.accordbible.desktop
 MimeType=x-scheme-handler/accordbible;

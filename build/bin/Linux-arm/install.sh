@@ -44,8 +44,9 @@ download "$ICON_URL" "$ICON_DIR/accordbible.png"
 
 echo "Installing desktop entry..."
 download "$DESKTOP_URL" "$TMP_DIR/AccordBible.desktop"
-sed "s|/home/YOUR_USERNAME|$HOME|g" "$TMP_DIR/AccordBible.desktop" > "$APP_DIR/AccordBible.desktop"
-chmod +x "$APP_DIR/AccordBible.desktop"
+rm -f "$APP_DIR/AccordBible.desktop"
+sed "s|/home/YOUR_USERNAME|$HOME|g" "$TMP_DIR/AccordBible.desktop" > "$APP_DIR/org.accordbible.desktop.desktop"
+chmod +x "$APP_DIR/org.accordbible.desktop.desktop"
 
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
@@ -53,7 +54,7 @@ fi
 
 echo ""
 echo "AccordBible has been installed to: $BIN_DIR/AccordBible"
-echo "Desktop entry installed to: $APP_DIR/AccordBible.desktop"
+echo "Desktop entry installed to: $APP_DIR/org.accordbible.desktop.desktop"
 
 case ":$PATH:" in
   *":$BIN_DIR:"*)
