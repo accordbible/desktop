@@ -114,6 +114,8 @@
               <CollectionTool v-else-if="pane.tool === 'Promises' || pane.tool === 'Parallels'" :tab="pane.view" />
               <NamesTool v-else-if="pane.tool === 'Names'" :tab="pane.view" />
               <AiChatView v-else-if="pane.tool === 'Agents'" :tab="pane.view" />
+              <ChronologyTool v-else-if="pane.tool === 'Chronology'" :tab="pane.view" />
+              <TimelinesTool v-else-if="pane.tool === 'Timelines'" :tab="pane.view" />
               <ReferenceToolsView v-else-if="referenceTools.has(pane.tool)" :tab="pane.view" />
               <ReferenceSearchView v-else-if="searchTools.has(pane.tool)" :tab="pane.view" />
             </div>
@@ -137,6 +139,8 @@ import { defineAsyncComponent } from 'vue'
 const MorphologyTool = defineAsyncComponent(() => import('./MorphologyTool.vue'))
 const CompareChapterTool = defineAsyncComponent(() => import('./CompareChapterTool.vue'))
 const ScopeIndexTool = defineAsyncComponent(() => import('./ScopeIndexTool.vue'))
+const ChronologyTool = defineAsyncComponent(() => import('./ChronologyTool.vue'))
+const TimelinesTool = defineAsyncComponent(() => import('./TimelinesTool.vue'))
 const ReferenceToolsView = defineAsyncComponent(() => import('./ReferenceToolsView.vue'))
 const ReferenceSearchView = defineAsyncComponent(() => import('../search/ReferenceSearchView.vue'))
 const NotesTool = defineAsyncComponent(() => import('./NotesTool.vue'))
@@ -172,7 +176,7 @@ const toolChoices = computed(() => paneToolOptions.map((id) => ({ label: store.t
 function presetLabel(name: string) {
   return store.t(name)
 }
-const referenceTools = new Set(['Chronology', 'Timelines', 'Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'])
+const referenceTools = new Set(['Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'])
 const searchTools = new Set(['Lexicons', 'Dictionaries', 'Encyclopedias', 'Topics', 'Characters', 'Locations'])
 const followsBible = new Set([
   'Commentary', 'Morphology', 'Xrefs', 'Treasury', 'Summary', 'Indexes', 'Notes', 'BookNote', 'ChapterNote', 'VerseNote', 'Notepad',

@@ -244,7 +244,9 @@
                   <WordStudyTool v-else-if="t.title === 'WordStudy'" :tab="t" />
                   <VerseSearchView v-else-if="t.title === 'Verses'" :tab="t" />
                   <AiChatView v-else-if="['Agents', 'Chat', 'Partner', 'Agent', 'Workspace'].includes(t.title)" :tab="t" />
-                  <ReferenceToolsView v-else-if="['Chronology', 'Timelines', 'Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'].includes(t.title) && !(keepMedia && (t.title === 'Audio' || t.title === 'Podcast'))" :tab="t" />
+                  <ChronologyTool v-else-if="t.title === 'Chronology'" :tab="t" />
+                  <TimelinesTool v-else-if="t.title === 'Timelines'" :tab="t" />
+                  <ReferenceToolsView v-else-if="['Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'].includes(t.title) && !(keepMedia && (t.title === 'Audio' || t.title === 'Podcast'))" :tab="t" />
                   <ReadingPlanTool v-else-if="t.title === 'ReadingPlan'" :tab="t" />
                   <MapTool v-else-if="t.title === 'Maps'" :tab="t" />
                   <JourneyTool v-else-if="t.title === 'Journey'" :tab="t" />
@@ -373,6 +375,8 @@ const CompareChapterTool = defineAsyncComponent(() => import('./components/tools
 const MultiTool = defineAsyncComponent(() => import('./components/tools/MultiTool.vue'))
 const NotesTool = defineAsyncComponent(() => import('./components/tools/NotesTool.vue'))
 const StudyHubTool = defineAsyncComponent(() => import('./components/tools/StudyHubTool.vue'))
+const ChronologyTool = defineAsyncComponent(() => import('./components/tools/ChronologyTool.vue'))
+const TimelinesTool = defineAsyncComponent(() => import('./components/tools/TimelinesTool.vue'))
 const ReferenceToolsView = defineAsyncComponent(() => import('./components/tools/ReferenceToolsView.vue'))
 const ReadingPlanTool = defineAsyncComponent(() => import('./components/tools/ReadingPlanTool.vue'))
 const ReferenceSearchView = defineAsyncComponent(() => import('./components/search/ReferenceSearchView.vue'))

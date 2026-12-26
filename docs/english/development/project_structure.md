@@ -24,7 +24,7 @@ desktop/
 │   ├── ai/                     # Local CLI runners (agy, claude, grok, codex), streaming & / lookups
 │   ├── api/                    # Triple-colon query engine (.help, .resources, verses, search, tools)
 │   ├── config/                 # UserSettings struct, highlight palette, resource discovery
-│   ├── db/                     # Read-only SQLite pool, Bible/tool queries, tooltips, vectors, vocab
+│   ├── db/                     # Read-only SQLite pool, Bible/tool queries, chronology/timelines, tooltips, vectors, vocab
 │   ├── deeplink/               # accordbible:// parser & URL-to-state mapper
 │   ├── export/                 # Pure-Go .txt, .docx, .xlsx exporters (no pandoc)
 │   ├── i18n/                   # English, Traditional Chinese (tc), Simplified Chinese (sc) bundles
@@ -35,7 +35,7 @@ desktop/
 │   ├── staticdata/             # Embedded chronology, names, locations & book tables
 │   ├── tts/                    # Cross-platform text-to-speech helpers
 │   └── update/                 # GitHub release check, download & OS-specific binary swap
-├── scripts/                    # Helper scripts (macOS signing, SQLite builders)
+├── scripts/                    # Helper scripts (macOS signing, SQLite & chronology builders)
 └── frontend/
     └── src/
         ├── main.ts             # Vue 3 + Quasar + Pinia bootstrap
@@ -97,6 +97,8 @@ desktop/
                 ├── NamesTool.vue           # 2,619+ searchable Bible names
                 ├── FamilyTool.vue / RelationGraph.vue # Interactive people/family relationship graphs
                 ├── MapTool.vue / JourneyTool.vue      # Leaflet OSM maps & journey routes
+                ├── ChronologyTool.vue                 # 138-event scholarly chronology (EN/TC/SC)
+                ├── TimelinesTool.vue                  # Sync-aware 66-book timelines + Era Overviews
                 ├── ReadingPlanTool.vue     # 365-day reading plan tracker
                 └── ReferenceToolsView.vue  # Dictionaries, encyclopedias, lexicons, books, timelines
 ```

@@ -121,10 +121,17 @@ func buildMediaMux(app *App) http.Handler {
 			}
 		case strings.HasPrefix(p, "/timelines/"):
 			rel := strings.TrimPrefix(p, "/timelines/")
-			fp := filepath.Join(app.cfg.DataDir, "books", "Timelines", filepath.FromSlash(rel))
-			if _, err := os.Stat(fp); err == nil {
-				http.ServeFile(w, r, fp)
-				return
+			if rel != "" && !strings.Contains(rel, "..") {
+				var fp string
+				if strings.HasPrefix(rel, "books/") {
+					fp = filepath.Join(app.cfg.DataDir, "timelines", filepath.FromSlash(rel))
+				} else {
+					fp = filepath.Join(app.cfg.DataDir, "books", "Timelines", filepath.FromSlash(rel))
+				}
+				if _, err := os.Stat(fp); err == nil {
+					http.ServeFile(w, r, fp)
+					return
+				}
 			}
 		case strings.HasPrefix(p, "/bookmedia/"):
 			rel := strings.TrimPrefix(p, "/bookmedia/")

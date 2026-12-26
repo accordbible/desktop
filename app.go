@@ -1853,6 +1853,55 @@ func (a *App) GetTimelines() map[string][]string {
 	return staticdata.Get().BibleTimelines
 }
 
+func (a *App) resolveChronologyLang(lang string) string {
+	if strings.TrimSpace(lang) == "" {
+		lang = a.cfg.GetSettings().UiLanguage
+	}
+	return db.NormalizeChronologyLang(lang)
+}
+
+func (a *App) GetChronologyMeta(lang string) db.ChronologyMeta {
+	return db.FetchChronologyMeta(a.cfg.DataDir, a.resolveChronologyLang(lang))
+}
+
+func (a *App) GetChronologyEvents(lang, query, scope, era, confidence string) []db.ChronologyEvent {
+	l := a.resolveChronologyLang(lang)
+	if events, ok := db.FetchChronologyEvents(a.cfg.DataDir, l, query, scope, era, confidence); ok {
+		for i := range events {
+			events[i].Linked = parser.CitesVerse(events[i].Reference)
+		}
+		return events
+	}
+	// Fallback to embedded static chronology if chronology.sqlite is not installed yet.
+	legacy := a.GetChronology(query)
+	out := make([]db.ChronologyEvent, 0, len(legacy))
+	for i, ev := range legacy {
+		out = append(out, db.ChronologyEvent{
+			ID:        i + 1,
+			Year:      ev.Year,
+			Event:     ev.Event,
+			Reference: ev.Reference,
+			Linked:    ev.Linked,
+		})
+	}
+	return out
+}
+
+func (a *App) ListBookTimelines(lang string) []db.BookTimelineSummary {
+	return db.ListBookTimelines(a.cfg.DataDir, a.resolveChronologyLang(lang))
+}
+
+func (a *App) GetBookTimeline(bookID int, lang string) *db.BookTimeline {
+	bt, ok := db.FetchBookTimeline(a.cfg.DataDir, a.resolveChronologyLang(lang), bookID)
+	if !ok || bt == nil {
+		return nil
+	}
+	for i := range bt.Rows {
+		bt.Rows[i].Linked = parser.CitesVerse(bt.Rows[i].Reference)
+	}
+	return bt
+}
+
 func (a *App) GetReadingPlan() map[string][]string {
 	return staticdata.Get().Readings
 }
@@ -2321,8 +2370,19 @@ func (a *App) ExportTimeline(name string) (string, error) {
 
 func timelineImagePath(dataDir, name string) (string, error) {
 	name = strings.TrimSpace(name)
+	if name == "" || strings.Contains(name, "..") {
+		return "", fmt.Errorf("unknown timeline")
+	}
+	if strings.HasPrefix(name, "books/") {
+		clean := filepath.Clean(filepath.FromSlash(name))
+		parts := strings.Split(clean, string(filepath.Separator))
+		if len(parts) != 3 || parts[0] != "books" || (parts[1] != "en" && parts[1] != "tc" && parts[1] != "sc") {
+			return "", fmt.Errorf("unknown timeline")
+		}
+		return filepath.Join(dataDir, "timelines", clean), nil
+	}
 	base := filepath.Base(name)
-	if name == "" || base != name || base == "." || strings.Contains(name, "..") {
+	if base != name || base == "." {
 		return "", fmt.Errorf("unknown timeline")
 	}
 	return filepath.Join(dataDir, "books", "Timelines", base), nil

@@ -1,30 +1,45 @@
 # Timelines, Chronology, Reading Plan & Books
 
-Explore the historical sweep of Scripture, track a 365-day reading plan, and read full-length reference books offline.
+Explore the historical sweep of Scripture across all **66 canonical books**, inspect scholarly **Chronology** with anchor evidence and alternative dates, track a **365-day reading plan**, and read full-length reference books offline.
 
 ---
 
-## Bible Timelines (`Timelines`)
+## Bible Timelines (`TimelinesTool.vue`)
 
-- **Interactive SVG Timelines**: Browse detailed biblical history timelines served from `~/accordbible/data/books/Timelines/`.
-- **Zoom & Pan**: Inspect eras from Creation and the Patriarchs through the Divided Kingdom, Exile, Intertestamental Period, Gospels, and Early Church.
-- **PNG Export**: Export any timeline view as a crisp **`.png`** image using the native Save dialog.
+**Bible Timelines** has two modes via the top toggle:
+
+1. **Book Timeline (Default, Sync-Aware)**:
+   - Covers all **66 canonical books** in **English (`EN`)**, **Traditional Chinese (`繁`)**, and **Simplified Chinese (`简`)** — following your UI language automatically or switchable on the fly.
+   - **Live Bible Sync**: When **Sync** is ON, changing books in the Bible pane automatically switches **Timelines** to that book (e.g., opening *Acts* jumps straight to `44 — Acts`).
+   - **Navigation**: Searchable 66-book dropdown plus **Previous / Next Book** arrows, and an **Open Book** button.
+   - **Three View Modes**:
+     - **Table**: Metadata card (Canon Order, Date Range, Composition, Key Anchors, Overall Confidence), Overview, filterable timeline rows with color-coded confidence badges (`High`, `Medium`, `Low`, `Debated`) and clickable Scripture chips, plus collapsible **Alternative Dates & Chronological Debates** and **Cross-References** (with clickable chips to jump to linked book timelines).
+     - **Infographic**: High-resolution localized PNG chart (`Fit` or `50%`–`250%` zoom).
+     - **Split**: Infographic above the interactive table.
+   - **Exports**: Save the infographic as **`.png`**, or export the book timeline as **`.txt`**, **`.docx`**, or **`.xlsx`**.
+2. **Era Overviews (Classic)**:
+   - Keeps all **25 classic era-level PNG charts** (`0.png`–`24.png` from `~/accordbible/data/books/Timelines/`) with **Fit / Actual Size** toggle and **`.png`** export.
 
 ---
 
-## Bible Chronology (`Chronology`)
+## Bible Chronology (`ChronologyTool.vue`)
 
-- **How It Impacts Study**: Connects isolated Bible stories to absolute dates (**BCE / CE** and **Ussher** chronology) and contemporary ancient Near Eastern history.
-- **Filterable Table**: Search and filter events by keyword, era, person, or reference.
-- **Clickable References**: Click any Scripture reference in a chronology row to jump straight to that passage in the Bible pane.
-- **Exports**: Export filtered chronology tables as **`.txt`**, **`.docx`**, or **`.xlsx`**.
+- **138 Scholarly Events** (`83` Hebrew Bible & Septuagint + `55` New Testament) with **1:1 parity** in **English**, **繁體中文**, and **简体中文**.
+- **Rich Filtering**:
+  - Live search across year, era, event, reference, alternative dates, anchor evidence, and analysis.
+  - **Scope**: `All` | `OT` | `LXX` *(12 Septuagint-specific entries)* | `NT`.
+  - **Era**: Filter by any historical era (Primeval Narrative → Late NT Writings).
+  - **Confidence**: `High` | `Medium` | `Low` | `Debated`.
+  - **Filter to current Bible book** (`menu_book` button): Isolate events referencing the book currently open in the Bible pane.
+- **Expandable Cards & Clickable References**: Click any event card to view **Alternative Dates**, **Anchor Evidence**, and **Analysis**; click any Scripture chip to open that passage in the Bible pane.
+- **Exports**: Copy to clipboard or export as **`.txt`**, **`.docx`**, or **`.xlsx`** (all 10 fields included).
 
 ---
 
 ## 365-Day Bible Reading Plan (`ReadingPlan`)
 
 - **Structured Daily Reading**: Covers the whole Bible in 365 daily readings.
-- **Progress Tracking**: Check off completed days; your progress (`reading_plan_completed`) is saved automatically in `~/accordbible/accordbible.json`.
+- **Progress Tracking**: Check off completed days; your progress (`reading_plan_completed`) is saved automatically.
 - **One-Click Jump**: Click any day's passage to open it immediately in the Bible pane.
 
 ---
@@ -34,3 +49,18 @@ Explore the historical sweep of Scripture, track a 365-day reading plan, and rea
 - **Offline Book Library**: Read `.book` SQLite reference books stored in `~/accordbible/data/books/` and custom books in `~/accordbible/data_custom/books/`.
 - **Embedded Media & Images**: Serves embedded images (`/dbimage/` from `images.sqlite`) and book media (`/bookmedia/`) seamlessly.
 - **Clickable Verse Links**: Any Bible reference inside a reference book opens directly in the Bible pane.
+
+---
+
+## Developer Reference
+
+- **Data Files**:
+  - `~/accordbible/data/chronology.sqlite` (`events`, `book_timelines`, `book_timeline_rows` tables), generated by `scripts/build_chronology_sqlite.py` from `accordbible/bible-chronology`.
+  - `~/accordbible/data/timelines/books/{en,tc,sc}/<NN>_<Book>.png` (uncompressed book infographics served via `/timelines/books/{en,tc,sc}/...`).
+  - `~/accordbible/data/books/Timelines/{0..24}.png` (classic era overviews served via `/timelines/...`).
+- **Backend (`internal/db/chronology.go` & `app.go`)**:
+  - `GetChronologyMeta(lang)`
+  - `GetChronologyEvents(lang, query, scope, era, confidence)` (falls back to embedded `staticdata` if `chronology.sqlite` is absent)
+  - `ListBookTimelines(lang)`
+  - `GetBookTimeline(bookID, lang)`
+- **Frontend**: `frontend/src/components/tools/ChronologyTool.vue`, `frontend/src/components/tools/TimelinesTool.vue`, and `appStore.ts` (`syncable` includes `'Timelines'` and `'Chronology'`).

@@ -237,6 +237,10 @@ export function GetBookContent(bookName: string, rowID: number): $CancellablePro
     return $Call.ByID(783969411, bookName, rowID);
 }
 
+export function GetBookTimeline(bookID: number, lang: string): $CancellablePromise<db$0.BookTimeline | null> {
+    return $Call.ByID(3523615521, bookID, lang);
+}
+
 export function GetBooksData(): $CancellablePromise<parser$0.BooksData> {
     return $Call.ByID(129378915);
 }
@@ -266,6 +270,14 @@ export function GetChapterSummary(b: number, c: number): $CancellablePromise<str
 
 export function GetChronology(query: string): $CancellablePromise<staticdata$0.BibleEvent[] | null> {
     return $Call.ByID(4242098277, query);
+}
+
+export function GetChronologyEvents(lang: string, query: string, scope: string, era: string, confidence: string): $CancellablePromise<db$0.ChronologyEvent[] | null> {
+    return $Call.ByID(308034052, lang, query, scope, era, confidence);
+}
+
+export function GetChronologyMeta(lang: string): $CancellablePromise<db$0.ChronologyMeta> {
+    return $Call.ByID(1971003864, lang);
 }
 
 export function GetCollectionList(table: string, query: string): $CancellablePromise<$models.CollectionSearch> {
@@ -553,6 +565,10 @@ export function ListBibleAudio(): $CancellablePromise<({ [_ in string]?: any } |
 
 export function ListBibleNames(): $CancellablePromise<staticdata$0.BibleName[] | null> {
     return $Call.ByID(3171140131);
+}
+
+export function ListBookTimelines(lang: string): $CancellablePromise<db$0.BookTimelineSummary[] | null> {
+    return $Call.ByID(1927308516, lang);
 }
 
 export function ListCollectionTopics(table: string, query: string): $CancellablePromise<db$0.CollectionTopic[] | null> {

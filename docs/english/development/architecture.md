@@ -44,7 +44,8 @@ flowchart LR
 - `/bhs5_audio/`, `/ognt_audio/`, `/lxx_audio/`, `/lxx_a_audio/` — Original-language word & lexeme audio (Hebrew, Greek NT, Septuagint)
 - `/audio/` — Chapter audio from `data/audio` and `data_custom/audio`
 - `/podcast/` — Podcast `.mp3` files referenced by `.m3u` playlists
-- `/timelines/` — Interactive timeline SVG assets
+- `/timelines/books/{en,tc,sc}/` — Localized 66-book timeline infographic PNGs (`~/accordbible/data/timelines/books/{en,tc,sc}/`)
+- `/timelines/` — Classic era-level timeline PNGs (`~/accordbible/data/books/Timelines/`)
 - `/bookmedia/` — Reference book media assets (with path-traversal guards)
 - `/dbimage/` — Image blobs extracted on demand from `images.sqlite`
 
@@ -80,6 +81,8 @@ Checks the latest GitHub release zip for the current OS/architecture, verifies a
 │   ├── bibles/               # .bible SQLite modules
 │   ├── commentaries/         # .commentary SQLite modules
 │   ├── books/                # .book reference libraries
+│   ├── timelines/books/      # Localized 66-book timeline PNGs ({en,tc,sc})
+│   ├── chronology.sqlite     # 138 scholarly events & 66 book timelines (EN/TC/SC)
 │   ├── audio/                # Downloaded chapter & word audio
 │   └── vectors/              # Optional semantic-search embeddings
 ├── data_custom/              # Optional private/user-added resources (never overwritten by core sync)

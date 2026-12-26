@@ -369,11 +369,12 @@ watch(
     step.value = 'book'
     bookQuery.value = ''
     const area2Tab = store.bibleSelectTargetArea === 2 ? store.activeTab2 : undefined
-    const useArea2 = area2Tab && ['Bible', 'AHGB', 'AHGB-Int', 'AHGB-Par', 'AHGB-Dis', 'AHGB-Lin'].includes(area2Tab.title)
-    selectedBible.value = (useArea2 ? area2Tab.bible : undefined) || store.currentBible
-    selectedBook.value = (useArea2 ? area2Tab.b : undefined) || store.currentBCV.b
-    selectedChapter.value = (useArea2 ? area2Tab.c : undefined) ?? store.currentBCV.c
-    selectedVerse.value = (useArea2 ? area2Tab.v : undefined) ?? store.currentBCV.v
+    const isArea2Bible = !!area2Tab && ['Bible', 'AHGB', 'AHGB-Int', 'AHGB-Par', 'AHGB-Dis', 'AHGB-Lin'].includes(area2Tab.title)
+    const useArea2Passage = isArea2Bible && !store.syncScrollEnabled
+    selectedBible.value = (isArea2Bible ? area2Tab!.bible : undefined) || store.currentBible
+    selectedBook.value = (useArea2Passage ? area2Tab!.b : undefined) || store.currentBCV.b
+    selectedChapter.value = (useArea2Passage ? area2Tab!.c : undefined) ?? store.currentBCV.c
+    selectedVerse.value = (useArea2Passage ? area2Tab!.v : undefined) ?? store.currentBCV.v
     void refreshOutline()
   }
 )

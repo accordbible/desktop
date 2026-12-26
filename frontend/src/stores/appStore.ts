@@ -724,7 +724,7 @@ export const useAppStore = defineStore('app', {
         const t2Idx = this.area2Tabs.findIndex((t) => t.id === this.activeArea2Tab)
         if (t2Idx >= 0) {
           const t2 = this.area2Tabs[t2Idx]
-          const syncable = ['Bible', 'AHGB', 'AHGB-Int', 'AHGB-Par', 'AHGB-Dis', 'AHGB-Lin', 'Commentary', 'Morphology', 'Xrefs', 'Treasury', 'CompareChapter', 'MultiTool', 'Indexes', 'BookIndex', 'ChapterIndex', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Notes']
+          const syncable = ['Bible', 'AHGB', 'AHGB-Int', 'AHGB-Par', 'AHGB-Dis', 'AHGB-Lin', 'Commentary', 'Morphology', 'Xrefs', 'Treasury', 'CompareChapter', 'MultiTool', 'Indexes', 'BookIndex', 'ChapterIndex', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Notes', 'Timelines', 'Chronology']
           if (syncable.includes(t2.title)) {
             const readers = ['Bible', 'AHGB', 'AHGB-Int', 'AHGB-Par', 'AHGB-Dis', 'AHGB-Lin']
             let nc = c

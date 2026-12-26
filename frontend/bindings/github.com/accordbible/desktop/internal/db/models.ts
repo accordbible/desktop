@@ -56,6 +56,52 @@ export interface BookHit {
     "snippet": string;
 }
 
+/**
+ * BookTimeline is the complete timeline payload for one canonical book (1..66).
+ */
+export interface BookTimeline {
+    "book_id": number;
+    "lang": string;
+    "title": string;
+    "canon_order": string;
+    "date_range": string;
+    "composition": string;
+    "anchors": string;
+    "overall_confidence": string;
+    "overview": string;
+    "debates": string;
+    "cross_refs": string;
+    "image_file": string;
+    "image_url": string;
+    "has_image": boolean;
+    "rows": BookTimelineRow[] | null;
+}
+
+/**
+ * BookTimelineRow is a single dated event row in a book-by-book timeline.
+ */
+export interface BookTimelineRow {
+    "row_order": number;
+    "date": string;
+    "event": string;
+    "reference": string;
+    "linked": boolean;
+    "confidence": string;
+    "notes": string;
+}
+
+/**
+ * BookTimelineSummary is a lightweight index item for the 66 book timelines.
+ */
+export interface BookTimelineSummary {
+    "book_id": number;
+    "title": string;
+    "date_range": string;
+    "overall_confidence": string;
+    "image_file": string;
+    "row_count": number;
+}
+
 export interface ChineseCedictEntry {
     "trad": string;
     "simp": string;
@@ -86,6 +132,36 @@ export interface ChineseMoedictEntry {
     "pinyin"?: string;
     "bopomofo"?: string;
     "defs": ChineseMoedictDef[] | null;
+}
+
+/**
+ * ChronologyEvent represents one rich scholarly chronology entry from chronology.sqlite.
+ */
+export interface ChronologyEvent {
+    "id": number;
+    "year": string;
+    "year_sort": number;
+    "era": string;
+    "scope": string;
+    "event": string;
+    "reference": string;
+    "linked": boolean;
+    "alt_dates": string;
+    "anchor_evidence": string;
+    "confidence": string;
+    "analysis": string;
+    "dataset": string;
+}
+
+/**
+ * ChronologyMeta describes available filters for a language in chronology.sqlite.
+ */
+export interface ChronologyMeta {
+    "available": boolean;
+    "eras": string[] | null;
+    "scopes": string[] | null;
+    "confidences": string[] | null;
+    "total": number;
 }
 
 export interface CollectionEntry {
