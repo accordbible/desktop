@@ -630,6 +630,14 @@ export function LookupChineseWord(word: string): $CancellablePromise<db$0.Chines
 }
 
 /**
+ * LookupConcordance looks up an English or Chinese word/phrase in ABT*.concordance
+ * (skipping "info" entries).
+ */
+export function LookupConcordance(word: string, lang: string): $CancellablePromise<string> {
+    return $Call.ByID(2423993182, word, lang);
+}
+
+/**
  * LookupEnglishWord resolves an English word, biblical name, or short phrase
  * against ~/biblemate/data/lookup/english.sqlite.
  */

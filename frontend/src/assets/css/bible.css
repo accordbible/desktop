@@ -391,11 +391,11 @@ mbe b {
 }
 woj,
 j {
-  color: #b71c1c;
+  color: var(--bm-woj-color, #b71c1c);
 }
 body.body--dark woj,
 body.body--dark j {
-  color: #ff8a80;
+  color: var(--bm-woj-color-dark, #ff8a80);
 }
 mbn {
   font-size: 0.82em;

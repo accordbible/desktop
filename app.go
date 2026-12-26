@@ -653,6 +653,20 @@ func (a *App) LookupEnglishWord(word string) db.WordNetLookupResult {
 	return res
 }
 
+// LookupConcordance looks up an English or Chinese word/phrase in ABT*.concordance
+// (skipping "info" entries).
+func (a *App) LookupConcordance(word, lang string) string {
+	if strings.TrimSpace(lang) == "" {
+		lang = a.cfg.GetSettings().UiLanguage
+	}
+	if a.cfg.IsCustomAuthorized() {
+		if html := db.LookupConcordance(a.cfg.CustomDir, lang, word); html != "" {
+			return html
+		}
+	}
+	return db.LookupConcordance(a.cfg.DataDir, lang, word)
+}
+
 // SpeakEnglish pronounces an English word or phrase offline using Piper (when installed),
 // macOS `say`, Linux fallbacks, or instructs the frontend to use WebView speechSynthesis.
 // On Linux, if Piper is installed but the voice model for the selected accent is missing,

@@ -136,6 +136,7 @@ export const englishLookupState = ref({
   result: null as WordNetLookupResult | null,
   zhResult: null as ChineseLookupResult | null,
   origResult: null as OriginalLookupResult | null,
+  concordanceHTML: '',
   history: [] as string[],
 })
 
@@ -201,6 +202,7 @@ export async function lookupEnglishWord(word: string, opts?: { pushHistory?: boo
     englishLookupState.value.result = null
     englishLookupState.value.zhResult = null
     englishLookupState.value.origResult = null
+    englishLookupState.value.concordanceHTML = ''
     await nextTick()
     fitEnglishLookup()
     return
@@ -214,16 +216,25 @@ export async function lookupEnglishWord(word: string, opts?: { pushHistory?: boo
       englishLookupState.value.origResult = res || { query: trimmed, cleaned: trimmed, language: isHebrewText(trimmed) ? 'hebrew' : 'greek', entries: [] }
       englishLookupState.value.result = null
       englishLookupState.value.zhResult = null
+      englishLookupState.value.concordanceHTML = ''
     } else if (zh) {
-      const res = await callGo<ChineseLookupResult>('LookupChineseWord', trimmed)
+      const [res, conc] = await Promise.all([
+        callGo<ChineseLookupResult>('LookupChineseWord', trimmed),
+        callGo<string>('LookupConcordance', trimmed, '').catch(() => ''),
+      ])
       if (seq !== lookupSeq) return
       englishLookupState.value.zhResult = res || { query: trimmed, cleaned: trimmed, moedict: [], cedict: [] }
+      englishLookupState.value.concordanceHTML = conc || ''
       englishLookupState.value.result = null
       englishLookupState.value.origResult = null
     } else {
-      const res = await callGo<WordNetLookupResult>('LookupEnglishWord', trimmed)
+      const [res, conc] = await Promise.all([
+        callGo<WordNetLookupResult>('LookupEnglishWord', trimmed),
+        callGo<string>('LookupConcordance', trimmed, 'en').catch(() => ''),
+      ])
       if (seq !== lookupSeq) return
       englishLookupState.value.result = res || { query: trimmed, cleaned: trimmed, entries: [] }
+      englishLookupState.value.concordanceHTML = conc || ''
       englishLookupState.value.zhResult = null
       englishLookupState.value.origResult = null
     }

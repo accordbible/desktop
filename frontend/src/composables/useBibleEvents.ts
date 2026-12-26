@@ -24,6 +24,7 @@ let toolPickBCV: { b: number; c: number; v: number } | null = null
 let lastLiveArea: 'bible' | 'tool' | '' = ''
 let pointerDown = false
 let downArea: 'bible' | 'tool' | '' = ''
+let selectionBumpedThisGesture = false
 let clauseMark: { root: HTMLElement; key: string } | null = null
 let pinnedWord = ''
 
@@ -140,6 +141,7 @@ function currentPick(): { area: 'bible' | 'tool' | ''; text: string } {
 }
 
 export const hasWordSelection = ref(false)
+export const selectionVersion = ref(0)
 
 function updateSelectionFlag() {
   hasWordSelection.value = !!(usableSearchText(biblePick) || usableSearchText(toolPick))
@@ -179,6 +181,7 @@ function rememberSelection() {
   const live = currentPick()
   if (live.text) {
     const bcv = liveSelectionBCV()
+    const changed = live.text !== lastSelection || (live.area !== '' && live.area !== lastLiveArea) || !hasWordSelection.value
     if (live.area === 'bible') {
       biblePick = live.text
       biblePickBCV = bcv
@@ -189,6 +192,10 @@ function rememberSelection() {
     if (live.area) lastLiveArea = live.area
     lastSelection = live.text
     updateSelectionFlag()
+    if (changed && hasWordSelection.value) {
+      selectionVersion.value++
+      selectionBumpedThisGesture = true
+    }
     return
   }
   // The click that opens a menu collapses the highlight. Keep the text
@@ -364,6 +371,7 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
       pointerEndTimer = null
     }
     pointerDown = true
+    selectionBumpedThisGesture = false
     // Clicking/tapping a button, toolbar, or floating lookup/launch control must
     // never wipe the saved selection that the button is about to search or look up.
     const keepSelection = !!target?.closest?.('.bm-tool-launch, .bm-lookup-fab, .bm-english-lookup, .bm-quick-search, .q-header, .q-footer, button, .q-btn')
@@ -372,11 +380,32 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
     if (live.area === 'bible' && live.text) biblePick = live.text
     else if (live.area === 'tool' && live.text) toolPick = live.text
   }
-  const onPointerEnd = () => {
+  const onPointerEnd = (isCancel = false) => {
     if (pointerEndTimer !== null) window.clearTimeout(pointerEndTimer)
+    const startedInPane = downArea !== ''
     pointerEndTimer = window.setTimeout(() => {
       pointerDown = false
       pointerEndTimer = null
+      if (!isCancel && startedInPane && !selectionBumpedThisGesture) {
+        const live = currentPick()
+        if (live.text && usableSearchText(live.text)) {
+          const bcv = liveSelectionBCV()
+          if (live.area === 'bible') {
+            biblePick = live.text
+            biblePickBCV = bcv
+          } else if (live.area === 'tool') {
+            toolPick = live.text
+            toolPickBCV = bcv
+          }
+          if (live.area) lastLiveArea = live.area
+          lastSelection = live.text
+          updateSelectionFlag()
+          if (hasWordSelection.value) {
+            selectionVersion.value++
+            selectionBumpedThisGesture = true
+          }
+        }
+      }
     }, 120)
   }
 
@@ -384,16 +413,16 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
     lastTouchTime = Date.now()
     onPointerStart(ev.target as Element | null)
   }, { passive: true, capture: true })
-  document.addEventListener('touchend', onPointerEnd, { passive: true, capture: true })
-  document.addEventListener('touchcancel', onPointerEnd, { passive: true, capture: true })
+  document.addEventListener('touchend', () => onPointerEnd(false), { passive: true, capture: true })
+  document.addEventListener('touchcancel', () => onPointerEnd(true), { passive: true, capture: true })
   document.addEventListener('pointerdown', (ev) => {
     onPointerStart(ev.target as Element | null)
   }, true)
-  document.addEventListener('pointerup', onPointerEnd, true)
+  document.addEventListener('pointerup', () => onPointerEnd(false), true)
   document.addEventListener('mousedown', (ev) => {
     onPointerStart(ev.target as Element | null)
   }, true)
-  document.addEventListener('mouseup', onPointerEnd, true)
+  document.addEventListener('mouseup', () => onPointerEnd(false), true)
   document.addEventListener('selectionchange', rememberSelection)
   document.addEventListener('mouseup', rememberSelection)
   document.addEventListener('touchend', rememberSelection, { passive: true })
@@ -476,7 +505,9 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
       case 'bdagid':
       case 'halotid':
       case 'chalotid':
-      case 'lsjid': {
+      case 'lsjid':
+      case 'abhlid':
+      case 'abglid': {
         const id = String(args[0] || '')
         store.openInArea2('Lexicons', { query: id, label: id || 'Lexicon' }, true)
         break

@@ -542,6 +542,8 @@ export const useAppStore = defineStore('app', {
       setCssVar('primary', this.settings.primary_color || '#827e67')
       setCssVar('secondary', this.settings.secondary_color || '#b8b158')
       setCssVar('negative', this.settings.negative_color || '#ff384f')
+      document.documentElement.style.setProperty('--bm-woj-color', String(this.settings.woj_color || '').trim() || '#b71c1c')
+      document.documentElement.style.setProperty('--bm-woj-color-dark', String(this.settings.woj_color_dark || '').trim() || '#ff8a80')
       const size = Math.min(200, Math.max(50, Number(this.settings.font_size) || 100))
       document.documentElement.style.fontSize = `${size}%`
       const lh = Math.min(2.4, Math.max(1.2, Number(this.settings.line_height) || 1.6))

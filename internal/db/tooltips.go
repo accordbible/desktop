@@ -104,7 +104,7 @@ func getMorphologyTooltip(word, morphDBPath string, availableLexicons map[string
 		return nil
 	}
 
-	extraCols := []string{"ClauseID", "Gloss", "Source", "eStrongContextSpecific", "BDAGContextSpecific", "LSJContextSpecific", "HALOTContextSpecific", "CHALOTContextSpecific", "BDBEContextSpecific"}
+	extraCols := []string{"ClauseID", "Gloss", "Source", "eStrongContextSpecific", "BDAGContextSpecific", "LSJContextSpecific", "HALOTContextSpecific", "CHALOTContextSpecific", "BDBEContextSpecific", "ABHLContextSpecific", "ABGLContextSpecific"}
 	present := map[string]bool{}
 	if rows, err := conn.Query("PRAGMA table_info(morphology)"); err == nil {
 		for rows.Next() {
@@ -299,9 +299,20 @@ func lexiconLinkLines(lexicalEntry string, extraMap map[string]string, available
 		}
 		extraLines = append(extraLines, strings.Join(links, ", "))
 	}
-	for _, lexName := range []string{"BDAG", "LSJ", "HALOT", "CHALOT", "BDBE"} {
-		if !available[lexName] {
-			continue
+	for _, lexName := range []string{"BDAG", "LSJ", "HALOT", "CHALOT", "BDBE", "ABHL", "ABGL"} {
+		resolvedLex := lexName
+		if !available[resolvedLex] {
+			if lexName == "ABHL" || lexName == "ABGL" {
+				for _, alt := range []string{lexName + "-TC", lexName + "-SC"} {
+					if available[alt] {
+						resolvedLex = alt
+						break
+					}
+				}
+			}
+			if !available[resolvedLex] {
+				continue
+			}
 		}
 		raw := extraMap[lexName+"ContextSpecific"]
 		if raw == "" {
@@ -311,7 +322,7 @@ func lexiconLinkLines(lexicalEntry string, extraMap map[string]string, available
 		for _, e := range strings.Split(raw, ",") {
 			e = strings.TrimSpace(e)
 			if e != "" {
-				links = append(links, fmt.Sprintf(`<ref onclick="emitEvent('wd', ['%s:::%s']); return false;">%s</ref>`, lexName, e, e))
+				links = append(links, fmt.Sprintf(`<ref onclick="emitEvent('wd', ['%s:::%s']); return false;">%s</ref>`, resolvedLex, e, e))
 			}
 		}
 		if len(links) > 0 {
@@ -331,7 +342,7 @@ func morphLexiconLine(dbPath string, wordID int, hebrew bool, available map[stri
 	if err != nil {
 		return ""
 	}
-	extraCols := []string{"eStrongContextSpecific", "BDAGContextSpecific", "LSJContextSpecific", "HALOTContextSpecific", "CHALOTContextSpecific", "BDBEContextSpecific"}
+	extraCols := []string{"eStrongContextSpecific", "BDAGContextSpecific", "LSJContextSpecific", "HALOTContextSpecific", "CHALOTContextSpecific", "BDBEContextSpecific", "ABHLContextSpecific", "ABGLContextSpecific"}
 	present := map[string]bool{}
 	if rows, err := conn.Query("PRAGMA table_info(morphology)"); err == nil {
 		for rows.Next() {

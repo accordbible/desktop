@@ -23,6 +23,8 @@ export interface UserSettings {
     "primary_color": string;
     "secondary_color": string;
     "negative_color": string;
+    "woj_color": string;
+    "woj_color_dark": string;
     "highlight_labels"?: { [_ in string]?: string } | null;
     "avatar": string;
     "custom_token": string;

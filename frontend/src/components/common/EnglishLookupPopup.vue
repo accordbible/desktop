@@ -424,6 +424,10 @@
           </ol>
         </div>
       </template>
+      <details v-if="englishLookupState.concordanceHTML" open class="bm-el-conc q-mt-sm">
+        <summary class="bm-el-conc-title cursor-pointer">{{ store.t('ABT Concordance') }}</summary>
+        <div class="bm-el-conc-body" v-html="englishLookupState.concordanceHTML" @click.prevent.stop="onConcordanceClick" />
+      </details>
     </div>
   </div>
 </template>
@@ -479,6 +483,22 @@ function splitLexicalIds(raw?: string): string[] {
 function openLexicon(id: string) {
   store.openInArea2('Lexicons', { query: id, label: `${store.t('Lexicon')}: ${id}` }, true)
   hideEnglishLookup()
+}
+
+function onConcordanceClick(ev: MouseEvent) {
+  const el = (ev.target as HTMLElement | null)?.closest('entry, ref') as HTMLElement | null
+  if (!el) return
+  const oc = el.getAttribute('onclick') || ''
+  let m = oc.match(/\b(?:abhlid|abglid|lex)\(\s*'([^']+)'\s*\)/i)
+  if (m) {
+    openLexicon(m[1])
+    return
+  }
+  m = oc.match(/\bbcv\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i)
+  if (m) {
+    store.openInArea1(store.currentBible, Number(m[1]), Number(m[2]), Number(m[3]))
+    hideEnglishLookup()
+  }
 }
 
 function openWordStudy(query: string, label?: string) {
@@ -622,6 +642,34 @@ onUnmounted(() => {
   overflow-y: auto;
   padding-top: 6px;
   flex: 1 1 auto;
+}
+.bm-el-conc {
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  padding-top: 6px;
+}
+.bm-el-conc-title {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--q-secondary);
+  margin-bottom: 4px;
+}
+.bm-el-conc-body {
+  font-size: 0.85em;
+  line-height: 1.45;
+}
+.bm-el-conc-body :deep(ul) {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+.bm-el-conc-body :deep(li) {
+  margin-bottom: 4px;
+}
+.bm-el-conc-body :deep(entry),
+.bm-el-conc-body :deep(ref) {
+  color: var(--q-primary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
 }
 .bm-el-entry + .bm-el-entry {
   margin-top: 10px;

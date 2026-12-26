@@ -58,6 +58,7 @@ var nonTranslationCols = map[string]bool{
 	"Transliteration": true, "Pronunciation": true, "Interlinear": true, "Translation": true, "Gloss": true,
 	"BDBE": true, "BDBEContextSpecific": true, "CHALOT": true, "CHALOTContextSpecific": true,
 	"HALOT": true, "HALOTContextSpecific": true, "BDAG": true, "BDAGContextSpecific": true,
+	"ABHL": true, "ABHLContextSpecific": true, "ABGL": true, "ABGLContextSpecific": true,
 	"LSJ": true, "LSJContextSpecific": true, "eStrong": true, "eStrongContextSpecific": true,
 }
 

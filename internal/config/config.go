@@ -133,6 +133,8 @@ type UserSettings struct {
 	PrimaryColor               string            `json:"primary_color"`
 	SecondaryColor             string            `json:"secondary_color"`
 	NegativeColor              string            `json:"negative_color"`
+	WojColor                   string            `json:"woj_color"`
+	WojColorDark               string            `json:"woj_color_dark"`
 	HighlightLabels            map[string]string `json:"highlight_labels,omitempty"`
 	Avatar                     string            `json:"avatar"`
 	CustomToken                string            `json:"custom_token"`
@@ -247,6 +249,8 @@ func DefaultUserSettings() UserSettings {
 		PrimaryColor:            "#827e67",
 		SecondaryColor:          "#b8b158",
 		NegativeColor:           "#ff384f",
+		WojColor:                "#b71c1c",
+		WojColorDark:            "#ff8a80",
 		PrimaryBible:            "NET",
 		SecondaryBible:          "KJV",
 		FavoriteCommentary:      "AIC",

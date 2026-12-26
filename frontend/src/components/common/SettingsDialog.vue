@@ -127,6 +127,34 @@
               </template>
             </q-input>
           </div>
+          <div class="bm-span-6">
+            <q-input :model-value="colorValue('woj_color', '#b71c1c')" :label="store.t('Words of Jesus (Light)')" dense outlined @update:model-value="store.settings.woj_color = String($event || '')">
+              <template #prepend>
+                <div class="bm-swatch" :style="{ background: colorValue('woj_color', '#b71c1c') }" />
+              </template>
+              <template #append>
+                <q-icon name="colorize" class="cursor-pointer">
+                  <q-popup-proxy cover>
+                    <q-color :model-value="colorValue('woj_color', '#b71c1c')" @update:model-value="store.settings.woj_color = $event" />
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+            </q-input>
+          </div>
+          <div class="bm-span-6">
+            <q-input :model-value="colorValue('woj_color_dark', '#ff8a80')" :label="store.t('Words of Jesus (Dark)')" dense outlined @update:model-value="store.settings.woj_color_dark = String($event || '')">
+              <template #prepend>
+                <div class="bm-swatch" :style="{ background: colorValue('woj_color_dark', '#ff8a80') }" />
+              </template>
+              <template #append>
+                <q-icon name="colorize" class="cursor-pointer">
+                  <q-popup-proxy cover>
+                    <q-color :model-value="colorValue('woj_color_dark', '#ff8a80')" @update:model-value="store.settings.woj_color_dark = $event" />
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+            </q-input>
+          </div>
           <div class="bm-span-12 q-mt-xs">
             <div class="text-caption q-mb-xs">{{ store.t('Highlight Category Labels') }}</div>
             <div class="row q-col-gutter-xs">
@@ -1212,6 +1240,8 @@ watch(
     store.settings.primary_color,
     store.settings.secondary_color,
     store.settings.negative_color,
+    store.settings.woj_color,
+    store.settings.woj_color_dark,
     store.settings.dark_mode,
     store.settings.bigger_interlinear,
   ],

@@ -428,11 +428,31 @@ func (e *Engine) getCollection(table, label, q, lang string, custom bool) string
 
 func (e *Engine) getLexicon(q string, custom bool) string {
 	lex := "SECE"
-	topic := q
+	topic := strings.TrimSpace(q)
 	if strings.Contains(q, ":::") {
 		spl := strings.SplitN(q, ":::", 2)
 		lex = spl[0]
-		topic = spl[1]
+		topic = strings.TrimSpace(spl[1])
+	} else {
+		upper := strings.ToUpper(topic)
+		switch {
+		case strings.HasPrefix(upper, "ABHL"):
+			lex = "ABHL"
+		case strings.HasPrefix(upper, "ABGL"):
+			lex = "ABGL"
+		case strings.HasPrefix(upper, "BDAG"):
+			lex = "BDAG"
+		case strings.HasPrefix(upper, "HALOT"):
+			lex = "HALOT"
+		case strings.HasPrefix(upper, "CHALOT"):
+			lex = "CHALOT"
+		case strings.HasPrefix(upper, "LSJ"):
+			lex = "LSJ"
+		case strings.HasPrefix(upper, "BDBE"):
+			lex = "BDBE"
+		case strings.HasPrefix(upper, "BDB"):
+			lex = "BDB"
+		}
 	}
 	p := e.Cfg.GetLexiconPath(lex, custom)
 	if p == "" {

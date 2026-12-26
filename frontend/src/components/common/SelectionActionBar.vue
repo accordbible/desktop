@@ -46,7 +46,7 @@
 import { computed, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { callGo } from '../../bridge/wails'
-import { hasWordSelection, selectionForSearchWithArea } from '../../composables/useBibleEvents'
+import { hasWordSelection, selectionForSearchWithArea, selectionVersion } from '../../composables/useBibleEvents'
 import { englishLookupState, triggerEnglishLookup } from '../../composables/useEnglishLookup'
 import { useAppStore } from '../../stores/appStore'
 import { noteTabPayload, searchToolIds, toolLabel } from '../../utils/toolMenu'
@@ -56,7 +56,7 @@ const $q = useQuasar()
 const dismissed = ref(false)
 const popupSearchTools = searchToolIds.filter((id) => id !== 'Verses')
 
-watch(hasWordSelection, (has) => {
+watch([hasWordSelection, selectionVersion], ([has]) => {
   if (has) dismissed.value = false
 })
 

@@ -271,11 +271,33 @@ function installedLexicon(name: string) {
   return (store.resources.lexicons || []).find((code) => code.toLowerCase() === want) || ''
 }
 
+function installedAccordLexicon(base: 'ABHL' | 'ABGL') {
+  const prefSetting = base === 'ABHL' ? store.settings.hebrew_lexicon : store.settings.greek_lexicon
+  if (prefSetting && prefSetting.toUpperCase().startsWith(base)) {
+    const hit = installedLexicon(prefSetting)
+    if (hit) return hit
+  }
+  const ui = store.settings.ui_language
+  const candidates =
+    ui === 'tc'
+      ? [`${base}-TC`, base, `${base}-SC`]
+      : ui === 'sc'
+        ? [`${base}-SC`, base, `${base}-TC`]
+        : [base, `${base}-TC`, `${base}-SC`]
+  for (const name of candidates) {
+    const hit = installedLexicon(name)
+    if (hit) return hit
+  }
+  return (store.resources.lexicons || []).find((code) => code.toUpperCase().startsWith(base)) || ''
+}
+
 function strongLexicon(q: string) {
   const id = q.trim()
   const upper = id.toUpperCase()
   if (/^E\d/.test(upper)) return installedLexicon('Morphology')
   if (/^L\d/.test(upper)) return installedLexicon('MorphologyLXX')
+  if (upper.startsWith('ABHL')) return installedAccordLexicon('ABHL')
+  if (upper.startsWith('ABGL')) return installedAccordLexicon('ABGL')
   if (upper.startsWith('BDBE')) return installedLexicon('BDBE')
   if (upper.startsWith('BDB')) return installedLexicon('BDB')
   for (const prefix of ['BDAG', 'HALOT', 'CHALOT', 'LSJ']) {
@@ -307,6 +329,10 @@ function openingLexicon(q: string) {
 // Pressing Enter follows the same id rules, including a lower-case number.
 function enterLexicon(q: string, current: string) {
   const morph = new Set(['Morphology', 'MorphologyLXX', 'ConcordanceMorphology', 'ConcordanceBook'])
+  const upperQ = q.trim().toUpperCase()
+  const upperCur = (current || '').toUpperCase()
+  if (upperCur.startsWith('ABHL') && upperQ.startsWith('ABHL')) return ''
+  if (upperCur.startsWith('ABGL') && upperQ.startsWith('ABGL')) return ''
   const next = strongLexicon(q)
   if (!next || next === current) return ''
   if ((next === 'Morphology' || next === 'MorphologyLXX') && morph.has(current)) return ''
