@@ -2622,7 +2622,22 @@ func repairHebrewDigitBreak(s string) string {
 		inner = strings.ReplaceAll(inner, "\u008b", "א")
 		rs := []rune(inner)
 		out := make([]rune, 0, len(rs))
+		inTag := false
 		for i := 0; i < len(rs); i++ {
+			if rs[i] == '<' {
+				inTag = true
+				out = append(out, rs[i])
+				continue
+			}
+			if rs[i] == '>' {
+				inTag = false
+				out = append(out, rs[i])
+				continue
+			}
+			if inTag {
+				out = append(out, rs[i])
+				continue
+			}
 			if i+2 < len(rs) && rs[i] == '2' && rs[i+1] == '2' && unicode.Is(unicode.Hebrew, rs[i+2]) && unicode.Is(unicode.Mn, rs[i+2]) {
 				i++
 				continue

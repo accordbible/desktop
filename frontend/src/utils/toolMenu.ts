@@ -7,14 +7,14 @@ export const toolOptions = [
   'Xrefs', 'Treasury', 'Commentary', 'Morphology', 'CompareChapter',
   'VerseComparison', 'Timelines', 'Chronology', 'Audio', 'Podcast',
   'ReadingPlan', 'Books', 'BookNote', 'ChapterNote', 'VerseNote', 'Notepad', 'StudyHub', 'MultiTool',
-  'Verses', 'Parallels', 'Promises', 'Topics', 'Relationships',
-  'Characters', 'Maps', 'Journey', 'Locations', 'Dictionaries',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'Topics', 'Relationships',
+  'Characters', 'Infographics', 'Atlas', 'Maps', 'Journey', 'Locations', 'Dictionaries',
   'Encyclopedias', 'Lexicons', 'Agents',
 ]
 
 export const searchToolIds = [
-  'Verses', 'Parallels', 'Promises', 'Topics', 'Relationships',
-  'Characters', 'Maps', 'Journey', 'Locations', 'Dictionaries',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'Topics', 'Relationships',
+  'Characters', 'Infographics', 'Atlas', 'Maps', 'Journey', 'Locations', 'Dictionaries',
   'Encyclopedias', 'Lexicons',
 ]
 
@@ -79,12 +79,15 @@ export const toolLabel: Record<string, string> = {
   Topics: 'Topics',
   Characters: 'Characters',
   Locations: 'Locations',
+  Infographics: 'Infographics',
+  Atlas: 'Atlas',
   Maps: 'Maps',
   Journey: 'Journey',
   Names: 'Names',
   Relationships: 'Relationships',
   Promises: 'Promises',
   Parallels: 'Parallels',
+  Harmony: 'Harmony',
   Agents: 'AccordBible Agents',
 }
 
@@ -113,12 +116,15 @@ export const toolIcon: Record<string, string> = {
   StudyHub: 'workspaces',
   MultiTool: 'dashboard',
   Verses: 'search',
+  Harmony: 'view_column',
   Parallels: 'compare_arrows',
   Promises: 'verified',
   Topics: 'topic',
   Relationships: 'hub',
   Characters: 'person',
   Names: 'badge',
+  Infographics: 'auto_awesome_mosaic',
+  Atlas: 'public',
   Maps: 'map',
   Journey: 'route',
   Locations: 'place',

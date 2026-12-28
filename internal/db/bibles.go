@@ -1,6 +1,7 @@
 package db
 
 import (
+	"database/sql"
 	"fmt"
 	"html"
 	"os"
@@ -478,13 +479,86 @@ func readBibleChapterVerses(dbPath string, b, c int) ([]VerseRow, error) {
 	return out, nil
 }
 
-// GetBibleVersePlain returns one verse with tags removed.
+func hasVersesPlainTable(conn *sql.DB) bool {
+	var one int
+	return conn.QueryRow("SELECT 1 FROM sqlite_master WHERE type='table' AND name='VersesPlain' LIMIT 1").Scan(&one) == nil
+}
+
+// GetBibleChapterPlain fetches plain-text verses for a given Book and Chapter,
+// preferring the optional VersesPlain table when present and falling back to Verses.
+func GetBibleChapterPlain(dbPath string, b, c int) ([]VerseRow, error) {
+	out, err := readBibleChapterPlainVerses(dbPath, b, c)
+	if err != nil || len(out) > 0 {
+		return out, err
+	}
+	if _, _, ok := azariahOdeChapters(dbPath, b, c); ok {
+		prayer, err := readBibleChapterPlainVerses(dbPath, 91, 7)
+		if err != nil {
+			return nil, err
+		}
+		hymn, err := readBibleChapterPlainVerses(dbPath, 91, 8)
+		if err != nil || len(hymn) == 0 {
+			return prayer, nil
+		}
+		return append(prayer, hymn...), nil
+	}
+	if fb, fc, ok := storedAlternateChapter(dbPath, b, c); ok {
+		return readBibleChapterPlainVerses(dbPath, fb, fc)
+	}
+	return out, nil
+}
+
+func readBibleChapterPlainVerses(dbPath string, b, c int) ([]VerseRow, error) {
+	conn, err := OpenReadOnly(dbPath)
+	if err != nil {
+		return nil, err
+	}
+	if hasVersesPlainTable(conn) {
+		rows, err := conn.Query("SELECT Book, Chapter, Verse, Scripture FROM VersesPlain WHERE Book=? AND Chapter=? ORDER BY Verse", b, c)
+		if err == nil {
+			defer rows.Close()
+			var out []VerseRow
+			for rows.Next() {
+				var r VerseRow
+				if err := rows.Scan(&r.Book, &r.Chapter, &r.Verse, &r.Text); err == nil {
+					r.Text = strings.Join(strings.Fields(r.Text), " ")
+					out = append(out, r)
+				}
+			}
+			if len(out) > 0 {
+				return out, nil
+			}
+		}
+	}
+	rows, err := conn.Query("SELECT Book, Chapter, Verse, Scripture FROM Verses WHERE Book=? AND Chapter=? ORDER BY Verse", b, c)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []VerseRow
+	for rows.Next() {
+		var r VerseRow
+		if err := rows.Scan(&r.Book, &r.Chapter, &r.Verse, &r.Text); err == nil {
+			r.Text = strings.Join(strings.Fields(parser.HTMLToPlainText(r.Text)), " ")
+			out = append(out, r)
+		}
+	}
+	return out, nil
+}
+
+// GetBibleVersePlain returns one plain-text verse, preferring the optional
+// VersesPlain table when present and falling back to Verses with tags removed.
 func GetBibleVersePlain(dbPath string, b, c, v int) string {
 	conn, err := OpenReadOnly(dbPath)
 	if err != nil {
 		return ""
 	}
 	var txt string
+	if hasVersesPlainTable(conn) {
+		if err := conn.QueryRow("SELECT Scripture FROM VersesPlain WHERE Book=? AND Chapter=? AND Verse=? LIMIT 1", b, c, v).Scan(&txt); err == nil && strings.TrimSpace(txt) != "" {
+			return strings.Join(strings.Fields(txt), " ")
+		}
+	}
 	if err := conn.QueryRow("SELECT Scripture FROM Verses WHERE Book=? AND Chapter=? AND Verse=? LIMIT 1", b, c, v).Scan(&txt); err != nil || strings.TrimSpace(txt) == "" {
 		if _, _, ok := azariahOdeChapters(dbPath, b, c); ok {
 			switch {

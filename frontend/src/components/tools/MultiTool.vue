@@ -108,9 +108,12 @@
               <WordStudyTool v-else-if="pane.tool === 'WordStudy'" :tab="pane.view" />
               <VerseSearchView v-else-if="pane.tool === 'Verses' || pane.tool === 'VerseComparison'" :tab="pane.view" />
               <ReadingPlanTool v-else-if="pane.tool === 'ReadingPlan'" :tab="pane.view" />
+              <InfographicsTool v-else-if="pane.tool === 'Infographics'" :tab="pane.view" />
+              <AtlasTool v-else-if="pane.tool === 'Atlas'" :tab="pane.view" />
               <MapTool v-else-if="pane.tool === 'Maps'" :tab="pane.view" />
               <JourneyTool v-else-if="pane.tool === 'Journey'" :tab="pane.view" />
               <FamilyTool v-else-if="pane.tool === 'Relationships'" :tab="pane.view" />
+              <HarmonyTool v-else-if="pane.tool === 'Harmony'" :tab="pane.view" />
               <CollectionTool v-else-if="pane.tool === 'Promises' || pane.tool === 'Parallels'" :tab="pane.view" />
               <NamesTool v-else-if="pane.tool === 'Names'" :tab="pane.view" />
               <AiChatView v-else-if="pane.tool === 'Agents'" :tab="pane.view" />
@@ -147,9 +150,12 @@ const NotesTool = defineAsyncComponent(() => import('./NotesTool.vue'))
 const StudyHubTool = defineAsyncComponent(() => import('./StudyHubTool.vue'))
 const WordStudyTool = defineAsyncComponent(() => import('./WordStudyTool.vue'))
 const ReadingPlanTool = defineAsyncComponent(() => import('./ReadingPlanTool.vue'))
+const InfographicsTool = defineAsyncComponent(() => import('./InfographicsTool.vue'))
+const AtlasTool = defineAsyncComponent(() => import('./AtlasTool.vue'))
 const MapTool = defineAsyncComponent(() => import('./MapTool.vue'))
 const JourneyTool = defineAsyncComponent(() => import('./JourneyTool.vue'))
 const FamilyTool = defineAsyncComponent(() => import('./FamilyTool.vue'))
+const HarmonyTool = defineAsyncComponent(() => import('./HarmonyTool.vue'))
 const CollectionTool = defineAsyncComponent(() => import('./CollectionTool.vue'))
 const NamesTool = defineAsyncComponent(() => import('./NamesTool.vue'))
 const AiChatView = defineAsyncComponent(() => import('../ai/AiChatView.vue'))

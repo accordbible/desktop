@@ -972,6 +972,10 @@ func TestHebrewDigitBreakJoinsTheVowel(t *testing.T) {
 	if strings.Contains(got, "22") || strings.Contains(got, "׃פסֻ") || strings.Contains(got, "8") || strings.Contains(got, "2ֹ2") || strings.Contains(got, "\u008b") || !strings.Contains(got, "פֵּרוּשׁ") || !strings.Contains(got, "זְקֵנַים") || !strings.Contains(got, "שֶׁמֶן") || !strings.Contains(got, "ס׳ עקרים") || !strings.Contains(got, "יְהוֹה") || !strings.Contains(got, "חֹדֶשׁ") || !strings.Contains(got, "מִטְאֲטֵא") {
 		t.Fatalf("digit break = %s", got)
 	}
+	attrGot := PrepareStudyHTML(`<heb><entry onclick="abhlid('ABHL1812')">הֶבֶל</entry></heb>`)
+	if !strings.Contains(attrGot, `abhlid('ABHL1812')`) || strings.Contains(attrGot, "׳") {
+		t.Fatalf("attribute inside <heb> was corrupted: %s", attrGot)
+	}
 	home, _ := os.UserHomeDir()
 	enc := home + "/biblemate/data/data/encyclopedia.data"
 	if _, err := os.Stat(enc); err != nil {

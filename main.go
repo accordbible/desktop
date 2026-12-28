@@ -133,6 +133,26 @@ func buildMediaMux(app *App) http.Handler {
 					return
 				}
 			}
+		case strings.HasPrefix(p, "/infographics/"):
+			rel := strings.TrimPrefix(p, "/infographics/")
+			if rel != "" && !strings.Contains(rel, "..") {
+				fp := filepath.Join(app.cfg.DataDir, "infographics", filepath.FromSlash(rel))
+				if _, err := os.Stat(fp); err == nil {
+					w.Header().Set("Cache-Control", "public, max-age=86400")
+					http.ServeFile(w, r, fp)
+					return
+				}
+			}
+		case strings.HasPrefix(p, "/atlas/"):
+			rel := strings.TrimPrefix(p, "/atlas/")
+			if rel != "" && !strings.Contains(rel, "..") {
+				fp := filepath.Join(app.cfg.DataDir, "atlas", filepath.FromSlash(rel))
+				if _, err := os.Stat(fp); err == nil {
+					w.Header().Set("Cache-Control", "public, max-age=86400")
+					http.ServeFile(w, r, fp)
+					return
+				}
+			}
 		case strings.HasPrefix(p, "/bookmedia/"):
 			rel := strings.TrimPrefix(p, "/bookmedia/")
 			if rel == "" || strings.Contains(rel, "..") {
@@ -210,6 +230,8 @@ func newMediaMiddleware(app *App) application.Middleware {
 				strings.HasPrefix(p, "/audio/") ||
 				strings.HasPrefix(p, "/podcast/") ||
 				strings.HasPrefix(p, "/timelines/") ||
+				strings.HasPrefix(p, "/infographics/") ||
+				strings.HasPrefix(p, "/atlas/") ||
 				strings.HasPrefix(p, "/bookmedia/") ||
 				strings.HasPrefix(p, "/dbimage/") ||
 				strings.HasPrefix(p, "/maptile/") {

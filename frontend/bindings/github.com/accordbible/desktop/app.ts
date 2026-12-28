@@ -183,6 +183,10 @@ export function GetAgentCatalog(backend: string): $CancellablePromise<ai$0.Agent
     return $Call.ByID(864812715, backend);
 }
 
+export function GetAtlasForPassage(b: number, c: number, v: number, imgLang: string): $CancellablePromise<db$0.AtlasItem[] | null> {
+    return $Call.ByID(3029024339, b, c, v, imgLang);
+}
+
 export function GetAudioFiles(version: string, b: number, c: number): $CancellablePromise<$models.AudioTrack[] | null> {
     return $Call.ByID(663616130, version, b, c);
 }
@@ -206,6 +210,10 @@ export function GetBibleChapterList(bible: string, b: number): $CancellablePromi
     return $Call.ByID(3929034244, bible, b);
 }
 
+export function GetBibleChapterPlain(bible: string, b: number, c: number): $CancellablePromise<db$0.VerseRow[] | null> {
+    return $Call.ByID(1765891976, bible, b, c);
+}
+
 export function GetBibleChapterVerses(bible: string, b: number, c: number): $CancellablePromise<db$0.VerseRow[] | null> {
     return $Call.ByID(3211606726, bible, b, c);
 }
@@ -216,6 +224,10 @@ export function GetBibleNames(query: string): $CancellablePromise<{ [_ in string
 
 export function GetBibleVerseList(bible: string, b: number, c: number): $CancellablePromise<number[] | null> {
     return $Call.ByID(3766388112, bible, b, c);
+}
+
+export function GetBibleVersePlain(bible: string, b: number, c: number, v: number): $CancellablePromise<string> {
+    return $Call.ByID(4072457628, bible, b, c, v);
 }
 
 /**
@@ -251,6 +263,10 @@ export function GetCRBooks(): $CancellablePromise<{ [_ in string]?: number } | n
 
 export function GetChapterCollections(b: number, c: number): $CancellablePromise<{ [_ in string]?: db$0.CollectionTopic[] | null } | null> {
     return $Call.ByID(125440501, b, c);
+}
+
+export function GetChapterCollectionsV2(b: number, c: number): $CancellablePromise<{ [_ in string]?: db$0.VerseCollectionHit[] | null } | null> {
+    return $Call.ByID(2763982385, b, c);
 }
 
 /**
@@ -319,6 +335,10 @@ export function GetFamilyGraph(personID: number): $CancellablePromise<db$0.Famil
     return $Call.ByID(245106549, personID);
 }
 
+export function GetHarmonyDetail(id: string, bible: string): $CancellablePromise<db$0.HarmonyDetail | null> {
+    return $Call.ByID(1788355370, id, bible);
+}
+
 export function GetHighlightPalette(): $CancellablePromise<{ [_ in string]?: config$0.HighlightStyle } | null> {
     return $Call.ByID(1432980488);
 }
@@ -329,6 +349,10 @@ export function GetIndexSection(b: number, c: number, v: number, section: string
 
 export function GetIndexes(b: number, c: number, v: number): $CancellablePromise<{ [_ in string]?: string } | null> {
     return $Call.ByID(823342873, b, c, v);
+}
+
+export function GetInfographicsForPassage(b: number, c: number, v: number, imgLang: string): $CancellablePromise<db$0.InfographicItem[] | null> {
+    return $Call.ByID(1842766515, b, c, v, imgLang);
 }
 
 export function GetLXXHebrewPairs(book: number, chapter: number, minConf: number): $CancellablePromise<db$0.LXXPair[] | null> {
@@ -391,6 +415,10 @@ export function GetOutlineChapters(kind: string): $CancellablePromise<db$0.BookC
     return $Call.ByID(2567216365, kind);
 }
 
+export function GetParallelDetail(id: string, bible: string): $CancellablePromise<db$0.ParallelDetail | null> {
+    return $Call.ByID(4125497001, id, bible);
+}
+
 /**
  * GetParsingDescription returns the short gloss for a Septuagint parsing code.
  */
@@ -404,6 +432,10 @@ export function GetPeopleRelationships(query: string): $CancellablePromise<db$0.
 
 export function GetPodcastFilesByBook(b: number): $CancellablePromise<$models.AudioTrack[] | null> {
     return $Call.ByID(3539251096, b);
+}
+
+export function GetPromiseDetail(id: string, bible: string, all: boolean): $CancellablePromise<db$0.PromiseDetail | null> {
+    return $Call.ByID(3948241725, id, bible, all);
 }
 
 export function GetReadingDay(day: number): $CancellablePromise<parser$0.ReadingPassage[] | null> {
@@ -486,6 +518,10 @@ export function GetVerseCollections(b: number, c: number, v: number): $Cancellab
     return $Call.ByID(4253379689, b, c, v);
 }
 
+export function GetVerseCollectionsV2(b: number, c: number, v: number): $CancellablePromise<{ [_ in string]?: db$0.VerseCollectionHit[] | null } | null> {
+    return $Call.ByID(3050132941, b, c, v);
+}
+
 export function GetVerseIndexSection(b: number, c: number, v: number, section: string): $CancellablePromise<db$0.StudyChip[] | null> {
     return $Call.ByID(818271631, b, c, v, section);
 }
@@ -556,6 +592,10 @@ export function ListAllNotes(): $CancellablePromise<string[] | null> {
     return $Call.ByID(249240365);
 }
 
+export function ListAtlasMaps(query: string, imgLang: string, book: number): $CancellablePromise<db$0.AtlasItem[] | null> {
+    return $Call.ByID(3648604935, query, imgLang, book);
+}
+
 /**
  * ListBibleAudio lists the recordings that can be installed.
  */
@@ -587,6 +627,14 @@ export function ListEncyclopediaTitles(table: string, offset: number, limit: num
     return $Call.ByID(491628782, table, offset, limit);
 }
 
+export function ListHarmony(corpus: string, query: string): $CancellablePromise<db$0.HarmonyItem[] | null> {
+    return $Call.ByID(88192085, corpus, query);
+}
+
+export function ListInfographics(query: string, imgLang: string, book: number): $CancellablePromise<db$0.InfographicItem[] | null> {
+    return $Call.ByID(3714654700, query, imgLang, book);
+}
+
 /**
  * ListInstallableModules returns all dynamically discovered Bibles, Commentaries,
  * or Books from the public GitHub data repo (and accordbible/data_custom when a
@@ -604,8 +652,16 @@ export function ListMapPlaces(): $CancellablePromise<$models.MapPlace[] | null> 
     return $Call.ByID(3212923421);
 }
 
+export function ListParallels(query: string): $CancellablePromise<db$0.ParallelItem[] | null> {
+    return $Call.ByID(4004328703, query);
+}
+
 export function ListPeople(): $CancellablePromise<db$0.FamilyPerson[] | null> {
     return $Call.ByID(1050334946);
+}
+
+export function ListPromises(query: string): $CancellablePromise<db$0.PromiseItem[] | null> {
+    return $Call.ByID(925088047, query);
 }
 
 export function ListReferenceBooks(): $CancellablePromise<string[] | null> {

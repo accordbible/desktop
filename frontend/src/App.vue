@@ -248,11 +248,14 @@
                   <TimelinesTool v-else-if="t.title === 'Timelines'" :tab="t" />
                   <ReferenceToolsView v-else-if="['Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'].includes(t.title) && !(keepMedia && (t.title === 'Audio' || t.title === 'Podcast'))" :tab="t" />
                   <ReadingPlanTool v-else-if="t.title === 'ReadingPlan'" :tab="t" />
+                  <InfographicsTool v-else-if="t.title === 'Infographics'" :tab="t" />
+                  <AtlasTool v-else-if="t.title === 'Atlas'" :tab="t" />
                   <MapTool v-else-if="t.title === 'Maps'" :tab="t" />
                   <JourneyTool v-else-if="t.title === 'Journey'" :tab="t" />
                   <FamilyTool v-else-if="t.title === 'Relationships'" :tab="t" />
                   <ScopeIndexTool v-else-if="t.title === 'BookIndex' || t.title === 'ChapterIndex'" :tab="t" />
                   <ParousiaView v-else-if="t.title === 'Parousia'" :tab="t" />
+                  <HarmonyTool v-else-if="t.title === 'Harmony'" :tab="t" />
                   <CollectionTool v-else-if="t.title === 'Promises' || t.title === 'Parallels'" :tab="t" />
                   <NamesTool v-else-if="t.title === 'Names'" :tab="t" />
                   <ReferenceSearchView v-else-if="!(keepMedia && (t.title === 'Audio' || t.title === 'Podcast' || t.title === 'MultiTool'))" :tab="t" />
@@ -380,11 +383,14 @@ const TimelinesTool = defineAsyncComponent(() => import('./components/tools/Time
 const ReferenceToolsView = defineAsyncComponent(() => import('./components/tools/ReferenceToolsView.vue'))
 const ReadingPlanTool = defineAsyncComponent(() => import('./components/tools/ReadingPlanTool.vue'))
 const ReferenceSearchView = defineAsyncComponent(() => import('./components/search/ReferenceSearchView.vue'))
+const InfographicsTool = defineAsyncComponent(() => import('./components/tools/InfographicsTool.vue'))
+const AtlasTool = defineAsyncComponent(() => import('./components/tools/AtlasTool.vue'))
 const MapTool = defineAsyncComponent(() => import('./components/tools/MapTool.vue'))
 const JourneyTool = defineAsyncComponent(() => import('./components/tools/JourneyTool.vue'))
 const FamilyTool = defineAsyncComponent(() => import('./components/tools/FamilyTool.vue'))
 const ScopeIndexTool = defineAsyncComponent(() => import('./components/tools/ScopeIndexTool.vue'))
 const ParousiaView = defineAsyncComponent(() => import('./components/teachings/ParousiaView.vue'))
+const HarmonyTool = defineAsyncComponent(() => import('./components/tools/HarmonyTool.vue'))
 const CollectionTool = defineAsyncComponent(() => import('./components/tools/CollectionTool.vue'))
 const NamesTool = defineAsyncComponent(() => import('./components/tools/NamesTool.vue'))
 const AiChatView = defineAsyncComponent(() => import('./components/ai/AiChatView.vue'))

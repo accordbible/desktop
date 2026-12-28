@@ -174,6 +174,8 @@ func (e *Engine) executeRaw(rawQuery, lang string, custom bool) string {
 		return e.getCollection("PROMISES", "Promises", rest, lang, custom)
 	case "parallels":
 		return e.getCollection("PARALLEL", "Parallels", rest, lang, custom)
+	case "harmony":
+		return e.getCollection("HARMONY", "Harmony", rest, lang, custom)
 	case "lexicons", "lexicon":
 		return e.getLexicon(rest, custom)
 	case "chronology":
@@ -417,8 +419,12 @@ func (e *Engine) getTreasury(q, lang string) string {
 
 func (e *Engine) getCollection(table, label, q, lang string, custom bool) string {
 	bibles, _, query := e.resolveOptions(q, e.Cfg.GetDefaultBible(lang), custom)
-	collDB := filepath.Join(e.Cfg.DataDir, "collections3.sqlite")
-	topic, passages := db.FetchCollectionEntry(collDB, table, query)
+	collV2 := filepath.Join(e.Cfg.DataDir, "collections.sqlite")
+	topic, passages := db.LookupCollectionForAPI(collV2, table, lang, query)
+	if passages == "" {
+		collDB := filepath.Join(e.Cfg.DataDir, "collections3.sqlite")
+		topic, passages = db.FetchCollectionEntry(collDB, table, query)
+	}
 	if passages == "" {
 		return "[NO_CONTENT]"
 	}

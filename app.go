@@ -841,6 +841,32 @@ func (a *App) GetParsingDescription(bible, code string) string {
 	return ""
 }
 
+func (a *App) GetBibleVersePlain(bible string, b, c, v int) string {
+	if bible == "" {
+		bible = a.cfg.GetSettings().PrimaryBible
+	}
+	dbPath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	if dbPath == "" {
+		return ""
+	}
+	return db.GetBibleVersePlain(dbPath, b, c, v)
+}
+
+func (a *App) GetBibleChapterPlain(bible string, b, c int) []db.VerseRow {
+	if bible == "" {
+		bible = a.cfg.GetSettings().PrimaryBible
+	}
+	dbPath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	if dbPath == "" {
+		return nil
+	}
+	verses, err := db.GetBibleChapterPlain(dbPath, b, c)
+	if err != nil {
+		return nil
+	}
+	return verses
+}
+
 func (a *App) GetBibleChapterVerses(bible string, b, c int) []db.VerseRow {
 	dbPath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
 	if dbPath == "" {
@@ -1776,6 +1802,211 @@ func (a *App) GetIndexSection(b, c, v int, section string) string {
 func (a *App) GetVerseIndexSection(b, c, v int, section string) []db.StudyChip {
 	s := a.cfg.GetSettings()
 	return db.FetchVerseIndexSection(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, b, c, v, section)
+}
+
+func (a *App) ListHarmony(corpus, query string) []db.HarmonyItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	q := strings.TrimSpace(query)
+	if q != "" {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			hits := db.FindCollectionsByBCV(collDB, s.UiLanguage, r.Book, r.Chapter, v)["harmony"]
+			idSet := map[string]bool{}
+			for _, h := range hits {
+				idSet[h.ID] = true
+			}
+			if len(idSet) > 0 {
+				all := db.ListHarmony(collDB, corpus, s.UiLanguage, "")
+				filtered := make([]db.HarmonyItem, 0, len(idSet))
+				for _, it := range all {
+					if idSet[it.ID] {
+						filtered = append(filtered, it)
+					}
+				}
+				if len(filtered) > 0 {
+					return filtered
+				}
+			}
+		}
+	}
+	return db.ListHarmony(collDB, corpus, s.UiLanguage, q)
+}
+
+func (a *App) GetHarmonyDetail(id, bible string) *db.HarmonyDetail {
+	s := a.cfg.GetSettings()
+	if bible == "" {
+		bible = s.PrimaryBible
+	}
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	biblePath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	return db.FetchHarmonyDetail(collDB, biblePath, bible, s.UiLanguage, id)
+}
+
+func (a *App) ListParallels(query string) []db.ParallelItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	q := strings.TrimSpace(query)
+	if q != "" {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			hits := db.FindCollectionsByBCV(collDB, s.UiLanguage, r.Book, r.Chapter, v)["parallels"]
+			idSet := map[string]bool{}
+			for _, h := range hits {
+				idSet[h.ID] = true
+			}
+			if len(idSet) > 0 {
+				all := db.ListParallels(collDB, s.UiLanguage, "")
+				filtered := make([]db.ParallelItem, 0, len(idSet))
+				for _, it := range all {
+					if idSet[it.ID] {
+						filtered = append(filtered, it)
+					}
+				}
+				if len(filtered) > 0 {
+					return filtered
+				}
+			}
+		}
+	}
+	return db.ListParallels(collDB, s.UiLanguage, q)
+}
+
+func (a *App) GetParallelDetail(id, bible string) *db.ParallelDetail {
+	s := a.cfg.GetSettings()
+	if bible == "" {
+		bible = s.PrimaryBible
+	}
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	biblePath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	return db.FetchParallelDetail(collDB, biblePath, bible, s.UiLanguage, id)
+}
+
+func (a *App) ListPromises(query string) []db.PromiseItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	q := strings.TrimSpace(query)
+	if q != "" {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			hits := db.FindCollectionsByBCV(collDB, s.UiLanguage, r.Book, r.Chapter, v)["promises"]
+			idSet := map[string]bool{}
+			for _, h := range hits {
+				idSet[h.ID] = true
+			}
+			if len(idSet) > 0 {
+				all := db.ListPromises(collDB, s.UiLanguage, "")
+				filtered := make([]db.PromiseItem, 0, len(idSet))
+				for _, it := range all {
+					if idSet[it.ID] {
+						filtered = append(filtered, it)
+					}
+				}
+				if len(filtered) > 0 {
+					return filtered
+				}
+			}
+		}
+	}
+	return db.ListPromises(collDB, s.UiLanguage, q)
+}
+
+func (a *App) GetPromiseDetail(id, bible string, all bool) *db.PromiseDetail {
+	s := a.cfg.GetSettings()
+	if bible == "" {
+		bible = s.PrimaryBible
+	}
+	limit := s.VersesLimit
+	if all {
+		limit = 0
+	}
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	biblePath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	return db.FetchPromiseDetail(collDB, biblePath, bible, s.UiLanguage, id, limit)
+}
+
+func (a *App) ListInfographics(query, imgLang string, book int) []db.InfographicItem {
+	s := a.cfg.GetSettings()
+	if imgLang == "" {
+		imgLang = s.UiLanguage
+	}
+	q := strings.TrimSpace(query)
+	if q != "" && book == 0 {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			hits := db.FindInfographicsByBCV(a.cfg.DataDir, s.UiLanguage, imgLang, r.Book, r.Chapter, r.Verse)
+			if len(hits) > 0 {
+				return hits
+			}
+		}
+	}
+	return db.ListInfographics(a.cfg.DataDir, s.UiLanguage, imgLang, q, book)
+}
+
+func (a *App) GetInfographicsForPassage(b, c, v int, imgLang string) []db.InfographicItem {
+	s := a.cfg.GetSettings()
+	if imgLang == "" {
+		imgLang = s.UiLanguage
+	}
+	return db.FindInfographicsByBCV(a.cfg.DataDir, s.UiLanguage, imgLang, b, c, v)
+}
+
+func (a *App) ListAtlasMaps(query, imgLang string, book int) []db.AtlasItem {
+	s := a.cfg.GetSettings()
+	if imgLang == "" {
+		imgLang = s.UiLanguage
+	}
+	q := strings.TrimSpace(query)
+	if q != "" && book == 0 {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			hits := db.FindAtlasMapsByBCV(a.cfg.DataDir, s.UiLanguage, imgLang, r.Book, r.Chapter, r.Verse)
+			if len(hits) > 0 {
+				return hits
+			}
+		}
+	}
+	return db.ListAtlasMaps(a.cfg.DataDir, s.UiLanguage, imgLang, q, book)
+}
+
+func (a *App) GetAtlasForPassage(b, c, v int, imgLang string) []db.AtlasItem {
+	s := a.cfg.GetSettings()
+	if imgLang == "" {
+		imgLang = s.UiLanguage
+	}
+	return db.FindAtlasMapsByBCV(a.cfg.DataDir, s.UiLanguage, imgLang, b, c, v)
+}
+
+func (a *App) GetChapterCollectionsV2(b, c int) map[string][]db.VerseCollectionHit {
+	s := a.cfg.GetSettings()
+	return db.FindCollectionsByBCV(filepath.Join(a.cfg.DataDir, "collections.sqlite"), s.UiLanguage, b, c, 0)
+}
+
+func (a *App) GetVerseCollectionsV2(b, c, v int) map[string][]db.VerseCollectionHit {
+	s := a.cfg.GetSettings()
+	return db.FindCollectionsByBCV(filepath.Join(a.cfg.DataDir, "collections.sqlite"), s.UiLanguage, b, c, v)
 }
 
 func (a *App) GetChapterCollections(b, c int) map[string][]db.CollectionTopic {

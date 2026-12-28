@@ -434,16 +434,27 @@ async function exportChart() {
   if (saved) $q.notify({ message: `${store.t('Saved to')} ${saved}`, type: 'positive' })
 }
 
+async function fetchVersePlain(v: XrefVerse) {
+  const bible = v.bible || store.currentBible
+  try {
+    const text = await callGo<string>('GetBibleVersePlain', bible, v.b, v.c, v.v)
+    if (text && text.trim()) return text.trim()
+  } catch {}
+  return plain(v.content)
+}
+
 async function copyVerse(v: XrefVerse) {
-  const text = `[${v.ref}] ${plain(v.content)}`
+  const body = await fetchVersePlain(v)
+  const text = `[${v.ref}] ${body}`
   await navigator.clipboard.writeText(text)
   $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
 }
 
-function quoteVerse(v: XrefVerse) {
+async function quoteVerse(v: XrefVerse) {
   const bible = v.bible || store.currentBible
+  const body = await fetchVersePlain(v)
   store.focusAgents({
-    quotes: [{ label: `${bible} ${v.ref}`, text: `[${bible} ${v.ref}] ${plain(v.content)}` }],
+    quotes: [{ label: `${bible} ${v.ref}`, text: `[${bible} ${v.ref}] ${body}` }],
   })
 }
 

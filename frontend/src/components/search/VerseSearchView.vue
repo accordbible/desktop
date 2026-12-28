@@ -745,8 +745,16 @@ function versePlain(row: VerseHit) {
   return `[${row.bible} ${row.ref}] ${plain(row.content)}`
 }
 
+async function fetchVersePlain(row: VerseHit) {
+  try {
+    const text = await callGo<string>('GetBibleVersePlain', row.bible, row.b, row.c, row.v)
+    if (text && text.trim()) return `[${row.bible} ${row.ref}] ${text.trim()}`
+  } catch {}
+  return versePlain(row)
+}
+
 async function copyVerse(row: VerseHit) {
-  const text = versePlain(row)
+  const text = await fetchVersePlain(row)
   try {
     await navigator.clipboard.writeText(text)
     $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
@@ -755,9 +763,10 @@ async function copyVerse(row: VerseHit) {
   }
 }
 
-function askAbout(row: VerseHit) {
+async function askAbout(row: VerseHit) {
+  const text = await fetchVersePlain(row)
   store.focusAgents({
-    quotes: [{ label: `${row.bible} ${row.ref}`, text: versePlain(row) }],
+    quotes: [{ label: `${row.bible} ${row.ref}`, text }],
   })
 }
 

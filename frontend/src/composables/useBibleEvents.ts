@@ -586,8 +586,10 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
         store.openInArea2('Promises', { query: `${args[0]}.${args[1]}`, label: 'Promises' }, true)
         break
       case 'parallel':
-      case 'harmony':
         store.openInArea2('Parallels', { query: `${args[0]}.${args[1]}`, label: 'Parallels' }, true)
+        break
+      case 'harmony':
+        store.openInArea2('Harmony', { query: String(args[0] || ''), label: 'Harmony' }, true)
         break
       case 'website':
         if (args[0]) void callGo('OpenExternalURL', String(args[0]))
@@ -715,6 +717,8 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
   w.halotid = (s: string) => window.emitEvent?.('halotid', [s])
   w.chalotid = (s: string) => window.emitEvent?.('chalotid', [s])
   w.lsjid = (s: string) => window.emitEvent?.('lsjid', [s])
+  w.abhlid = (s: string) => window.emitEvent?.('abhlid', [s])
+  w.abglid = (s: string) => window.emitEvent?.('abglid', [s])
   w.cr = (b: number, c: number, v: number) => window.emitEvent?.('cr', [b, c, v])
   w.note = (b: number, c: number, v: number) => window.emitEvent?.('note', [b, c, v])
   w.bn = (b: number, c: number, v: number) => window.emitEvent?.('bn', [b, c, v])

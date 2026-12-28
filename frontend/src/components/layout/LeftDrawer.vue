@@ -200,11 +200,14 @@ const studyTools = [
 
 const searchTools = [
   { id: 'Verses', label: 'Verses', icon: 'search' },
+  { id: 'Harmony', label: 'Harmony', icon: 'view_column' },
   { id: 'Parallels', label: 'Parallels', icon: 'compare_arrows' },
   { id: 'Promises', label: 'Promises', icon: 'verified' },
   { id: 'Topics', label: 'Topics', icon: 'topic' },
   { id: 'Relationships', label: 'Relationships', icon: 'hub' },
   { id: 'Characters', label: 'Characters', icon: 'person' },
+  { id: 'Infographics', label: 'Infographics', icon: 'auto_awesome_mosaic' },
+  { id: 'Atlas', label: 'Atlas', icon: 'public' },
   { id: 'Maps', label: 'Maps', icon: 'map' },
   { id: 'Journey', label: 'Journey', icon: 'route' },
   { id: 'Locations', label: 'Locations', icon: 'place' },

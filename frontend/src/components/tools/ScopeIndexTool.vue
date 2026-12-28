@@ -121,6 +121,48 @@
       </q-expansion-item>
 
       <q-expansion-item
+        v-if="isChapter && chapterInfographics.length"
+        :model-value="!!sectionOpen.infographics"
+        icon="auto_awesome_mosaic"
+        :label="`${store.t('Infographics')} (${chapterInfographics.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.infographics = $event"
+      >
+        <div v-if="sectionOpen.infographics" class="q-pa-sm">
+          <q-chip v-for="item in chapterInfographics" :key="'ig' + item.id" clickable outline color="primary" icon="auto_awesome_mosaic" @click="openVisual('Infographics', item)">{{ item.title }}</q-chip>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
+        v-if="isChapter && chapterAtlas.length"
+        :model-value="!!sectionOpen.atlas"
+        icon="public"
+        :label="`${store.t('Atlas')} (${chapterAtlas.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.atlas = $event"
+      >
+        <div v-if="sectionOpen.atlas" class="q-pa-sm">
+          <q-chip v-for="item in chapterAtlas" :key="'at' + item.id" clickable outline color="primary" icon="public" @click="openVisual('Atlas', item)">{{ item.title }}</q-chip>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
+        v-if="isChapter && chapterCollections.harmony.length"
+        :model-value="!!sectionOpen.harmony"
+        icon="view_column"
+        :label="`${store.t('Harmony')} (${chapterCollections.harmony.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.harmony = $event"
+      >
+        <div v-if="sectionOpen.harmony" class="q-pa-sm">
+          <q-chip v-for="item in chapterCollections.harmony" :key="'h' + item.id" clickable outline color="primary" icon="view_column" @click="openCollection('Harmony', item)">{{ item.topic }}</q-chip>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
         v-if="isChapter && chapterCollections.promises.length"
         :model-value="!!sectionOpen.promises"
         icon="verified"
@@ -131,7 +173,7 @@
         @update:model-value="sectionOpen.promises = $event"
       >
         <div v-if="sectionOpen.promises" class="q-pa-sm">
-          <q-chip v-for="item in chapterCollections.promises" :key="'p' + item.key" clickable outline color="primary" icon="verified" @click="openCollection('Promises', item)">{{ item.topic }}</q-chip>
+          <q-chip v-for="item in chapterCollections.promises" :key="'p' + item.id" clickable outline color="primary" icon="verified" @click="openCollection('Promises', item)">{{ item.topic }}</q-chip>
         </div>
       </q-expansion-item>
       <q-expansion-item
@@ -145,7 +187,7 @@
         @update:model-value="sectionOpen.parallels = $event"
       >
         <div v-if="sectionOpen.parallels" class="q-pa-sm">
-          <q-chip v-for="item in chapterCollections.parallels" :key="'a' + item.key" clickable outline color="primary" icon="compare_arrows" @click="openCollection('Parallels', item)">{{ item.topic }}</q-chip>
+          <q-chip v-for="item in chapterCollections.parallels" :key="'a' + item.id" clickable outline color="primary" icon="compare_arrows" @click="openCollection('Parallels', item)">{{ item.topic }}</q-chip>
         </div>
       </q-expansion-item>
 
@@ -371,8 +413,11 @@ function vocabBible() {
 interface ScopePerson { id: number; name: string; sex: string }
 interface ScopeEdge { from: number; to: number; relationship: string }
 interface ScopePeopleGraph { people: ScopePerson[]; edges: ScopeEdge[] }
-interface CollectionTopic { tool: number; number: number; topic: string; key: string }
-const chapterCollections = ref<{ promises: CollectionTopic[]; parallels: CollectionTopic[] }>({ promises: [], parallels: [] })
+interface CollectionHit { id: string; kind: string; corpus?: string; topic: string; category: string; refs: string; order: number }
+interface VisualHit { id: string; title: string }
+const chapterCollections = ref<{ harmony: CollectionHit[]; promises: CollectionHit[]; parallels: CollectionHit[] }>({ harmony: [], promises: [], parallels: [] })
+const chapterInfographics = ref<VisualHit[]>([])
+const chapterAtlas = ref<VisualHit[]>([])
 const peopleGraph = ref<ScopePeopleGraph>({ people: [], edges: [] })
 const peopleFilter = ref('')
 const peopleByIdMap = computed(() => {
@@ -410,8 +455,11 @@ const shownEdges = computed(() => {
   })
 })
 
-function openCollection(title: string, item: CollectionTopic) {
-  store.openInNextArea2(title, { query: item.key, b: props.tab.b, c: props.tab.c, v: 1, label: item.topic })
+function openCollection(title: string, item: CollectionHit) {
+  store.openInNextArea2(title, { query: item.id, b: props.tab.b, c: props.tab.c, v: 1, label: item.topic })
+}
+function openVisual(title: string, item: VisualHit) {
+  store.openInNextArea2(title, { query: item.id, b: props.tab.b, c: props.tab.c, v: 1, label: item.title })
 }
 
 function openPerson(person: ScopePerson) {
@@ -596,6 +644,11 @@ function sheetText() {
     }
     lines.push('')
   }
+  if (isChapter.value && chapterCollections.value.harmony.length) {
+    lines.push(`## ${store.t('Harmony')}`)
+    for (const item of chapterCollections.value.harmony) lines.push(`- ${item.topic}`)
+    lines.push('')
+  }
   if (isChapter.value && chapterCollections.value.promises.length) {
     lines.push(`## ${store.t('Promises')}`)
     for (const item of chapterCollections.value.promises) lines.push(`- ${item.topic}`)
@@ -691,9 +744,19 @@ async function ensureGraph() {
 async function ensureCollections() {
   if (!isChapter.value) return
   const gen = indexGeneration
-  const collections = (await callGo<{ promises: CollectionTopic[]; parallels: CollectionTopic[] }>('GetChapterCollections', props.tab.b, props.tab.c)) || { promises: [], parallels: [] }
+  const [collections, infos, maps] = await Promise.all([
+    callGo<{ harmony: CollectionHit[]; promises: CollectionHit[]; parallels: CollectionHit[] }>('GetChapterCollectionsV2', props.tab.b, props.tab.c),
+    callGo<VisualHit[]>('GetInfographicsForPassage', props.tab.b, props.tab.c, 1, ''),
+    callGo<VisualHit[]>('GetAtlasForPassage', props.tab.b, props.tab.c, 1, ''),
+  ])
   if (gen !== indexGeneration) return
-  chapterCollections.value = collections
+  chapterCollections.value = {
+    harmony: collections?.harmony || [],
+    promises: collections?.promises || [],
+    parallels: collections?.parallels || [],
+  }
+  chapterInfographics.value = infos || []
+  chapterAtlas.value = maps || []
 }
 
 function openSection(key: string, open: boolean) {
@@ -729,7 +792,9 @@ async function load() {
   peopleFilter.value = ''
   pins.value = []
   mapBusy.value = false
-  chapterCollections.value = { promises: [], parallels: [] }
+  chapterCollections.value = { harmony: [], promises: [], parallels: [] }
+  chapterInfographics.value = []
+  chapterAtlas.value = []
   sectionOpen.value = {}
   mapOpen.value = false
   clearPlaceMap()

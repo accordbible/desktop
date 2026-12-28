@@ -479,8 +479,27 @@ function chapterPlain() {
   return `# ${ref}\n\n${lines.join('\n')}`
 }
 
+async function fetchChapterPlain() {
+  const bible = props.tab.bible || store.currentBible || store.settings.primary_bible
+  const ref = `${store.bookName(props.tab.b, true)} ${props.tab.c}`
+  try {
+    const rows = await callGo<{ v: number; text: string }[]>('GetBibleChapterPlain', bible, props.tab.b, props.tab.c)
+    if (rows && rows.length) {
+      const lines = rows
+        .map((r) => {
+          const body = (r.text || '').trim()
+          if (!body) return ''
+          return r.v > 0 ? `[${r.v}] ${body}` : body
+        })
+        .filter(Boolean)
+      if (lines.length) return `# ${ref}\n\n${lines.join('\n')}`
+    }
+  } catch {}
+  return chapterPlain()
+}
+
 async function copyChapter() {
-  const text = chapterPlain()
+  const text = await fetchChapterPlain()
   try {
     await navigator.clipboard.writeText(text)
     $q.notify({ message: store.t('Chapter copied'), type: 'positive', timeout: 1200 })
@@ -497,7 +516,7 @@ function bookmarkChapter() {
 }
 
 async function addChapterToNotepad() {
-  const block = chapterPlain()
+  const block = await fetchChapterPlain()
   const current = (await callGo<string>('GetNotepad')) || ''
   const sep = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : ''
   await callGo('SaveNotepad', `${current}${sep}${block}\n`)

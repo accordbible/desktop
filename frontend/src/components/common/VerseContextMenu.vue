@@ -143,8 +143,16 @@ function versePlain() {
   return text ? `[${reference()}] ${text}` : `[${reference()}]`
 }
 
+async function fetchVersePlain() {
+  try {
+    const plain = await callGo<string>('GetBibleVersePlain', sourceBible.value, b.value, c.value, v.value)
+    if (plain && plain.trim()) return `[${reference()}] ${plain.trim()}`
+  } catch {}
+  return versePlain()
+}
+
 async function copyVerse() {
-  const text = versePlain()
+  const text = await fetchVersePlain()
   try {
     await navigator.clipboard.writeText(text)
     $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
@@ -161,7 +169,7 @@ function bookmark() {
 }
 
 async function addToNotepad() {
-  const block = versePlain()
+  const block = await fetchVersePlain()
   const current = (await callGo<string>('GetNotepad')) || ''
   const sep = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : ''
   await callGo('SaveNotepad', `${current}${sep}${block}\n`)
@@ -188,10 +196,11 @@ function compareVerse() {
   }), true)
 }
 
-function quoteInAgents() {
-  const quotes = [{ label: reference(), text: versePlain() }]
+async function quoteInAgents() {
+  const text = await fetchVersePlain()
+  const quotes = [{ label: reference(), text }]
   const highlight = selectedText()
-  if (highlight && !versePlain().includes(highlight)) {
+  if (highlight && !text.includes(highlight)) {
     quotes.push({ label: `${store.t('Quote highlight')} · ${reference()}`, text: highlight })
   }
   store.focusAgents({ quotes })
