@@ -51,7 +51,7 @@ func moduleLock(key string) *sync.Mutex {
 
 func isStarterBible(name string) bool {
 	switch strings.ToUpper(strings.TrimSpace(name)) {
-	case "ABT", "NET", "KJV":
+	case "ABT", "ABT-LXX", "NET", "KJV":
 		return true
 	}
 	return false
