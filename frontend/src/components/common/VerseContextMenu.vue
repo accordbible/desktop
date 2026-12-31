@@ -66,6 +66,10 @@
           <q-item-section avatar><q-icon name="note_add" /></q-item-section>
           <q-item-section>{{ store.t('Add to Notepad') }}</q-item-section>
         </q-item>
+        <q-item clickable v-close-popup @click="askInChat">
+          <q-item-section avatar><q-icon name="chat" color="primary" /></q-item-section>
+          <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
+        </q-item>
         <q-item clickable v-close-popup @click="quoteInAgents">
           <q-item-section avatar><q-icon name="smart_toy" color="secondary" /></q-item-section>
           <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
@@ -196,14 +200,22 @@ function compareVerse() {
   }), true)
 }
 
-async function quoteInAgents() {
+async function buildVerseQuotes() {
   const text = await fetchVersePlain()
   const quotes = [{ label: reference(), text }]
   const highlight = selectedText()
   if (highlight && !text.includes(highlight)) {
     quotes.push({ label: `${store.t('Quote highlight')} · ${reference()}`, text: highlight })
   }
-  store.focusAgents({ quotes })
+  return quotes
+}
+
+async function askInChat() {
+  store.focusChat({ quotes: await buildVerseQuotes() })
+}
+
+async function quoteInAgents() {
+  store.focusAgents({ quotes: await buildVerseQuotes() })
 }
 
 function openJourney() {

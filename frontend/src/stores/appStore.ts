@@ -87,12 +87,14 @@ const defaultTabKey: Record<string, string> = {
   Names: 'Names',
   Relationships: 'Relationships',
   Promises: 'Promises',
+  BibleLists: 'Bible Lists',
   Parallels: 'Parallels',
   API: 'API Query Console',
   Study: 'Introduction',
   Parousia: 'Parousia',
   WordStudy: 'Word Study',
-  Agents: 'AccordBible Agents',
+  Chat: 'Chat',
+  Agents: 'Agents',
 }
 
 function highestTabNumber(tabs: { id: string }[], prefix: string) {
@@ -183,6 +185,7 @@ export const useAppStore = defineStore('app', {
     tabCounter1: 3,
     tabCounter2: 3,
     agentInbox: null as null | { n: number; quotes: AgentQuote[]; prompt: string },
+    chatInbox: null as null | { n: number; quotes: AgentQuote[]; prompt: string },
     noteRevision: 0,
     navBack: [] as NavSpot[],
     navForward: [] as NavSpot[],
@@ -274,8 +277,14 @@ export const useAppStore = defineStore('app', {
       this.tabCounter1 = assignUniqueTabIds(this.area1Tabs, 'tab1_')
       this.activeArea1Tab = savedActiveTab(this.area1Tabs, settings.tabs_state?.active1)
       if (savedTabs2.length > 0) {
-        const legacy = new Set(['Chat', 'Partner', 'Agent', 'Workspace'])
-        this.area2Tabs = savedTabs2.map((t) => (legacy.has(t.title) ? { ...t, title: 'Agents', label: 'AccordBible Agents' } : t))
+        const legacy = new Set(['Partner', 'Agent', 'Workspace'])
+        this.area2Tabs = savedTabs2.map((t) => {
+          if (legacy.has(t.title)) return { ...t, title: 'Agents', label: this.t('Agents') }
+          if (t.title === 'Agents' && (!t.label || t.label === 'AccordBible Agents')) {
+            return { ...t, label: this.t('Agents') }
+          }
+          return t
+        })
       } else {
         this.area2Tabs = [
           { id: 'tab2_1', label: 'Commentary', title: 'Commentary', b: 1, c: 1, v: 1 },
@@ -876,7 +885,7 @@ export const useAppStore = defineStore('app', {
         quotes: payload?.quotes || [],
         prompt: payload?.prompt || '',
       }
-      const label = this.t('AccordBible Agents')
+      const label = this.t('Agents')
       const existing = this.area2Tabs.find((t) => t.title === 'Agents')
       if (existing) {
         if (!this.navSilent && this.activeArea2Tab !== existing.id) {
@@ -889,6 +898,28 @@ export const useAppStore = defineStore('app', {
         return
       }
       this.openInArea2('Agents', { label, query: '' }, true)
+    },
+
+    focusChat(payload?: { quotes?: AgentQuote[]; prompt?: string }) {
+      if (this.settings.layout === 1) this.settings.layout = 2
+      this.chatInbox = {
+        n: Date.now(),
+        quotes: payload?.quotes || [],
+        prompt: payload?.prompt || '',
+      }
+      const label = this.t('Chat')
+      const existing = this.area2Tabs.find((t) => t.title === 'Chat')
+      if (existing) {
+        if (!this.navSilent && this.activeArea2Tab !== existing.id) {
+          const spot = this.captureNav(2)
+          if (spot) this.pushNav(spot)
+        }
+        existing.label = label
+        this.activeArea2Tab = existing.id
+        this.saveSettings()
+        return
+      }
+      this.openInArea2('Chat', { label, query: '' }, true)
     },
 
     readerTitle(bible: string) {

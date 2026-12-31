@@ -115,8 +115,10 @@
               <FamilyTool v-else-if="pane.tool === 'Relationships'" :tab="pane.view" />
               <HarmonyTool v-else-if="pane.tool === 'Harmony'" :tab="pane.view" />
               <CollectionTool v-else-if="pane.tool === 'Promises' || pane.tool === 'Parallels'" :tab="pane.view" />
+              <BibleListsTool v-else-if="pane.tool === 'BibleLists'" :tab="pane.view" />
               <EncyclopediaTool v-else-if="['Encyclopedias', 'Encyclopedia', 'Topics', 'Characters', 'Locations', 'Dictionaries'].includes(pane.tool)" :tab="pane.view" />
               <NamesTool v-else-if="pane.tool === 'Names'" :tab="pane.view" />
+              <DirectChatView v-else-if="pane.tool === 'Chat'" :tab="pane.view" />
               <AiChatView v-else-if="pane.tool === 'Agents'" :tab="pane.view" />
               <ChronologyTool v-else-if="pane.tool === 'Chronology'" :tab="pane.view" />
               <TimelinesTool v-else-if="pane.tool === 'Timelines'" :tab="pane.view" />
@@ -158,9 +160,11 @@ const JourneyTool = defineAsyncComponent(() => import('./JourneyTool.vue'))
 const FamilyTool = defineAsyncComponent(() => import('./FamilyTool.vue'))
 const HarmonyTool = defineAsyncComponent(() => import('./HarmonyTool.vue'))
 const CollectionTool = defineAsyncComponent(() => import('./CollectionTool.vue'))
+const BibleListsTool = defineAsyncComponent(() => import('./BibleListsTool.vue'))
 const EncyclopediaTool = defineAsyncComponent(() => import('./EncyclopediaTool.vue'))
 const NamesTool = defineAsyncComponent(() => import('./NamesTool.vue'))
 const AiChatView = defineAsyncComponent(() => import('../ai/AiChatView.vue'))
+const DirectChatView = defineAsyncComponent(() => import('../ai/DirectChatView.vue'))
 
 interface Pane {
   id: string

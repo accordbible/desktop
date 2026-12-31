@@ -19,6 +19,8 @@ Changes in the Settings dialog take effect after clicking **Save** (theme colors
 | **Primary** | `primary_color` | `"#827e67"` | Primary theme color (accepts hex input or interactive color picker). |
 | **Secondary** | `secondary_color` | `"#b8b158"` | Secondary highlight/accent theme color. |
 | **Negative** | `negative_color` | `"#ff384f"` | Negative / alert accent color. |
+| **Words of Jesus (Light)** | `woj_color` | `"#b71c1c"` | Color for `<woj>...</woj>` tags (words of Jesus, e.g. in `ABT.bible`) in Light Mode. |
+| **Words of Jesus (Dark)** | `woj_color_dark` | `"#cbedc7"` | Color for `<woj>...</woj>` tags in Dark Mode. |
 | **Dark Mode** | `dark_mode` | `true` | Use dark colors for the window and automatically adapt legacy commentary HTML colors for legibility. *(Note: The top toolbar now hosts the Fullscreen button; toggle Dark Mode here.)* |
 | **Bible Grid** | `simple_bible_menu` | `false` | Use a three-step Book → Chapter → Verse grid menu, ideal for mobile screens. |
 | **Bible Compare** | `compare_chapter_in_bible_area` | `false` | Open **Chapter Comparison** in the Bible Area instead of the Tool Area. |
@@ -31,7 +33,7 @@ Changes in the Settings dialog take effect after clicking **Save** (theme colors
 | **Note marks** | `notes` | `true` | Place a mark beside a verse that has a saved note. |
 | **Keep Audio** | `keep_audio_playing` | `false` | Keep **Bible Audio** and **Bible Podcast** (including inside **Multi-Tool Workspace**) playing when switching to other tabs in the Tool Area, until another recording starts. |
 | **Focus Button** | `show_focus_button` | `false` *(desktop)* / `true` *(mobile)* | Show or hide the draggable floating **Focus Mode** button (does not toggle Focus Mode itself). |
-| **Selection Bar** | `selection_action_bar` | `true` | Show a compact icon-only quick-action bar whenever text is selected in the Bible Area or Tool Area (ignored inside input fields and note editors). Actions in order: **Share** *(mobile)*, **Copy**, **Lookup** (`abc`, [Word Lookup & Offline TTS](../tools/tool_word_lookup.md), also via `Ctrl+E` / `Cmd+E`), **Search Bible**, **Search Tools** menu (**Parallels → Lexicons**), **Verse Note** (auto-appends to the selected verse's note and opens the editor), **Quote in Agents** (quotes the exact selected verse), and **Close**. Adapts automatically to desktop and mobile layouts. |
+| **Selection Bar** | `selection_action_bar` | `true` | Show a compact icon-only quick-action bar whenever text is selected in the Bible Area or Tool Area (ignored inside input fields and note editors). Actions in order: **Share** *(mobile)*, **Copy**, **Search Bible**, **Lookup** (`abc`, [Word Lookup & Offline TTS](../tools/tool_word_lookup.md), also via `Ctrl+E` / `Cmd+E`), **Encyclopedia** (opens the unified `Encyclopedia` tab in the Tool Area directly), **Search Tools** menu (anchored above the bar; does not repeat Encyclopedia), **Verse Note** (auto-appends to the selected verse's note and opens the editor), **Quote in Agents** (quotes the exact selected verse), and **Close**. Adapts automatically to desktop and mobile layouts. |
 | **English Accent** | `english_accent` | `"american"` | Preferred English pronunciation accent (`American` / `British`) for offline TTS across macOS, Windows, Linux (Piper), and Mobile. |
 | **Chinese Accent** | `chinese_accent` | `"mandarin"` | Preferred Chinese pronunciation accent (`Mandarin` / `Cantonese`) for offline TTS across macOS, Windows, Linux (Piper / Sherpa-ONNX), and Mobile. |
 | **Fullscreen** | *(window state)* | `false` | Expand the window to fill the screen; toggle again to exit fullscreen. Also available directly from the **Fullscreen** button in the top toolbar. |
@@ -85,18 +87,18 @@ Notes can sync two-way through Google Drive using your own Google Cloud OAuth de
 
 | Option | Key | Default | Description |
 |---|---|---|---|
-| **Primary Bible** | `primary_bible` | `"NET"` | Default Bible translation for the primary Bible pane and default lookups. |
-| **Secondary Bible** | `secondary_bible` | `"KJV"` | Default secondary Bible translation. |
+| **Primary Bible** | `primary_bible` | `"ABT"` | Default Bible translation for the primary Bible pane and default lookups. |
+| **Secondary Bible** | `secondary_bible` | `"NET"` | Default secondary Bible translation. |
 | **Verse Comparison** | `verse_comparison_mode`, `verse_comparison_bibles` | `"default"`, `[]` | Choose **Default** (uses built-in comparison set) or **Custom** to pick multiple **Comparison Versions** for Verse Comparison. |
 | **Chapter Comparison** | `chapter_comparison_mode`, `chapter_comparison_bibles` | `"default"`, `[]` | Choose **Default** or **Custom** to pick multiple **Comparison Versions** for Chapter Comparison. |
-| **Favorite commentaries** | `favorite_commentaries` | `[]` | Pin up to **3** commentaries to the Commentary favorites bar. Leave empty for **AI**, **Cambridge**, and **the Biblical Illustrator**. |
-| **Hebrew Lexicon** | `hebrew_lexicon` | `"TBESH"` | Default Hebrew lexicon module. |
-| **Greek Lexicon** | `greek_lexicon` | `"TBESG"` | Default Greek lexicon module. |
-| **AHGB-Par OT Translation 1** | `opb_ot_trans1` | `"KJV"` | First Old Testament clause-level translation for **AHGB-Par** (Original Parallel Bible). |
+| **Favorite commentaries** | `favorite_commentaries` | `[]` | Pin up to **3** commentaries to the Commentary favorites bar. Leave empty for **`ABEC`**, **`ABSC`**, and **`AIC`** (localized `-TC`/`-SC` variants used automatically when available). |
+| **Hebrew Lexicon** | `hebrew_lexicon` | `"ABHL"` | Default Hebrew lexicon module. |
+| **Greek Lexicon** | `greek_lexicon` | `"ABGL"` | Default Greek lexicon module. |
+| **AHGB-Par OT Translation 1** | `opb_ot_trans1` | `"ABT"` | First Old Testament clause-level translation for **AHGB-Par** (Original Parallel Bible). |
 | **AHGB-Par OT Translation 2** | `opb_ot_trans2` | `"NET"` | Second Old Testament clause-level translation for **AHGB-Par**. |
-| **AHGB-Par NT Translation 1** | `opb_nt_trans1` | `"KJV"` | First New Testament clause-level translation for **AHGB-Par**. |
+| **AHGB-Par NT Translation 1** | `opb_nt_trans1` | `"ABT"` | First New Testament clause-level translation for **AHGB-Par**. |
 | **AHGB-Par NT Translation 2** | `opb_nt_trans2` | `"NET"` | Second New Testament clause-level translation for **AHGB-Par**. |
-| **AHGB-Dis OT Translation** | `odb_ot_trans` | `"NET"` | Old Testament translation shown in **AHGB-Dis** (Original Discourse Bible). |
+| **AHGB-Dis OT Translation** | `odb_ot_trans` | `"ABT"` | Old Testament translation shown in **AHGB-Dis** (Original Discourse Bible). |
 | **AHGB-Dis NT Translation** | `odb_nt_trans` | `"NET"` | New Testament translation shown in **AHGB-Dis**. |
 | **ARLXX-Par Translation 1** | `arlxx_par_trans1` | `"ABT-LXX-L"` | First clause translation for **ARLXX-Par**, chosen from `~/accordbible/data/clauses_lxx`. |
 | **ARLXX-Par Translation 2** | `arlxx_par_trans2` | `"ABT-LXX"` | Second clause translation for **ARLXX-Par**. |
@@ -123,7 +125,7 @@ AccordBible classifies files dynamically by folder (no hardcoded lists), keeping
 
 | Category | Included Files | Behavior |
 |---|---|---|
-| **Core Data** *(always downloaded & updated)* | Starter Bibles (`bibles/NET.bible`, `bibles/KJV.bible`), starter Commentary (`commentaries/cAIC.commentary`), `cross-reference.sqlite`, `indexes2.sqlite`, `study_titles.sqlite`, `collections3.sqlite`, `images.sqlite`, `morphology.sqlite`, `morphologyLXX.sqlite`, `mapping_BHSA_LXX.sqlite`, `tagged_translations*.sqlite`, `data/*` (dictionaries, encyclopedias, topics/people/places, book analysis, chapter summaries), `lexicons/*`, `lookup/*` (`english.sqlite`, `chinese.sqlite`), `clauses/*`, `clauses_lxx/*`, `original/*` | Downloaded automatically on first launch and kept up to date by **Check for library updates**. Cannot be deleted via Manage Modules. |
+| **Core Data** *(always downloaded & updated)* | Starter Bibles (`bibles/ABT.bible`, `bibles/NET.bible`, `bibles/KJV.bible`), starter Commentaries (`commentaries/cABEC.commentary`, `commentaries/cABSC.commentary`, `commentaries/cAIC.commentary`), `cross-reference.sqlite`, `study_titles.sqlite`, `collections.sqlite`, `encyclopedia/ABE*.data`, `encyclopedia/abe_index.sqlite` (Encyclopedia, Maps/Journey locations, People/Relationships, and Scope Indexes), `infographics.sqlite`, `atlas.sqlite`, `images.sqlite`, `morphology.sqlite`, `morphologyLXX.sqlite`, `mapping_BHSA_LXX.sqlite`, `tagged_translations*.sqlite`, `data/*`, `lexicons/*` (including `ABHL*.lexicon`, `ABGL*.lexicon`), `lookup/*` (`english.sqlite`, `chinese.sqlite`), `clauses/*`, `clauses_lxx/*`, `original/*` | Downloaded automatically on first launch and kept up to date by **Check for library updates**. Cannot be deleted via Manage Modules. |
 | **Selective / On-Demand Data** *(public & custom)* | All other `bibles/*.bible`, all other `commentaries/*.commentary`, all `books/*.book`, plus all `bibles/*`, `commentaries/*`, and `books/*` in `accordbible/data_custom` (when a valid Developer Data Token is set) | Skipped during initial bulk sync when not yet installed; upgraded automatically once installed; downloaded automatically on demand when opened by any feature; installable/deletable anytime in **Settings → Manage Modules**. |
 | **On-Demand Media & Voices** | Bible Audio sets (`More Audio`), Bible Podcast, and Linux neural TTS voice models (`~/accordbible/data/tts/`) | Downloaded only when requested; Bible Audio sets can be deleted via **Settings → Delete**. |
 | **Retired *(never downloaded)*** | `vectors/*` | Automatically skipped (replaced by `study_titles.sqlite` + offline Smart Search). |
@@ -151,9 +153,9 @@ Some workspace, tool, and state preferences are managed directly in their respec
 
 | Key | Default | Description |
 |---|---|---|
-| `favorite_commentary` | `"AIC"` | Primary commentary module |
-| `favorite_encyclopedia` | `"ISB"` | Default encyclopedia |
-| `favorite_lexicon` | `"Morphology"` | Default lexicon tab |
+| `favorite_commentary` | `"ABEC"` | Primary commentary module |
+| `favorite_encyclopedia` | `"ISB"` | Default encyclopedia (legacy fallback key) |
+| `favorite_lexicon` | `"Morphology"` | Remembers the last lexicon module manually selected in the Lexicons dropdown |
 | `default_tool` | `"Agents"` | Default tool on fresh launch |
 | `compare_chapter_verse_by_verse` | `false` | Verse-by-Verse vs. Side-by-Side layout in Chapter Comparison |
 | `compare_chapter_diff` | `false` | Enable word-diff highlighting in Chapter Comparison |

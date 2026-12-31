@@ -28,9 +28,20 @@ Both **Smart Bible Search** (`internal/db/smart_search.go`) and **Hebrew/Greek W
 - **Dynamic Selective & On-Demand Module Management (`internal/install/modules.go`)**:
   - Both Desktop and Mobile run `install.Prepare` with `SelectiveMode: true`.
   - Files are classified strictly by folder convention in `ClassifyDataArchive` (zero hardcoded filenames):
-    - **Core**: `bibles/NET.bible`, `bibles/KJV.bible`, `commentaries/cAIC.commentary`, and all non-module files (`cross-reference.sqlite`, `indexes2.sqlite`, `study_titles.sqlite`, `morphology*.sqlite`, `data/*`, `lexicons/*`, `lookup/*`, `clauses*/*`, `original/*`, `collections3.sqlite`, `images.sqlite`, `tagged_translations*.sqlite`).
+    - **Core**: `bibles/ABT.bible`, `bibles/NET.bible`, `bibles/KJV.bible`, `commentaries/cABEC.commentary`, `commentaries/cABSC.commentary`, `commentaries/cAIC.commentary`, and all non-module files (`cross-reference.sqlite`, `study_titles.sqlite`, `collections.sqlite`, `encyclopedia/ABE*.data`, `encyclopedia/abe_index.sqlite` [unified Encyclopedia, v7 Locations/Maps/Journey, People/Relationships, and Scope Indexes], `infographics.sqlite`, `atlas.sqlite`, `morphology*.sqlite`, `data/*`, `lexicons/*` including `ABHL*.lexicon` & `ABGL*.lexicon`, `lookup/*`, `clauses*/*`, `original/*`, `images.sqlite`, `tagged_translations*.sqlite`).
+    - **Retired Legacy Archives**: `vectors/*`, `data/dictionary.data`, `data/encyclopedia.data`, `data/exlb3.data`, `data/biblePeople.data`, and `indexes2.sqlite` are no longer required.
     - **Selective / On-Demand**: all other `bibles/*.bible`, `commentaries/*.commentary`, `books/*.book` from both `accordbible/data` and `accordbible/data_custom` (when a valid Developer Data Token is set).
+    - **Split-Zip Path Mapping**: `archiveLocalPath()` in `internal/install/setup.go` maps split archives (e.g. `atlas/atlas_en` → `atlas/en`, `infographics/infographics_tc` → `infographics/tc`) so installed modules are never re-downloaded.
     - **Skipped**: retired `vectors/*` archives (`IsLegacyVectorArchive`).
+  - **Recent Backend Additions (`internal/db/`)**:
+    - `encyclopedia.go`, `abe_unified.go`, `abe_topics.go` (`encyclopedia_test.go`, `abe_unified_test.go`) — Unified Accord Bible Encyclopedia (`ABE*.data` + `abe_index.sqlite`, built via `scripts/build_abe_index.py`), runtime Scripture linking (`linkABEContent`), v7-standardized `locations` (Maps/Journey), `people` / `people_occurrences` / `people_relationships` (FamilyTool/Scope Graphs), and 60 trilingual Curated Topics (`04_topical_index`).
+    - `CommentaryTool.vue` — Renders `ABSC*`, `ABEC*`, and `AIC*` Markdown commentaries via `marked.parse(..., { breaks: true })`.
+    - `collections.go`, `nt_quotations.go`, & `taxonomies.go` (`collections_test.go`, `nt_quotations_test.go`, `taxonomies_test.go`) — Consolidated `collections.sqlite` for **Harmony**, **Parallels**, **Promises**, **104 NT Quotations of the OT**, **273 Curated Bible Lists** (`taxonomies`), and **5,722 Direct Speech spans** (`direct_speech`, normalized & `abe_id`-linked) (built via `scripts/build_collections_sqlite.py`).
+    - `lxx_map.go` (`nt_quotations_test.go`) — Word-level BHSA↔LXX alignment plus compact verse-level `verse_divergence` index (24,502 OT slots) in `mapping_BHSA_LXX.sqlite` (built via `scripts/add_lxx_divergence_index.py`), exposed via `GetChapterLXXDivergences`.
+    - `visuals.go` (`visuals_test.go`) — Passage-range queries for `infographics.sqlite` & `atlas.sqlite` (built via `scripts/build_visuals_sqlite.py`) served over `/infographics/` and `/atlas/`.
+    - `bibles.go` (`verses_plain_test.go`) — `VersesPlain`-first helpers (`GetBibleVersePlain`, `GetBibleChapterPlain`) used across copy/share/Notepad/quote features.
+    - `tooltips.go` — `ABHL` / `ABGL` lexicon link support; `repairHebrewDigitBreak()` skips `<...>` HTML tags to prevent attribute corruption.
+  - **iOS/iPadOS Loopback Recovery (Mobile)**: `Server.IsAlive()` & `Server.RestartListener()` in `mobile/go/server.go`, foreground checks in `AccordBibleCorePlugin.swift`, and automatic one-shot RPC retry via `ensureMobileBridgeAlive()` in `mobile/frontend/src/bridge/wails.ts`.
   - Discovered modules are cached in `module_catalog.json` (in `DataDir` and `CustomDir`), exposed via `ListInstallableModules` / `InstallDataModule` / `DeleteDataModule`, and auto-downloaded on demand from `GetBibleChapterHTML` and `commentaryHTML` with live `module-progress` events.
 
 ---
@@ -46,7 +57,7 @@ Key method groups:
 - **Bibles & Search**: `GetBibleChapterHTML`, `GetBibleChapterVerses`, `CompareVerse`, `SearchBible`, `SearchBibleAll`, `GetTooltipData`
 - **Study Tools**: `GetCommentary`, `GetCommentarySpan`, `GetMorphology`, `GetXrefs`, `GetTSKE`, `GetChapterIndexes`, `GetBookIndexes`, etc.
 - **Notes & Exports**: `GetNote`, `SaveNote`, `GetNotepad`, `SaveNotepad`, `ConnectGoogleDrive`, `SyncNotesNow`, `ExportTXT`, `ExportDOCX`, `ExportXLSX`, `SavePNG`
-- **Agents**: `GetAgentBackends`, `GetAgentCatalog`, `StreamWorkspacePrompt`, `RunAgentLookup`
+- **Agents & Chat (`AI Integration`)**: `GetAgentBackends`, `GetAgentCatalog`, `StreamWorkspacePrompt`, `RunAgentLookup`, `StreamDirectChat`, `CancelDirectChat`, `TestChatProvider`, `ListOllamaModels`, `GetDefaultChatSystemPrompt`, `LinkChatHTML` (supporting Ollama Local/Remote, OpenAI, Azure OpenAI, Google Gemini, Anthropic Claude, xAI Grok, DeepSeek, OpenRouter, Groq, Mistral, and Custom OpenAI-Compatible endpoints via `UserSettings.ChatProviders`).
 
 ---
 

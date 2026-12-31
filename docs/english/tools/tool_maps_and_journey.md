@@ -1,6 +1,19 @@
-# Bible Maps & Journey Builder
+# Infographics, Atlas, Bible Maps & Journey Builder
 
-**AccordBible** includes two interactive **Leaflet + OpenStreetMap** geography tools: **Maps** (`MapTool.vue`) for exploring biblical locations and measuring straight-line distances, and **Journey** (`JourneyTool.vue`) for building ordered multi-stop itineraries with leg-by-leg distances, reverse/reorder controls, clipboard itineraries, and high-resolution `.png` exports.
+**AccordBible** provides four complementary visual geography and study tools (ordered **Infographics → Atlas → Maps → Journey** in menus):
+- **Infographics** (`InfographicsTool.vue`) — Visual biblical study charts and diagrams (`infographics.sqlite`, `~/accordbible/data/infographics/{en,tc,sc}/`, 350×3 PNGs).
+- **Atlas** (`AtlasTool.vue`) — High-resolution **4K historical atlas maps** (`atlas.sqlite`, `~/accordbible/data/atlas/{en,tc,sc}/`, 164×3 PNGs).
+- **Maps** (`MapTool.vue`) — Interactive **Leaflet + OpenStreetMap** locations and distance measurement.
+- **Journey** (`JourneyTool.vue`) — Multi-stop route builder with leg-by-leg distances and `.png` export.
+
+---
+
+## Part 0: Infographics & Atlas (`Infographics`, `Atlas`)
+
+- **Passage-Range Bible Sync**: Every image is indexed against its **full covered passage range** (not just its anchor filename verse). For example, an atlas map covering chapters 33–35 automatically appears while reading anywhere in chapters 33, 34, or 35.
+- **Crisp Native 4K Zoom**: Both `AtlasTool.vue` and `InfographicsTool.vue` zoom using native CSS layout sizing (`width: ${zoom * 100}%` inside an `overflow: auto` container) rather than `transform: scale()`, keeping 4K labels razor sharp at high zoom levels.
+- **Media Routes**: Served via `/infographics/` and `/atlas/` (built by `scripts/build_visuals_sqlite.py`, queried via `internal/db/visuals.go`, tested by `internal/db/visuals_test.go`).
+- **Multilingual**: Automatically serves localized images for `en`, `tc`, and `sc` based on your active UI language.
 
 ---
 

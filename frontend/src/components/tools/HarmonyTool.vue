@@ -288,6 +288,9 @@
                         <q-item clickable v-close-popup @click="copyVerse(v)">
                           <q-item-section>{{ store.t('Copy') }}</q-item-section>
                         </q-item>
+                        <q-item clickable v-close-popup @click="askChatVerse(v)">
+                          <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
+                        </q-item>
                         <q-item clickable v-close-popup @click="quoteVerse(v)">
                           <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
                         </q-item>
@@ -534,6 +537,14 @@ async function copyVerse(v: Verse) {
   const body = await fetchVersePlain(v)
   await navigator.clipboard.writeText(`[${v.ref}] ${body}`)
   $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
+}
+
+async function askChatVerse(v: Verse) {
+  const bible = v.bible || store.currentBible
+  const body = await fetchVersePlain(v)
+  store.focusChat({
+    quotes: [{ label: `${bible} ${v.ref}`, text: `[${bible} ${v.ref}] ${body}` }],
+  })
 }
 
 async function quoteVerse(v: Verse) {

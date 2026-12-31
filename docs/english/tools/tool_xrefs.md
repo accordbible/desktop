@@ -24,6 +24,7 @@ One of the foundational principles of biblical interpretation is comparing Scrip
 
 ## Key Features
 
+- **NT Quotation of the OT Banner (MT vs. LXX)**: Whenever the active verse matches one of the 104 curated NT Quotations of the OT (either as the NT quoting verse or the quoted OT verse), a collapsible **3-way NT / OT MT / OT LXX** card appears at the top with the source-alignment badge (`LXX`, `MT+LXX`, `MT`, `Paraphrase/Composite`), scholarly textual note, and a one-click **Open in Parallels** button.
 - **ScrollMapper Expansion**: Shows full verse text (rendered in your active Bible translation) alongside each cross-reference so you can read them without switching away.
 - **Book & Chapter Distribution Bar Charts**: Toggle the distribution chart to see which books/chapters contain the most cross-references, and export the chart directly as a **`.png`** image.
 - **Clickable References**: Click any cross-reference to jump to that passage in the Bible pane.

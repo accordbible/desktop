@@ -11156,14 +11156,16 @@ func cleanChipLabel(s string) string {
 }
 
 type FamilyPerson struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-	Sex  string `json:"sex"`
-	Role string `json:"role"`
+	ID    int    `json:"id"`
+	AbeID string `json:"abe_id,omitempty"`
+	Name  string `json:"name"`
+	Sex   string `json:"sex"`
+	Role  string `json:"role"`
 }
 
 type FamilyGraph struct {
 	ID                 int            `json:"id"`
+	AbeID              string         `json:"abe_id,omitempty"`
 	Name               string         `json:"name"`
 	Sex                string         `json:"sex"`
 	Parents            []FamilyPerson `json:"parents"`
@@ -11175,9 +11177,10 @@ type FamilyGraph struct {
 }
 
 type ScopePerson struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-	Sex  string `json:"sex"`
+	ID    int    `json:"id"`
+	AbeID string `json:"abe_id,omitempty"`
+	Name  string `json:"name"`
+	Sex   string `json:"sex"`
 }
 
 type ScopeEdge struct {

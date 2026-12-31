@@ -73,6 +73,13 @@ export function CancelAIChat(): $CancellablePromise<void> {
 }
 
 /**
+ * CancelDirectChat cancels any in-flight direct API chat stream without affecting Agents.
+ */
+export function CancelDirectChat(): $CancellablePromise<void> {
+    return $Call.ByID(4259898316);
+}
+
+/**
  * CheckAppUpdate compares this copy with the published zip for this system.
  */
 export function CheckAppUpdate(): $CancellablePromise<update$0.Status> {
@@ -177,6 +184,14 @@ export function FindReferences(query: string): $CancellablePromise<({ [_ in stri
 
 export function GetABEArticle(idOrQuery: string, articleLang: string): $CancellablePromise<db$0.ABEArticle | null> {
     return $Call.ByID(16895175, idOrQuery, articleLang);
+}
+
+export function GetABECuratedTopic(lang: string, bible: string, slugOrID: string): $CancellablePromise<db$0.ABECuratedTopicDetail | null> {
+    return $Call.ByID(1488882402, lang, bible, slugOrID);
+}
+
+export function GetABECuratedTopicsForScope(lang: string, b: number, c: number, v: number): $CancellablePromise<db$0.ABECuratedTopic[] | null> {
+    return $Call.ByID(329643842, lang, b, c, v);
 }
 
 export function GetABEForScope(b: number, c: number, v: number): $CancellablePromise<{ [_ in string]?: db$0.ABEEntry[] | null } | null> {
@@ -284,6 +299,10 @@ export function GetChapterExport(bible: string, b: number, c: number): $Cancella
     return $Call.ByID(832644910, bible, b, c);
 }
 
+export function GetChapterLXXDivergences(book: number, chapter: number): $CancellablePromise<db$0.VerseDivergence[] | null> {
+    return $Call.ByID(2863091935, book, chapter);
+}
+
 export function GetChapterNotesVerses(b: number, c: number): $CancellablePromise<string[] | null> {
     return $Call.ByID(109683491, b, c);
 }
@@ -327,8 +346,19 @@ export function GetCommentarySpan($module: string, b: number, c: number, verses:
     return $Call.ByID(3575361998, $module, b, c, verses);
 }
 
+/**
+ * GetDefaultChatSystemPrompt returns the built-in system prompt governing AccordBible Chat.
+ */
+export function GetDefaultChatSystemPrompt(): $CancellablePromise<string> {
+    return $Call.ByID(3278057749);
+}
+
 export function GetDictionaryEntry(path: string): $CancellablePromise<string> {
     return $Call.ByID(1665223153, path);
+}
+
+export function GetDirectSpeechFacets(): $CancellablePromise<db$0.DirectSpeechFacets> {
+    return $Call.ByID(3782953704);
 }
 
 export function GetEXLBEntry(table: string, path: string): $CancellablePromise<string> {
@@ -405,6 +435,10 @@ export function GetMorphology(b: number, c: number, v: number, bible: string): $
 
 export function GetMorphologyBreakdown(query: string, books: number[] | null, chapter: number, bible: string): $CancellablePromise<db$0.MorphCount[] | null> {
     return $Call.ByID(1741080164, query, books, chapter, bible);
+}
+
+export function GetNTQuotationsForScope(book: number, chapter: number, verse: number): $CancellablePromise<db$0.NTQuotation[] | null> {
+    return $Call.ByID(3346533679, book, chapter, verse);
 }
 
 export function GetNote(b: number, c: number, v: number): $CancellablePromise<string> {
@@ -502,6 +536,10 @@ export function GetTSKE(b: number, c: number, v: number): $CancellablePromise<st
     return $Call.ByID(216414246, b, c, v);
 }
 
+export function GetTaxonomiesForScope(book: number, chapter: number, verse: number): $CancellablePromise<db$0.TaxonomyItem[] | null> {
+    return $Call.ByID(2495882557, book, chapter, verse);
+}
+
 export function GetTimelines(): $CancellablePromise<{ [_ in string]?: string[] | null } | null> {
     return $Call.ByID(1756639397);
 }
@@ -590,6 +628,13 @@ export function InstallDataModule(category: string, name: string, custom: boolea
 }
 
 /**
+ * LinkChatHTML auto-links Bible verse references inside rendered Chat HTML.
+ */
+export function LinkChatHTML(htmlStr: string): $CancellablePromise<string> {
+    return $Call.ByID(29969458, htmlStr);
+}
+
+/**
  * LinkNoteHTML turns verse references in rendered note HTML into Bible links.
  */
 export function LinkNoteHTML(html: string): $CancellablePromise<string> {
@@ -598,6 +643,10 @@ export function LinkNoteHTML(html: string): $CancellablePromise<string> {
 
 export function ListABECategories(): $CancellablePromise<db$0.ABECategoryCount[] | null> {
     return $Call.ByID(2890104001);
+}
+
+export function ListABECuratedTopics(lang: string, domain: string, query: string): $CancellablePromise<db$0.ABECuratedTopic[] | null> {
+    return $Call.ByID(1146347053, lang, domain, query);
 }
 
 export function ListAllNotes(): $CancellablePromise<string[] | null> {
@@ -629,6 +678,10 @@ export function ListCollectionTopics(table: string, query: string): $Cancellable
 
 export function ListDictionaryTitles(offset: number, limit: number): $CancellablePromise<db$0.StudyHit[] | null> {
     return $Call.ByID(1502252978, offset, limit);
+}
+
+export function ListDirectSpeech(speakerEN: string, genre: string, query: string, book: number, chapter: number, limit: number): $CancellablePromise<db$0.DirectSpeechItem[] | null> {
+    return $Call.ByID(1389615422, speakerEN, genre, query, book, chapter, limit);
 }
 
 export function ListEXLBTitles(kind: string, offset: number, limit: number): $CancellablePromise<db$0.StudyHit[] | null> {
@@ -664,6 +717,17 @@ export function ListMapPlaces(): $CancellablePromise<$models.MapPlace[] | null> 
     return $Call.ByID(3212923421);
 }
 
+export function ListNTQuotations(query: string): $CancellablePromise<db$0.NTQuotation[] | null> {
+    return $Call.ByID(1647068832, query);
+}
+
+/**
+ * ListOllamaModels queries an Ollama server's /api/tags endpoint for available models.
+ */
+export function ListOllamaModels(endpoint: string, apiKey: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1382864501, endpoint, apiKey);
+}
+
 export function ListParallels(query: string): $CancellablePromise<db$0.ParallelItem[] | null> {
     return $Call.ByID(4004328703, query);
 }
@@ -678,6 +742,10 @@ export function ListPromises(query: string): $CancellablePromise<db$0.PromiseIte
 
 export function ListReferenceBooks(): $CancellablePromise<string[] | null> {
     return $Call.ByID(905010600);
+}
+
+export function ListTaxonomies(kind: string, query: string): $CancellablePromise<db$0.TaxonomyItem[] | null> {
+    return $Call.ByID(3922045730, kind, query);
 }
 
 export function ListTopicNotes(): $CancellablePromise<notes$0.TopicNote[] | null> {
@@ -941,6 +1009,13 @@ export function StreamAIChat(streamID: string, messages: ai$0.Message[] | null):
     return $Call.ByID(1087355801, streamID, messages);
 }
 
+/**
+ * StreamDirectChat runs a fast, API-backed Bible study chat turn and emits "chat:event" chunks.
+ */
+export function StreamDirectChat(streamID: string, providerID: string, modelOverride: string, messages: ai$0.Message[] | null, passageScope: string, b: number, c: number, v: number): $CancellablePromise<void> {
+    return $Call.ByID(1679104802, streamID, providerID, modelOverride, messages, passageScope, b, c, v);
+}
+
 export function StreamWorkspacePrompt(streamID: string, backend: string, prompt: string, persona: string, skill: string): $CancellablePromise<void> {
     return $Call.ByID(2390312196, streamID, backend, prompt, persona, skill);
 }
@@ -957,6 +1032,13 @@ export function SyncNotesNow(): $CancellablePromise<notes$0.SyncReport> {
  */
 export function TakePendingDeepLink(): $CancellablePromise<deeplink$0.Link | null> {
     return $Call.ByID(2589717223);
+}
+
+/**
+ * TestChatProvider validates a provider's API key, endpoint, and model with a minimal request.
+ */
+export function TestChatProvider(providerID: string, cfg: config$0.ChatProviderConfig): $CancellablePromise<string> {
+    return $Call.ByID(1747897042, providerID, cfg);
 }
 
 /**

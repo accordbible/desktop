@@ -38,10 +38,14 @@
         </q-item>
 
         <q-separator class="q-my-sm" />
-        <q-item-label header class="text-weight-bold text-primary">{{ store.t('AccordBible Agents') }}</q-item-label>
+        <q-item-label header class="text-weight-bold text-primary">{{ store.t('AI Integration') }}</q-item-label>
+        <q-item clickable class="bm-tool-launch" @click="openTool('Chat')">
+          <q-item-section avatar><q-icon name="chat" size="xs" color="primary" /></q-item-section>
+          <q-item-section>{{ store.t('Chat') }}</q-item-section>
+        </q-item>
         <q-item clickable @click="store.focusAgents()">
           <q-item-section avatar><q-icon name="smart_toy" size="xs" color="secondary" /></q-item-section>
-          <q-item-section>{{ store.t('AccordBible Agents') }}</q-item-section>
+          <q-item-section>{{ store.t('Agents') }}</q-item-section>
         </q-item>
 
         <q-separator class="q-my-sm" />
@@ -203,6 +207,7 @@ const searchTools = [
   { id: 'Harmony', label: 'Harmony', icon: 'view_column' },
   { id: 'Parallels', label: 'Parallels', icon: 'compare_arrows' },
   { id: 'Promises', label: 'Promises', icon: 'verified' },
+  { id: 'BibleLists', label: 'Bible Lists', icon: 'fact_check' },
   { id: 'Relationships', label: 'Relationships', icon: 'hub' },
   { id: 'Infographics', label: 'Infographics', icon: 'auto_awesome_mosaic' },
   { id: 'Atlas', label: 'Atlas', icon: 'public' },

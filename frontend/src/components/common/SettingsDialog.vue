@@ -496,7 +496,176 @@
         </div>
 
         <q-separator />
-        <div class="text-subtitle2">{{ store.t('AccordBible Agents') }}</div>
+        <div class="text-subtitle2">{{ store.t('AI Chat') }}</div>
+        <div class="text-caption text-grey-7 q-mb-xs">
+          {{ store.t('Fast, lightweight Bible study chat powered by your own API key or local/remote Ollama server. Each provider stores its own credentials independently.') }}
+        </div>
+        <div class="row q-col-gutter-sm">
+          <div class="col-12 col-sm-6">
+            <q-select
+              :model-value="activeChatProvider"
+              :options="chatProviderOptions"
+              emit-value
+              map-options
+              dense
+              outlined
+              :label="store.t('Chat Provider')"
+              @update:model-value="selectChatProvider"
+            >
+              <template #option="scope">
+                <q-item v-bind="scope.itemProps">
+                  <q-item-section avatar style="min-width: 20px; padding-right: 4px">
+                    <q-icon size="10px" name="circle" :color="scope.opt.configured ? 'positive' : 'grey-6'" />
+                  </q-item-section>
+                  <q-item-section>{{ scope.opt.label }}</q-item-section>
+                </q-item>
+              </template>
+            </q-select>
+          </div>
+          <div class="col-12 col-sm-6">
+            <q-select
+              :model-value="store.settings.chat_include_passage || 'verse'"
+              :options="[
+                { label: store.t('Active Verse'), value: 'verse' },
+                { label: store.t('Active Chapter'), value: 'chapter' },
+                { label: store.t('Off'), value: 'off' },
+              ]"
+              emit-value
+              map-options
+              dense
+              outlined
+              :label="store.t('Default Passage Context')"
+              @update:model-value="store.settings.chat_include_passage = $event"
+            />
+          </div>
+
+          <div v-if="activeChatMeta.needsEndpoint || activeChatMeta.optionalEndpoint" class="col-12 col-sm-6">
+            <q-input
+              :model-value="activeChatCfg.endpoint || ''"
+              dense
+              outlined
+              clearable
+              autocomplete="off"
+              :label="store.t(activeChatMeta.isAzure ? 'Azure Endpoint URL' : 'Server / Endpoint URL')"
+              :placeholder="activeChatMeta.endpointPlaceholder || activeChatMeta.defaultEndpoint || ''"
+              @update:model-value="updateChatCfg('endpoint', String($event || ''))"
+            />
+          </div>
+
+          <div v-if="activeChatMeta.needsKey || activeChatMeta.id === 'openai_compat'" class="col-12 col-sm-6">
+            <q-input
+              :model-value="activeChatCfg.api_key || ''"
+              dense
+              outlined
+              autocomplete="off"
+              :type="showChatApiKey ? 'text' : 'password'"
+              :label="store.t(activeChatMeta.needsKey ? 'API Key' : 'API Key (optional)')"
+              @update:model-value="updateChatCfg('api_key', String($event || ''))"
+            >
+              <template #append>
+                <q-icon :name="showChatApiKey ? 'visibility_off' : 'visibility'" class="cursor-pointer" @click="showChatApiKey = !showChatApiKey" />
+              </template>
+            </q-input>
+          </div>
+
+          <template v-if="activeChatMeta.isAzure">
+            <div class="col-12 col-sm-6">
+              <q-input
+                :model-value="activeChatCfg.deployment || ''"
+                dense
+                outlined
+                autocomplete="off"
+                :label="store.t('Deployment Name')"
+                placeholder="e.g. gpt-4o"
+                @update:model-value="updateChatCfg('deployment', String($event || ''))"
+              />
+            </div>
+            <div class="col-12 col-sm-6">
+              <q-input
+                :model-value="activeChatCfg.api_version || '2024-10-21'"
+                dense
+                outlined
+                autocomplete="off"
+                :label="store.t('API Version')"
+                placeholder="2024-10-21"
+                @update:model-value="updateChatCfg('api_version', String($event || ''))"
+              />
+            </div>
+          </template>
+
+          <div v-else class="col-12 col-sm-8">
+            <q-select
+              v-if="activeChatMeta.isOllama && ollamaModels.length > 0"
+              :model-value="activeChatCfg.model || ''"
+              :options="ollamaModels"
+              use-input
+              new-value-mode="add-unique"
+              dense
+              outlined
+              :label="store.t('Model')"
+              @update:model-value="updateChatCfg('model', String($event || ''))"
+            />
+            <q-input
+              v-else
+              :model-value="activeChatCfg.model || ''"
+              dense
+              outlined
+              autocomplete="off"
+              :label="store.t('Model')"
+              :placeholder="activeChatMeta.modelPlaceholder"
+              @update:model-value="updateChatCfg('model', String($event || ''))"
+            />
+          </div>
+
+          <div class="col-12 col-sm-4 row items-center q-gutter-xs">
+            <q-btn
+              v-if="activeChatMeta.isOllama"
+              outline
+              dense
+              no-caps
+              color="primary"
+              icon="refresh"
+              :loading="ollamaModelsLoading"
+              :label="store.t('Models')"
+              @click="refreshOllamaModels"
+            />
+            <q-btn
+              outline
+              dense
+              no-caps
+              color="secondary"
+              icon="bolt"
+              :loading="chatTestLoading"
+              :label="store.t('Test')"
+              @click="testActiveChatProvider"
+            />
+          </div>
+
+          <div v-if="chatTestStatus" class="col-12 text-caption" :class="chatTestOk ? 'text-positive' : 'text-negative'">
+            {{ chatTestStatus }}
+          </div>
+
+          <div class="col-12">
+            <q-expansion-item dense icon="tune" :label="store.t('Chat System Message (optional override)')" header-class="text-caption text-weight-medium">
+              <div class="q-pt-xs">
+                <q-input
+                  v-model="store.settings.chat_system_prompt"
+                  type="textarea"
+                  rows="5"
+                  outlined
+                  dense
+                  :placeholder="defaultChatSysPrompt"
+                />
+                <div class="row justify-end q-mt-xs">
+                  <q-btn flat dense no-caps size="sm" color="secondary" icon="restart_alt" :label="store.t('Reset to Default')" @click="store.settings.chat_system_prompt = ''" />
+                </div>
+              </div>
+            </q-expansion-item>
+          </div>
+        </div>
+
+        <q-separator />
+        <div class="text-subtitle2">{{ store.t('Agents') }}</div>
         <div class="text-caption text-grey-7">
           {{ store.t('Agents run through the signed-in Antigravity, Claude Code, Grok Build, or Codex CLI. Choose the CLI, a persona, and a skill in the Agents panel. No API key is used.') }}
         </div>
@@ -805,6 +974,7 @@ import { formatBytes, useAudioDownload } from '../../composables/useAudioDownloa
 import { clearTooltipCache } from '../../composables/useTooltip'
 import { setupSyncScrollForActiveTabs } from '../../composables/useSyncScroll'
 import { paneToolOptions, toolIcon, toolLabel } from '../../utils/toolMenu'
+import { CHAT_PROVIDERS, type ChatProviderConfig, isProviderConfigured, providerMeta } from '../../utils/chatProviders'
 import { useAppStore } from '../../stores/appStore'
 import ManageModulesDialog from './ManageModulesDialog.vue'
 import { isSeptuagintReader } from '../../utils/bibleOptions'
@@ -848,7 +1018,89 @@ function resetShortcuts() {
 const showGoogleId = ref(false)
 const showGoogleSecret = ref(false)
 const showRemoteToken = ref(false)
+const showChatApiKey = ref(false)
 const showDevToken = ref(false)
+const chatTestLoading = ref(false)
+const chatTestStatus = ref('')
+const chatTestOk = ref(false)
+const ollamaModels = ref<string[]>([])
+const ollamaModelsLoading = ref(false)
+const defaultChatSysPrompt = ref('')
+
+const activeChatProvider = computed(() => String(store.settings.chat_provider || 'ollama_local'))
+const activeChatMeta = computed(() => providerMeta(activeChatProvider.value))
+const chatProviderOptions = computed(() =>
+  CHAT_PROVIDERS.map((p) => ({
+    label: p.label,
+    value: p.id,
+    configured: isProviderConfigured(p.id, store.settings.chat_providers),
+  }))
+)
+const activeChatCfg = computed<ChatProviderConfig>(() => {
+  const map = store.settings.chat_providers || {}
+  const existing = map[activeChatProvider.value] || {}
+  const meta = activeChatMeta.value
+  return {
+    endpoint: existing.endpoint ?? meta.defaultEndpoint ?? '',
+    api_key: existing.api_key ?? '',
+    model: existing.model ?? meta.defaultModel ?? '',
+    deployment: existing.deployment ?? '',
+    api_version: existing.api_version ?? meta.defaultApiVersion ?? '',
+  }
+})
+
+function selectChatProvider(id: string) {
+  store.settings.chat_provider = id
+  chatTestStatus.value = ''
+  ollamaModels.value = []
+}
+
+function updateChatCfg(field: keyof ChatProviderConfig, value: string) {
+  const pid = activeChatProvider.value
+  const prevMap = { ...(store.settings.chat_providers || {}) }
+  const cur = { ...(prevMap[pid] || activeChatCfg.value), [field]: value }
+  prevMap[pid] = cur
+  store.settings.chat_providers = prevMap
+}
+
+async function refreshOllamaModels() {
+  ollamaModelsLoading.value = true
+  try {
+    const cfg = activeChatCfg.value
+    const list = (await callGo<string[]>('ListOllamaModels', cfg.endpoint || '', cfg.api_key || '')) || []
+    ollamaModels.value = list
+    if (!list.length) {
+      $q.notify({ message: store.t('No Ollama models found at that URL.'), type: 'warning', timeout: 2200 })
+    }
+  } finally {
+    ollamaModelsLoading.value = false
+  }
+}
+
+async function testActiveChatProvider() {
+  chatTestLoading.value = true
+  chatTestStatus.value = ''
+  chatTestOk.value = false
+  try {
+    const res = await callGo<string>('TestChatProvider', activeChatProvider.value, activeChatCfg.value)
+    if (res === 'OK') {
+      chatTestOk.value = true
+      chatTestStatus.value = `${store.t('Connected')}: ${activeChatMeta.value.label}`
+    } else {
+      chatTestStatus.value = res || store.t('Connection failed')
+    }
+  } catch (err) {
+    chatTestStatus.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    chatTestLoading.value = false
+  }
+}
+
+watch(() => store.settingsDialogOpen, async (open) => {
+  if (open && !defaultChatSysPrompt.value) {
+    defaultChatSysPrompt.value = (await callGo<string>('GetDefaultChatSystemPrompt')) || ''
+  }
+})
 const pairingUriInput = ref('')
 const remoteWorkspaces = ref<{ id: string; label: string }[]>([])
 const remoteCheckLoading = ref(false)

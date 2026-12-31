@@ -11,6 +11,10 @@ import sys
 
 PARALLELS_DIR = "/Users/admin/dev/accord-bible-parallels"
 PROMISES_DIR = "/Users/admin/dev/accord-bible-promises"
+NT_QUOTATIONS_TSV = "/Users/admin/dev/accord-bible-study-datasets/01_mt_lxx_nt_alignment/nt_ot_quotations.tsv"
+DIRECT_SPEECH_TSV = "/Users/admin/dev/accord-bible-study-datasets/02_direct_speech/direct_speech.tsv"
+TAXONOMIES_DIR = "/Users/admin/dev/accord-bible-study-datasets/03_biblical_taxonomies"
+ABE_INDEX_DB = os.path.expanduser("~/accordbible/data/encyclopedia/abe_index.sqlite")
 DEFAULT_OUT = os.path.expanduser("~/accordbible/data/collections.sqlite")
 
 BOOK_NUM = {
@@ -238,6 +242,87 @@ def build(out_path):
             passages TEXT NOT NULL
         );
 
+        CREATE TABLE nt_ot_quotations (
+            id TEXT PRIMARY KEY,
+            sort_order INTEGER NOT NULL,
+            nt_book INTEGER NOT NULL,
+            nt_chapter INTEGER NOT NULL,
+            nt_verse INTEGER NOT NULL,
+            nt_ref_en TEXT NOT NULL,
+            nt_ref_tc TEXT NOT NULL,
+            nt_ref_sc TEXT NOT NULL,
+            ot_book INTEGER NOT NULL,
+            ot_chapter INTEGER NOT NULL,
+            ot_verse INTEGER NOT NULL,
+            ot_ref_en TEXT NOT NULL,
+            ot_ref_tc TEXT NOT NULL,
+            ot_ref_sc TEXT NOT NULL,
+            lxx_ref_en TEXT NOT NULL DEFAULT '',
+            source_alignment TEXT NOT NULL,
+            speaker_en TEXT NOT NULL DEFAULT '',
+            speaker_tc TEXT NOT NULL DEFAULT '',
+            speaker_sc TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL DEFAULT '',
+            nt_abt_en TEXT NOT NULL DEFAULT '',
+            ot_mt_abt_en TEXT NOT NULL DEFAULT '',
+            ot_lxx_abt_en TEXT NOT NULL DEFAULT '',
+            nt_abt_tc TEXT NOT NULL DEFAULT '',
+            ot_mt_abt_tc TEXT NOT NULL DEFAULT '',
+            ot_lxx_abt_tc TEXT NOT NULL DEFAULT '',
+            nt_abt_sc TEXT NOT NULL DEFAULT '',
+            ot_mt_abt_sc TEXT NOT NULL DEFAULT '',
+            ot_lxx_abt_sc TEXT NOT NULL DEFAULT '',
+            note_en TEXT NOT NULL DEFAULT '',
+            note_tc TEXT NOT NULL DEFAULT '',
+            note_sc TEXT NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE taxonomies (
+            id TEXT PRIMARY KEY,
+            kind TEXT NOT NULL,
+            sort_order INTEGER NOT NULL,
+            book INTEGER NOT NULL DEFAULT 0,
+            chapter INTEGER NOT NULL DEFAULT 0,
+            verse INTEGER NOT NULL DEFAULT 0,
+            book2 INTEGER NOT NULL DEFAULT 0,
+            chapter2 INTEGER NOT NULL DEFAULT 0,
+            verse2 INTEGER NOT NULL DEFAULT 0,
+            category TEXT NOT NULL DEFAULT '',
+            title_en TEXT NOT NULL DEFAULT '',
+            title_tc TEXT NOT NULL DEFAULT '',
+            title_sc TEXT NOT NULL DEFAULT '',
+            ref_en TEXT NOT NULL DEFAULT '',
+            ref_tc TEXT NOT NULL DEFAULT '',
+            ref_sc TEXT NOT NULL DEFAULT '',
+            ref2_en TEXT NOT NULL DEFAULT '',
+            ref2_tc TEXT NOT NULL DEFAULT '',
+            ref2_sc TEXT NOT NULL DEFAULT '',
+            search_text TEXT NOT NULL DEFAULT '',
+            payload_json TEXT NOT NULL DEFAULT '{}'
+        );
+
+        CREATE TABLE direct_speech (
+            id TEXT PRIMARY KEY,
+            sort_order INTEGER NOT NULL,
+            book INTEGER NOT NULL,
+            chapter INTEGER NOT NULL,
+            start_verse INTEGER NOT NULL,
+            end_verse INTEGER NOT NULL,
+            ref_en TEXT NOT NULL DEFAULT '',
+            ref_tc TEXT NOT NULL DEFAULT '',
+            ref_sc TEXT NOT NULL DEFAULT '',
+            speaker_en TEXT NOT NULL DEFAULT '',
+            speaker_tc TEXT NOT NULL DEFAULT '',
+            speaker_sc TEXT NOT NULL DEFAULT '',
+            addressee_en TEXT NOT NULL DEFAULT '',
+            addressee_tc TEXT NOT NULL DEFAULT '',
+            addressee_sc TEXT NOT NULL DEFAULT '',
+            speech_genre TEXT NOT NULL DEFAULT '',
+            abe_id TEXT NOT NULL DEFAULT '',
+            is_clean_speaker INTEGER NOT NULL DEFAULT 0,
+            speech_en TEXT NOT NULL DEFAULT ''
+        );
+
         CREATE TABLE verse_index (
             kind TEXT NOT NULL,
             item_id TEXT NOT NULL,
@@ -395,6 +480,346 @@ def build(out_path):
             for seq, (b, c, v) in enumerate(tuples):
                 vi_rows.append(("promise", item_id, 0, seq, b, c, v))
 
+    # 5. NT Quotations of the OT (MT vs. LXX alignment)
+    ntq_count = 0
+    if os.path.exists(NT_QUOTATIONS_TSV):
+        with open(NT_QUOTATIONS_TSV, encoding="utf-8-sig") as f:
+            for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                ntq_count += 1
+                cur.execute(
+                    """INSERT INTO nt_ot_quotations VALUES (
+                        ?,?,?,?,?,?,?,?,?,?,
+                        ?,?,?,?,?,?,?,?,?,?,
+                        ?,?,?,?,?,?,?,?,?,?,
+                        ?,?
+                    )""",
+                    (
+                        row["id"].strip(),
+                        idx,
+                        int(row["nt_book"]),
+                        int(row["nt_chapter"]),
+                        int(row["nt_verse"]),
+                        row["nt_ref_en"].strip(),
+                        row["nt_ref_tc"].strip(),
+                        row["nt_ref_sc"].strip(),
+                        int(row["ot_book"]),
+                        int(row["ot_chapter"]),
+                        int(row["ot_verse"]),
+                        row["ot_ref_en"].strip(),
+                        row["ot_ref_tc"].strip(),
+                        row["ot_ref_sc"].strip(),
+                        row.get("lxx_ref_en", "").strip(),
+                        row["source_alignment"].strip(),
+                        row.get("speaker_en", "").strip(),
+                        row.get("speaker_tc", "").strip(),
+                        row.get("speaker_sc", "").strip(),
+                        row.get("category", "").strip(),
+                        row.get("nt_abt_en", "").strip(),
+                        row.get("ot_mt_abt_en", "").strip(),
+                        row.get("ot_lxx_abt_en", "").strip(),
+                        row.get("nt_abt_tc", "").strip(),
+                        row.get("ot_mt_abt_tc", "").strip(),
+                        row.get("ot_lxx_abt_tc", "").strip(),
+                        row.get("nt_abt_sc", "").strip(),
+                        row.get("ot_mt_abt_sc", "").strip(),
+                        row.get("ot_lxx_abt_sc", "").strip(),
+                        row.get("note_en", "").strip(),
+                        row.get("note_tc", "").strip(),
+                        row.get("note_sc", "").strip(),
+                    ),
+                )
+
+    # 6. Curated Biblical Taxonomies (6 tables, 273 entries)
+    tax_count = 0
+    if os.path.isdir(TAXONOMIES_DIR):
+        def add_tax(item_id, kind, order, b, c, v, b2, c2, v2, cat,
+                    t_en, t_tc, t_sc, r_en, r_tc, r_sc, r2_en, r2_tc, r2_sc, payload):
+            nonlocal tax_count
+            tax_count += 1
+            search_parts = [item_id, cat, t_en, t_tc, t_sc, r_en, r_tc, r_sc, r2_en, r2_tc, r2_sc]
+            for k, val in payload.items():
+                if isinstance(val, str) and val and not k.startswith(("abt_", "ot_abt_", "ot_lxx_", "nt_abt_")):
+                    search_parts.append(val)
+            cur.execute(
+                """INSERT INTO taxonomies VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    item_id, kind, order, b, c, v, b2, c2, v2, cat,
+                    t_en, t_tc, t_sc, r_en, r_tc, r_sc, r2_en, r2_tc, r2_sc,
+                    " ".join(p for p in search_parts if p),
+                    json.dumps(payload, ensure_ascii=False),
+                ),
+            )
+
+        # 6a. Prayers
+        p_path = os.path.join(TAXONOMIES_DIR, "prayers.tsv")
+        if os.path.exists(p_path):
+            with open(p_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "prayer", idx,
+                        int(row["book"]), int(row["chapter"]), int(row["verse"]), 0, 0, 0,
+                        row.get("genre", "").strip(),
+                        f'{row["speaker_en"].strip()} — {row.get("passage_ref", row["ref_en"]).strip()}',
+                        f'{row["speaker_tc"].strip()} — {row["ref_tc"].strip()}',
+                        f'{row["speaker_sc"].strip()} — {row["ref_sc"].strip()}',
+                        row["ref_en"].strip(), row["ref_tc"].strip(), row["ref_sc"].strip(),
+                        "", "", "",
+                        {
+                            "passage_ref": row.get("passage_ref", "").strip(),
+                            "speaker_en": row.get("speaker_en", "").strip(),
+                            "speaker_tc": row.get("speaker_tc", "").strip(),
+                            "speaker_sc": row.get("speaker_sc", "").strip(),
+                            "setting_en": row.get("setting_en", "").strip(),
+                            "setting_tc": row.get("setting_tc", "").strip(),
+                            "setting_sc": row.get("setting_sc", "").strip(),
+                            "petition_en": row.get("petition_en", "").strip(),
+                            "petition_tc": row.get("petition_tc", "").strip(),
+                            "petition_sc": row.get("petition_sc", "").strip(),
+                            "outcome_en": row.get("outcome_en", "").strip(),
+                            "outcome_tc": row.get("outcome_tc", "").strip(),
+                            "outcome_sc": row.get("outcome_sc", "").strip(),
+                            "abt_en": row.get("abt_en", "").strip(),
+                            "abt_tc": row.get("abt_tc", "").strip(),
+                            "abt_sc": row.get("abt_sc", "").strip(),
+                        },
+                    )
+
+        # 6b. Miracles
+        m_path = os.path.join(TAXONOMIES_DIR, "miracles.tsv")
+        if os.path.exists(m_path):
+            with open(m_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "miracle", idx,
+                        int(row["book"]), int(row["chapter"]), int(row["verse"]), 0, 0, 0,
+                        row.get("category", "").strip(),
+                        row["name_en"].strip(), row["name_tc"].strip(), row["name_sc"].strip(),
+                        row["ref_en"].strip(), row["ref_tc"].strip(), row["ref_sc"].strip(),
+                        "", "", "",
+                        {
+                            "agent_en": row.get("agent_en", "").strip(),
+                            "agent_tc": row.get("agent_tc", "").strip(),
+                            "agent_sc": row.get("agent_sc", "").strip(),
+                            "parallels": row.get("parallels", "").strip(),
+                            "location_en": row.get("location_en", "").strip(),
+                            "location_tc": row.get("location_tc", "").strip(),
+                            "location_sc": row.get("location_sc", "").strip(),
+                            "atlas_map": row.get("atlas_map", "").strip(),
+                            "abt_en": row.get("abt_en", "").strip(),
+                            "abt_tc": row.get("abt_tc", "").strip(),
+                            "abt_sc": row.get("abt_sc", "").strip(),
+                        },
+                    )
+
+        # 6c. Parables
+        pa_path = os.path.join(TAXONOMIES_DIR, "parables.tsv")
+        if os.path.exists(pa_path):
+            with open(pa_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "parable", idx,
+                        int(row["book"]), int(row["chapter"]), int(row["verse"]), 0, 0, 0,
+                        row.get("category", "").strip(),
+                        row["name_en"].strip(), row["name_tc"].strip(), row["name_sc"].strip(),
+                        row["ref_en"].strip(), row["ref_tc"].strip(), row["ref_sc"].strip(),
+                        "", "", "",
+                        {
+                            "parallels": row.get("parallels", "").strip(),
+                            "teaching_en": row.get("teaching_en", "").strip(),
+                            "teaching_tc": row.get("teaching_tc", "").strip(),
+                            "teaching_sc": row.get("teaching_sc", "").strip(),
+                            "infographic": row.get("infographic", "").strip(),
+                            "abt_en": row.get("abt_en", "").strip(),
+                            "abt_tc": row.get("abt_tc", "").strip(),
+                            "abt_sc": row.get("abt_sc", "").strip(),
+                        },
+                    )
+
+        # 6d. Messianic Prophecies
+        mp_path = os.path.join(TAXONOMIES_DIR, "messianic_prophecies.tsv")
+        if os.path.exists(mp_path):
+            with open(mp_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "prophecy", idx,
+                        int(row["ot_book"]), int(row["ot_chapter"]), int(row["ot_verse"]),
+                        int(row["nt_book"]), int(row["nt_chapter"]), int(row["nt_verse"]),
+                        "Messianic Prophecy",
+                        row["theme_en"].strip(), row["theme_tc"].strip(), row["theme_sc"].strip(),
+                        row["ot_ref_en"].strip(), row["ot_ref_tc"].strip(), row["ot_ref_sc"].strip(),
+                        row["nt_ref_en"].strip(), row["nt_ref_tc"].strip(), row["nt_ref_sc"].strip(),
+                        {
+                            "summary_en": row.get("summary_en", "").strip(),
+                            "summary_tc": row.get("summary_tc", "").strip(),
+                            "summary_sc": row.get("summary_sc", "").strip(),
+                            "ot_abt_en": row.get("ot_abt_en", "").strip(),
+                            "ot_lxx_en": row.get("ot_lxx_en", "").strip(),
+                            "nt_abt_en": row.get("nt_abt_en", "").strip(),
+                            "ot_abt_tc": row.get("ot_abt_tc", "").strip(),
+                            "ot_lxx_tc": row.get("ot_lxx_tc", "").strip(),
+                            "nt_abt_tc": row.get("nt_abt_tc", "").strip(),
+                            "ot_abt_sc": row.get("ot_abt_sc", "").strip(),
+                            "ot_lxx_sc": row.get("ot_lxx_sc", "").strip(),
+                            "nt_abt_sc": row.get("nt_abt_sc", "").strip(),
+                        },
+                    )
+
+        # 6e. Divine Names & Titles
+        dn_path = os.path.join(TAXONOMIES_DIR, "divine_names_titles.tsv")
+        if os.path.exists(dn_path):
+            with open(dn_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "divine_name", idx,
+                        int(row["book"]), int(row["chapter"]), int(row["verse"]), 0, 0, 0,
+                        row.get("testament", "").strip(),
+                        row["name_en"].strip(), row["name_tc"].strip(), row["name_sc"].strip(),
+                        row["ref_en"].strip(), row["ref_tc"].strip(), row["ref_sc"].strip(),
+                        "", "", "",
+                        {
+                            "original_text": row.get("original_text", "").strip(),
+                            "transliteration": row.get("transliteration", "").strip(),
+                            "meaning_en": row.get("meaning_en", "").strip(),
+                            "meaning_tc": row.get("meaning_tc", "").strip(),
+                            "meaning_sc": row.get("meaning_sc", "").strip(),
+                            "abt_en": row.get("abt_en", "").strip(),
+                            "abt_tc": row.get("abt_tc", "").strip(),
+                            "abt_sc": row.get("abt_sc", "").strip(),
+                        },
+                    )
+
+        # 6f. Covenants, Feasts, Offerings & Chiasms
+        cf_path = os.path.join(TAXONOMIES_DIR, "covenants_feasts_chiasms.tsv")
+        if os.path.exists(cf_path):
+            with open(cf_path, encoding="utf-8-sig") as f:
+                for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                    add_tax(
+                        row["id"].strip(), "structure", idx,
+                        int(row["book"]), int(row["chapter"]), int(row["verse"]), 0, 0, 0,
+                        row.get("group", "").strip(),
+                        row["name_en"].strip(), row["name_tc"].strip(), row["name_sc"].strip(),
+                        row["ref_en"].strip(), row["ref_tc"].strip(), row["ref_sc"].strip(),
+                        "", "", "",
+                        {
+                            "detail_en": row.get("detail_en", "").strip(),
+                            "detail_tc": row.get("detail_tc", "").strip(),
+                            "detail_sc": row.get("detail_sc", "").strip(),
+                            "fulfillment_en": row.get("fulfillment_en", "").strip(),
+                            "fulfillment_tc": row.get("fulfillment_tc", "").strip(),
+                            "fulfillment_sc": row.get("fulfillment_sc", "").strip(),
+                            "infographic": row.get("infographic", "").strip(),
+                            "abt_en": row.get("abt_en", "").strip(),
+                            "abt_tc": row.get("abt_tc", "").strip(),
+                            "abt_sc": row.get("abt_sc", "").strip(),
+                        },
+                    )
+
+    # 7. Direct Speech ("Who Speaks to Whom") with import-time speaker/addressee cleanup
+    ds_count = 0
+    ds_clean_count = 0
+    bp_to_abe = {}
+    if os.path.exists(ABE_INDEX_DB):
+        try:
+            acon = sqlite3.connect(ABE_INDEX_DB)
+            for pid, aid, nen, ntc, nsc in acon.execute(
+                "SELECT person_id, abe_id, name_en, name_tc, name_sc FROM people WHERE abe_id != ''"
+            ):
+                bp_to_abe[str(pid).strip()] = (aid.strip(), nen.strip(), ntc.strip(), nsc.strip())
+            acon.close()
+        except Exception:
+            pass
+
+    LEADING_PREFIX_RE = re.compile(
+        r"^(?:then|and|but|so|for|or|now|also|again|yet|therefore|however|moreover|when|afterward|immediately)\s+",
+        re.IGNORECASE,
+    )
+    NOISY_SPEAKERS = {
+        "", "unspecified", "he", "she", "they", "i", "we", "you", "it", "him", "her", "them",
+        "me", "us", "this", "that", "these", "those", "who", "someone", "one", "some", "others",
+        "and", "then", "but", "so", "for", "or", "now", "also", "again", "yet", "there", "here",
+        "all", "each", "both", "another", "himself", "herself", "themselves", "my", "his", "their",
+    }
+    CANONICAL_SPEAKERS = {
+        "jesus christ": ("Jesus", "耶穌", "耶稣"),
+        "jesus": ("Jesus", "耶穌", "耶稣"),
+        "the lord": ("The LORD", "耶和華", "耶和华"),
+        "lord": ("The LORD", "耶和華", "耶和华"),
+        "lord god": ("The LORD God", "耶和華神", "耶和华神"),
+        "the lord god": ("The LORD God", "耶和華神", "耶和华神"),
+        "god": ("God", "神", "神"),
+    }
+
+    def clean_actor(en_raw, tc_raw, sc_raw, is_speaker=True):
+        s = re.sub(r"\s+", " ", (en_raw or "").strip()).strip(" ,;:\"“”'")
+        prev = None
+        while s and s != prev:
+            prev = s
+            s = LEADING_PREFIX_RE.sub("", s).strip(" ,;:\"“”'")
+        low = s.lower()
+        if low in CANONICAL_SPEAKERS:
+            return (*CANONICAL_SPEAKERS[low], True)
+        if not s or low in NOISY_SPEAKERS or s[0].islower() or len(s) > 64:
+            if not is_speaker:
+                return ("", "", "", False)
+            return (s if s and low != "unspecified" else "", "", "", False)
+        tc = (tc_raw or "").strip()
+        sc = (sc_raw or "").strip()
+        if tc.lower() == "unspecified":
+            tc = ""
+        if sc.lower() == "unspecified":
+            sc = ""
+        return (s, tc or s, sc or tc or s, True)
+
+    if os.path.exists(DIRECT_SPEECH_TSV):
+        ds_rows = []
+        with open(DIRECT_SPEECH_TSV, encoding="utf-8-sig") as f:
+            for idx, row in enumerate(csv.DictReader(f, delimiter="\t"), start=1):
+                sp_en, sp_tc, sp_sc, sp_clean = clean_actor(
+                    row.get("speaker_en", ""), row.get("speaker_tc", ""), row.get("speaker_sc", ""), True
+                )
+                ad_en, ad_tc, ad_sc, _ = clean_actor(
+                    row.get("addressee_en", ""), row.get("addressee_tc", ""), row.get("addressee_sc", ""), False
+                )
+                abe_id = ""
+                pids = [p.strip() for p in re.split(r"[,\s;]+", row.get("person_ids", "")) if p.strip().isdigit()]
+                for num in pids:
+                    hit = bp_to_abe.get(num)
+                    if hit:
+                        abe_id = hit[0]
+                        # If raw speaker was noisy/pronoun and there's a single unambiguous person_id, adopt v7 name
+                        if not sp_clean and len(pids) == 1 and hit[1]:
+                            c_low = hit[1].lower()
+                            if c_low in CANONICAL_SPEAKERS:
+                                sp_en, sp_tc, sp_sc = CANONICAL_SPEAKERS[c_low]
+                            else:
+                                sp_en, sp_tc, sp_sc = hit[1], hit[2] or hit[1], hit[3] or hit[1]
+                            sp_clean = True
+                        break
+                if sp_clean:
+                    ds_clean_count += 1
+                ds_count += 1
+                ds_rows.append((
+                    row["speech_id"].strip(),
+                    idx,
+                    int(row["book"]),
+                    int(row["chapter"]),
+                    int(row["start_verse"]),
+                    int(row["end_verse"]),
+                    row.get("ref_en", "").strip(),
+                    row.get("ref_tc", "").strip(),
+                    row.get("ref_sc", "").strip(),
+                    sp_en, sp_tc, sp_sc,
+                    ad_en, ad_tc, ad_sc,
+                    row.get("speech_genre", "").strip(),
+                    abe_id,
+                    1 if sp_clean else 0,
+                    row.get("speech_en", "").strip(),
+                ))
+        cur.executemany(
+            "INSERT INTO direct_speech VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ds_rows,
+        )
+
     cur.executemany("INSERT INTO verse_index VALUES (?,?,?,?,?,?,?)", vi_rows)
 
     cur.executescript(
@@ -402,6 +827,16 @@ def build(out_path):
         CREATE INDEX idx_harmony_corpus_order ON harmony (corpus, harmony_order);
         CREATE INDEX idx_parallels_order ON parallels (sort_order);
         CREATE INDEX idx_promises_order ON promises (sort_order);
+        CREATE INDEX idx_ntq_order ON nt_ot_quotations (sort_order);
+        CREATE INDEX idx_ntq_nt_bcv ON nt_ot_quotations (nt_book, nt_chapter, nt_verse);
+        CREATE INDEX idx_ntq_ot_bcv ON nt_ot_quotations (ot_book, ot_chapter, ot_verse);
+        CREATE INDEX idx_ntq_align ON nt_ot_quotations (source_alignment);
+        CREATE INDEX idx_tax_kind_order ON taxonomies (kind, sort_order);
+        CREATE INDEX idx_tax_bcv ON taxonomies (book, chapter, verse);
+        CREATE INDEX idx_tax_bcv2 ON taxonomies (book2, chapter2, verse2);
+        CREATE INDEX idx_ds_bc ON direct_speech (book, chapter, start_verse);
+        CREATE INDEX idx_ds_speaker ON direct_speech (is_clean_speaker, speaker_en);
+        CREATE INDEX idx_ds_genre ON direct_speech (speech_genre);
         CREATE INDEX idx_vi_bcv ON verse_index (book, chapter, verse, kind);
         CREATE INDEX idx_vi_bc ON verse_index (book, chapter, kind);
         CREATE INDEX idx_vi_item ON verse_index (kind, item_id, stream_idx, seq);
@@ -411,11 +846,15 @@ def build(out_path):
     cur.executemany(
         "INSERT INTO meta VALUES (?, ?)",
         [
-            ("schema_version", "1"),
+            ("schema_version", "3"),
             ("gospel_harmony_count", str(gh_count)),
             ("ot_harmony_count", str(oth_count)),
             ("parallels_count", str(par_count)),
             ("promises_count", str(prom_count)),
+            ("nt_ot_quotations_count", str(ntq_count)),
+            ("taxonomies_count", str(tax_count)),
+            ("direct_speech_count", str(ds_count)),
+            ("direct_speech_clean_count", str(ds_clean_count)),
             ("verse_index_count", str(len(vi_rows))),
         ],
     )
@@ -425,7 +864,8 @@ def build(out_path):
 
     size_kb = os.path.getsize(out_path) / 1024.0
     print(f"Built {out_path} ({size_kb:.1f} KB)")
-    print(f"  gospel_harmony={gh_count}, ot_harmony={oth_count}, parallels={par_count}, promises={prom_count}")
+    print(f"  gospel_harmony={gh_count}, ot_harmony={oth_count}, parallels={par_count}, promises={prom_count}, nt_ot_quotations={ntq_count}")
+    print(f"  taxonomies={tax_count}, direct_speech={ds_count} (clean_speakers={ds_clean_count})")
     print(f"  verse_index={len(vi_rows)}, unmatched_parallel_verses={unmatched_stream_verses}")
 
 

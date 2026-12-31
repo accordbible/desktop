@@ -488,29 +488,19 @@ func (e *Engine) getChronology(q string) string {
 }
 
 func (e *Engine) getEXLB(table, q, lang string) string {
-	if lang == "tc" || lang == "sc" {
-		table += "_" + lang
-	}
-	html := db.FetchDataEntry(filepath.Join(e.Cfg.DataDir, "data", "exlb3.data"), table, q)
-	if html == "" {
+	art := db.FetchABEArticle(e.Cfg.DataDir, lang, lang, q)
+	if art == nil || art.HTML == "" {
 		return "[NO_CONTENT]"
 	}
-	return studyMarkdown(html)
+	return studyMarkdown(art.HTML)
 }
 
 func (e *Engine) getEncyclopedia(q string) string {
-	tbl := "ISB"
-	if strings.Contains(q, ":::") {
-		spl := strings.SplitN(q, ":::", 2)
-		tbl = spl[0]
-		q = spl[1]
-	} else if len(q) >= 3 {
-		prefix := q[:3]
-		if _, ok := config.Encyclopedias[prefix]; ok {
-			tbl = prefix
-		}
+	art := db.FetchABEArticle(e.Cfg.DataDir, "eng", "eng", q)
+	if art == nil || art.HTML == "" {
+		return "[NO_CONTENT]"
 	}
-	return studyMarkdown(db.FetchDataEntry(filepath.Join(e.Cfg.DataDir, "data", "encyclopedia.data"), tbl, q))
+	return studyMarkdown(art.HTML)
 }
 
 // studyMarkdown keeps a lexicon or dictionary id that lives only in a link,

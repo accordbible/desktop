@@ -75,18 +75,18 @@
 
 | 選項 | 設定鍵 | 預設值 | 說明 |
 |---|---|---|---|
-| **主聖經譯本** | `primary_bible` | `"NET"` | 主聖經窗格與預設查詢使用的聖經譯本。 |
-| **副聖經譯本** | `secondary_bible` | `"KJV"` | 預設輔助聖經譯本。 |
+| **主聖經譯本** | `primary_bible` | `"ABT"` | 主聖經窗格與預設查詢使用的聖經譯本。 |
+| **副聖經譯本** | `secondary_bible` | `"NET"` | 預設輔助聖經譯本。 |
 | **單節對照** | `verse_comparison_mode`, `verse_comparison_bibles` | `"default"`, `[]` | 可選**預設**或**自訂**；選擇自訂時可複選用於單節對照的**對照譯本**。 |
 | **整章對照** | `chapter_comparison_mode`, `chapter_comparison_bibles` | `"default"`, `[]` | 可選**預設**或**自訂**；選擇自訂時可複選用於整章對照的**對照譯本**。 |
-| **常用註釋書** | `favorite_commentaries` | `[]` | 最多釘選 **3** 部註釋書到註釋收藏列；留空則預設顯示 **AI**、**Cambridge** 與 **the Biblical Illustrator**。 |
-| **希伯來文詞典** | `hebrew_lexicon` | `"TBESH"` | 預設希伯來文詞典模組。 |
-| **希臘文詞典** | `greek_lexicon` | `"TBESG"` | 預設希臘文詞典模組。 |
-| **AHGB-Par 舊約譯本 1** | `opb_ot_trans1` | `"KJV"` | **AHGB-Par**（原文平行聖經）第一套舊約分句譯本。 |
+| **常用註釋書** | `favorite_commentaries` | `[]` | 最多釘選 **3** 部註釋書到註釋收藏列；留空則預設顯示 **`ABEC`、`ABSC` 與 `AIC`**。 |
+| **希伯來文詞典** | `hebrew_lexicon` | `"ABHL"` | 預設希伯來文詞典模組。 |
+| **希臘文詞典** | `greek_lexicon` | `"ABGL"` | 預設希臘文詞典模組。 |
+| **AHGB-Par 舊約譯本 1** | `opb_ot_trans1` | `"ABT"` | **AHGB-Par**（原文平行聖經）第一套舊約分句譯本。 |
 | **AHGB-Par 舊約譯本 2** | `opb_ot_trans2` | `"NET"` | **AHGB-Par** 第二套舊約分句譯本。 |
-| **AHGB-Par 新約譯本 1** | `opb_nt_trans1` | `"KJV"` | **AHGB-Par** 第一套新約分句譯本。 |
+| **AHGB-Par 新約譯本 1** | `opb_nt_trans1` | `"ABT"` | **AHGB-Par** 第一套新約分句譯本。 |
 | **AHGB-Par 新約譯本 2** | `opb_nt_trans2` | `"NET"` | **AHGB-Par** 第二套新約分句譯本。 |
-| **AHGB-Dis 舊約譯本** | `odb_ot_trans` | `"NET"` | **AHGB-Dis**（原文話語分析聖經）使用的舊約譯本。 |
+| **AHGB-Dis 舊約譯本** | `odb_ot_trans` | `"ABT"` | **AHGB-Dis**（原文話語分析聖經）使用的舊約譯本。 |
 | **AHGB-Dis 新約譯本** | `odb_nt_trans` | `"NET"` | **AHGB-Dis** 使用的新約譯本。 |
 | **ARLXX-Par 譯文 1** | `arlxx_par_trans1` | `"ABT-LXX-L"` | **ARLXX-Par** 的第一套分句譯文，選自 `~/accordbible/data/clauses_lxx`。 |
 | **ARLXX-Par 譯文 2** | `arlxx_par_trans2` | `"ABT-LXX"` | **ARLXX-Par** 的第二套分句譯文。 |
@@ -118,8 +118,8 @@
 
 | 類別 | 包含項目 | 行為說明 |
 |---|---|---|
-| **核心資料（自動安裝）** | • 預設聖經譯本：`NET`、`KJV`<br>• 預設註釋書：`AIC`（`cAIC.commentary`）<br>• 全部研經資料庫與索引：`cross-reference.sqlite`、`indexes2.sqlite`、`study_titles.sqlite`、`collections3.sqlite`、`images.sqlite`<br>• 原文與形態學資料庫：`morphology.sqlite`、`morphologyLXX.sqlite`、`mapping_BHSA_LXX.sqlite`、`tagged_translations*.sqlite`、`clauses/*`、`clauses_lxx/*`、`original/*`<br>• 詞典、辭典與查詞資料：`lexicons/*`、`lookup/*`（英文 WordNet＋聖經人名地名、中文萌典）、`data/*`（主題、聖經人物、地圖、百科、聖經詞典等） | 初次設定及**檢查資料更新**時一律自動下載與更新。標記為 `Core`，無法透過**管理模組**刪除，確保所有工具隨時可用。 |
-| **可選／按需下載模組（公開與自訂）** | • 其他所有聖經譯本（`bibles/*.bible`，除 `NET` 與 `KJV` 外）<br>• 其他所有註釋書（`commentaries/*.commentary`，除 `cAIC` 外）<br>• 所有參考書（`books/*.book`）<br>• 當設定有效**開發者資料權杖**時，`accordbible/data_custom` 下的所有自訂聖經、註釋與參考書 | 初次同步時**不會**大量下載。可於 **設定 → 管理模組** 中自由安裝或刪除以釋放空間；開啟尚未安裝的模組（例如經文比較或直接點選譯本／註釋）時亦會**自動按需下載**並顯示進度通知。一旦安裝，後續**檢查資料更新**只會自動更新您已安裝的模組。 |
+| **核心資料（自動安裝）** | • 預設聖經譯本：`ABT`、`NET`、`KJV`<br>• 預設註釋書：`cABEC.commentary`、`cABSC.commentary`、`cAIC.commentary`<br>• 全部研經資料庫與索引：`cross-reference.sqlite`、`indexes2.sqlite`、`study_titles.sqlite`、`collections.sqlite`、`encyclopedia/ABE*.data`、`encyclopedia/abe_index.sqlite`、`infographics.sqlite`、`atlas.sqlite`、`images.sqlite`<br>• 原文與形態學資料庫：`morphology.sqlite`、`morphologyLXX.sqlite`、`mapping_BHSA_LXX.sqlite`、`tagged_translations*.sqlite`、`clauses/*`、`clauses_lxx/*`、`original/*`<br>• 詞典與查詞資料：`lexicons/*`（含 `ABHL*.lexicon`、`ABGL*.lexicon`）、`lookup/*`（英文 WordNet＋聖經人名地名、中文萌典）、`data/*` | 初次設定及**檢查資料更新**時一律自動下載與更新。標記為 `Core`，無法透過**管理模組**刪除，確保所有工具隨時可用。 |
+| **可選／按需下載模組（公開與自訂）** | • 其他所有聖經譯本（`bibles/*.bible`，除 `ABT`、`NET` 與 `KJV` 外）<br>• 其他所有註釋書（`commentaries/*.commentary`，除 `cABEC`、`cABSC` 與 `cAIC` 外）<br>• 所有參考書（`books/*.book`）<br>• 當設定有效**開發者資料權杖**時，`accordbible/data_custom` 下的所有自訂聖經、註釋與參考書 | 初次同步時**不會**大量下載。可於 **設定 → 管理模組** 中自由安裝或刪除以釋放空間；開啟尚未安裝的模組時亦會**自動按需下載**並顯示進度通知。一旦安裝，後續**檢查資料更新**只會自動更新您已安裝的模組。 |
 | **按需下載語音與媒體** | • 聖經語音（**更多語音**）<br>• 聖經廣播（Podcast）<br>• Linux 離線神經語音模型（`~/accordbible/data/tts/`） | 僅在使用者點擊下載或首次播放時按需下載。 |
 | **已淘汰資料（永遠略過）** | • 舊版 `vectors/*` 向量資料庫 | 已被更小更快的離線智能搜索與 `study_titles.sqlite` 取代；設定與更新程式會自動略過。 |
 
@@ -141,9 +141,10 @@
 
 | 設定鍵 | 預設值 | 說明 |
 |---|---|---|
-| `favorite_commentary` | `"AIC"` | 主註釋書模組 |
+| `favorite_commentary` | `"ABEC"` | 主註釋書模組 |
 | `favorite_encyclopedia` | `"ISB"` | 預設百科全書 |
-| `favorite_lexicon` | `"Morphology"` | 預設詞典分頁 |
+| `favorite_lexicon` | `"Morphology"` | 記住上次手動選擇的詞典分頁 |
+| `woj_color` / `woj_color_dark` | `"#b71c1c"` / `"#cbedc7"` | 耶穌的話（`<woj>`）於淺色／深色模式之顯示顏色 |
 | `default_tool` | `"Agents"` | 全新啟動時預設開啟的工具 |
 | `compare_chapter_verse_by_verse` | `false` | 整章對照中採用逐節對比或並排檢視 |
 | `compare_chapter_diff` | `false` | 啟用整章對照用詞差異反白 |

@@ -25,7 +25,7 @@ Reading Scripture alongside multiple historical and linguistic voices guards aga
 
 ## Key Features
 
-- **Favorites Bar**: Pin up to 3 favorite commentaries in **Settings** for one-click switching (defaults to your localized AI Commentary, `CBSC`, and `BI`).
+- **Favorites Bar**: Pin up to 3 favorite commentaries in **Settings** for one-click switching (defaults to **`ABEC`**, **`ABSC`**, and **`AIC`**, automatically selecting `-TC`/`-SC` variants when matching your UI language).
 - **Clickable Citations & Footnotes**: Scripture citations (including abbreviated and non-English forms), Strong's links, and internal footnotes (e.g., in *Meyer*, *Lange*, *Calvin*) are clickable. Clicking a verse opens it in the Bible pane while keeping your commentary open.
 - **Dark Mode Adaptation**: Legacy HTML ink colors (brown, navy, maroon, green) and pastel table cells are automatically adjusted for comfortable reading in Dark Mode.
 - **Sync & History**: Updates automatically as you navigate when **Sync** is enabled; press `Arrow Up` in the input box to recall your previous query.
@@ -35,4 +35,4 @@ Reading Scripture alongside multiple historical and linguistic voices guards aga
 
 ## Included Classic Commentaries
 
-`Barnes` · `Benson` · `BI` (Biblical Illustrator) · `Brooks` · `Calvin` · `Clarke` · `CBSC` (Cambridge Bible) · `CECNT` (Meyer) · `CGrk` (Cambridge Greek Testament) · `CHP` (Church Pulpit) · `CPBST` (College Press) · `EBC` (Expositor's) · `ECER` (Ellicott) · `EGNT` (Expositor's Greek NT) · `GCT` (Alford) · `Gill` · `Henry` · `HH` (Simeon) · `ICCNT` · `JFB` · `KD` (Keil & Delitzsch) · `Lange` · `MacL` (MacLaren) · `PHC` · `Pulpit` · `Rob` (Robertson) · `Spur` (Spurgeon) · `Vincent` · `Wesley` · `Whedon` — plus `AIC`, `AIC_tc`, `AIC_sc`.
+`ABEC` / `ABEC-TC` / `ABEC-SC` · `ABSC` / `ABSC-TC` / `ABSC-SC` · `AIC` / `AICTC` / `AICSC` · `Barnes` · `Benson` · `BI` (Biblical Illustrator) · `Brooks` · `Calvin` · `Clarke` · `CBSC` (Cambridge Bible) · `CECNT` (Meyer) · `CGrk` (Cambridge Greek Testament) · `CHP` (Church Pulpit) · `CPBST` (College Press) · `EBC` (Expositor's) · `ECER` (Ellicott) · `EGNT` (Expositor's Greek NT) · `GCT` (Alford) · `Gill` · `Henry` · `HH` (Simeon) · `ICCNT` · `JFB` · `KD` (Keil & Delitzsch) · `Lange` · `MacL` (MacLaren) · `PHC` · `Pulpit` · `Rob` (Robertson) · `Spur` (Spurgeon) · `Vincent` · `Wesley` · `Whedon`.

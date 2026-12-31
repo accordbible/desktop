@@ -7,13 +7,13 @@ export const toolOptions = [
   'Xrefs', 'Treasury', 'Commentary', 'Morphology', 'CompareChapter',
   'VerseComparison', 'Timelines', 'Chronology', 'Audio', 'Podcast',
   'ReadingPlan', 'Books', 'BookNote', 'ChapterNote', 'VerseNote', 'Notepad', 'StudyHub', 'MultiTool',
-  'Verses', 'Harmony', 'Parallels', 'Promises', 'Relationships',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'BibleLists', 'Relationships',
   'Infographics', 'Atlas', 'Maps', 'Journey',
-  'Encyclopedias', 'Lexicons', 'Agents',
+  'Encyclopedias', 'Lexicons', 'Chat', 'Agents',
 ]
 
 export const searchToolIds = [
-  'Verses', 'Harmony', 'Parallels', 'Promises', 'Relationships',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'BibleLists', 'Relationships',
   'Infographics', 'Atlas', 'Maps', 'Journey',
   'Encyclopedias', 'Lexicons',
 ]
@@ -22,7 +22,7 @@ export function isSearchTool(id: string) {
   return (searchToolIds as readonly string[]).includes(id)
 }
 
-export const studyToolIds = toolOptions.filter((id) => !isSearchTool(id) && id !== 'Agents')
+export const studyToolIds = toolOptions.filter((id) => !isSearchTool(id) && id !== 'Agents' && id !== 'Chat')
 
 // A pane cannot contain the workspace that holds the panes.
 export const paneToolOptions = toolOptions.filter((id) => id !== 'MultiTool')
@@ -86,9 +86,11 @@ export const toolLabel: Record<string, string> = {
   Names: 'Names',
   Relationships: 'Relationships',
   Promises: 'Promises',
+  BibleLists: 'Bible Lists',
   Parallels: 'Parallels',
   Harmony: 'Harmony',
-  Agents: 'AccordBible Agents',
+  Chat: 'Chat',
+  Agents: 'Agents',
 }
 
 export const toolIcon: Record<string, string> = {
@@ -119,6 +121,7 @@ export const toolIcon: Record<string, string> = {
   Harmony: 'view_column',
   Parallels: 'compare_arrows',
   Promises: 'verified',
+  BibleLists: 'fact_check',
   Topics: 'topic',
   Relationships: 'hub',
   Characters: 'person',
@@ -132,6 +135,7 @@ export const toolIcon: Record<string, string> = {
   Encyclopedias: 'school',
   Lexicons: 'translate',
   Agents: 'smart_toy',
+  Chat: 'chat',
 }
 
 export function favoriteToolTabTitle(id: string) {

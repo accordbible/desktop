@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/accordbible/desktop/internal/parser"
 )
 
 type ABEEntry struct {
@@ -349,11 +351,23 @@ func FetchABEArticle(dataDir, uiLang, articleLang, idOrQuery string) *ABEArticle
 	if err := dataConn.QueryRow(`SELECT content FROM ABE WHERE path = ? LIMIT 1`, id).Scan(&html); err != nil {
 		return nil
 	}
+	html = linkABEContent(html, resolvedLang)
 	return &ABEArticle{
 		Entry: entry,
 		HTML:  html,
 		Lang:  resolvedLang,
 	}
+}
+
+func linkABEContent(html, resolvedLang string) string {
+	pLang := "eng"
+	if resolvedLang == "tc" || resolvedLang == "sc" {
+		pLang = resolvedLang
+	}
+	html = parser.NewVerseParser(pLang).ParseText(html)
+	html = linkCitationContinuations(html)
+	html = rewriteLinkEvents(html)
+	return html
 }
 
 // FindABEByScope returns Encyclopedia entries touching a verse (v > 0), chapter (c > 0), or book (b > 0),

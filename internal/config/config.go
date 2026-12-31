@@ -234,11 +234,40 @@ type UserSettings struct {
 	GoogleRedirectURI          string            `json:"google_redirect_uri"`
 	OllamaServer               string            `json:"ollama_server"`
 	AgentMode                  string            `json:"agent_mode"`
-	RemoteAgentURL             string            `json:"remote_agent_url"`
-	RemoteAgentToken           string            `json:"remote_agent_token"`
-	RemoteAgentWorkspace       string            `json:"remote_agent_workspace"`
-	Shortcuts                  map[string]string `json:"shortcuts"`
-	TabsState                  map[string]any    `json:"tabs_state"`
+	RemoteAgentURL             string                        `json:"remote_agent_url"`
+	RemoteAgentToken           string                        `json:"remote_agent_token"`
+	RemoteAgentWorkspace       string                        `json:"remote_agent_workspace"`
+	ChatProvider               string                        `json:"chat_provider"`
+	ChatSystemPrompt           string                        `json:"chat_system_prompt"`
+	ChatIncludePassage         string                        `json:"chat_include_passage"`
+	ChatProviders              map[string]ChatProviderConfig `json:"chat_providers"`
+	Shortcuts                  map[string]string             `json:"shortcuts"`
+	TabsState                  map[string]any                `json:"tabs_state"`
+}
+
+type ChatProviderConfig struct {
+	Endpoint   string `json:"endpoint,omitempty"`
+	APIKey     string `json:"api_key,omitempty"`
+	Model      string `json:"model,omitempty"`
+	Deployment string `json:"deployment,omitempty"`
+	APIVersion string `json:"api_version,omitempty"`
+}
+
+func DefaultChatProviders() map[string]ChatProviderConfig {
+	return map[string]ChatProviderConfig{
+		"ollama_local":  {Endpoint: "http://localhost:11434", Model: "llama3.2"},
+		"ollama_remote": {Endpoint: "https://ollama.com", Model: ""},
+		"openai":        {Model: "gpt-4o-mini"},
+		"azure":         {APIVersion: "2024-10-21"},
+		"gemini":        {Model: "gemini-2.5-flash"},
+		"anthropic":     {Model: "claude-sonnet-4-20250514"},
+		"xai":           {Model: "grok-3-mini"},
+		"deepseek":      {Model: "deepseek-chat"},
+		"openrouter":    {Model: "openai/gpt-4o-mini"},
+		"groq":          {Model: "llama-3.3-70b-versatile"},
+		"mistral":       {Model: "mistral-large-latest"},
+		"openai_compat": {Endpoint: "", Model: ""},
+	}
 }
 
 func DefaultUserSettings() UserSettings {
@@ -324,6 +353,9 @@ func DefaultUserSettings() UserSettings {
 		CacheBibleSearch:        true,
 		SimpleBibleMenu:         false,
 		DefaultTool:             "Agents",
+		ChatProvider:            "ollama_local",
+		ChatIncludePassage:      "verse",
+		ChatProviders:           DefaultChatProviders(),
 		Shortcuts:               map[string]string{},
 		TabsState:               map[string]any{},
 	}

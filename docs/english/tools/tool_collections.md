@@ -1,45 +1,40 @@
-# Collections: Promises & Parallels
+# Collections: Harmony, Parallels & Promises
 
-**Promises** and **Parallels** share a unified **Collection** tool (`CollectionTool.vue`) that lets you browse curated biblical topics, read structured **Outline** views, visualize verse distribution charts, compare synoptic/parallel passages with **word-diff highlighting**, and export full collections as `.txt`, `.docx`, or `.xlsx`.
+AccordBible separates synoptic study into **three dedicated features** powered by the consolidated `~/accordbible/data/collections.sqlite` database (replacing the legacy `collections3.sqlite`):
+
+- **Harmony (`Harmony`)** — Dedicated chronological **Pericope & Synopsis Matrix** (`HarmonyTool.vue`).
+- **Parallels (`Parallels`)** — Clean stream-column comparison view + **104 NT Quotations of the OT** (`CollectionTool.vue`).
+- **Promises (`Promises`)** — Curated devotional list organized by theme (`CollectionTool.vue`).
+- **Bible Lists (`BibleLists`)** — Dedicated 7-tab explorer (`BibleListsTool.vue`) for **Prayers (45)**, **Miracles (60)**, **Parables (42)**, **Messianic Prophecies (44)**, **Divine Names (46)**, **Covenants & Feasts (36)**, and **Direct Speech (5,722 spans, "Who Speaks to Whom")**.
 
 ---
 
 ## User Guide (Step-by-Step)
 
-1. **Open Promises or Parallels**:
-   - Select **Promises** or **Parallels** from the **Left Drawer → Search & Reference**, or click a related link from **Indexes**.
-2. **Switch Between `Topics` and `Outline` Views**:
-   - Use the **Topics / Outline** toggle in the top-left corner:
-     - **Topics**: Browse the searchable sidebar list of topics (`Show/Hide entries` button collapses the sidebar for wider reading).
-     - **Outline**: Expand structured chapter outlines lazily loaded on demand.
-3. **Search & Filter**:
-   - Type a keyword in the top search bar and press **Enter** (or click **Search**). Supports fuzzy/similar-article fallback (displays **Similar articles** when triggered).
-   - Use **Filter verses** to narrow displayed verses within the active topic.
-   - Click **Distribution** (`bar_chart` icon) to inspect how verses are spread across biblical books — click any bar to filter by that book, or **Reset Filter** to clear. Export the chart as a **`.png`** image with the **image** icon.
-4. **Compare Parallel Passages (Parallels Mode)**:
-   - When viewing multiple verses in **Parallels**, toggle:
-     - **Highlight Differences**: Turns on word-level diff highlighting to spot verbal variations across Gospel or OT/NT parallels.
-     - **Side by Side**: Switches to a multi-column synoptic grid (`bm-synoptic-grid`).
-5. **Verse Actions**:
-   - Click any verse reference chip to: **Open in Bible**, **Open here**, **Open in next tab**, **Open in new tab**, **Compare Translations**, or **Quote in Agents**.
-6. **Copy & Export**:
-   - **Copy**: Copies currently visible verses.
-   - **Export** menu: Choose **Displayed verses** or **All matches** in **`.txt`**, **`.docx`**, or **`.xlsx`**.
+1. **Open Harmony, Parallels, or Promises**:
+   - Select **Harmony**, **Parallels**, or **Promises** from the **Left Drawer → Search & Reference**, the **Tool Tab `+` menu**, or a linked entry in **Indexes**.
+2. **Harmony (`HarmonyTool.vue`)**:
+   - Switch between **Pericope** view (chronological event list with participating books/passages) and **Synopsis Matrix** view (side-by-side passage comparison across parallel accounts).
+   - Filter by keyword, era, or book; click any passage chip to open it in the Bible Area.
+3. **Parallels, NT Quotations & Promises (`CollectionTool.vue`)**:
+   - In **Parallels**, use the **`Parallels | NT Quotations`** segmented toggle in the top toolbar:
+     - **Parallels**: Browse structural parallels by category/type, toggle **Highlight Differences** for word-level diff highlighting, or view **Side by Side**.
+     - **NT Quotations**: Browse all **104 curated NT Quotations of the OT** aligned across **New Testament (ABT)**, **OT Masoretic (MT)**, and **OT Septuagint (LXX)** in EN/TC/SC. Filter by **Source Alignment** (`LXX`, `MT+LXX`, `MT`, `Paraphrase/Composite`) or **Category**, read the scholarly textual note, and click **Compare MT vs. LXX** to open the OT chapter side-by-side. Supports **bidirectional Passage-Sync** (reading either the NT verse or the quoted OT verse jumps directly to the quotation).
+   - Click **Distribution** (`bar_chart` icon) to inspect how verses are spread across biblical books — click any bar to filter by that book.
+4. **Verse Actions**:
+   - Click any verse reference chip to **Open in Bible**, **Open here**, **Open in next tab**, **Open in new tab**, **Compare Translations**, or **Quote in Agents**.
+5. **Copy & Export**:
+   - Copy/share features check for an optional **`VersesPlain`** table first and fall back to `Verses` only if absent.
+   - **Export** menu: Export **Displayed verses** or **All matches** in **`.txt`**, **`.docx`**, or **`.xlsx`**.
 
 ---
 
 ## Developer Reference
 
 ### Key Files
-- `frontend/src/components/tools/CollectionTool.vue` — Shared UI for both `Promises` and `Parallels` tabs, outline accordion, distribution chart, synoptic grid & diff toggles, export menu
-
-### RPC Methods (`callGo<T>(...)`)
-- `ListCollectionTopics(table, '')` → returns `Topic[]` (`{ key, topic }`)
-- `GetCollectionList(table, typed)` → returns `{ entries, similar? }` for keyword/similarity search
-- `GetCollectionVerses(table, key, bible)` → returns `{ topic, verses, limit_reached?, book_counts?, chapter_counts? }`
-- `GetCollectionVersesAll(table, key, bible)` → fetches all verses (used by **Export → All matches**)
-- `GetOutlineChapters(kind)` / `GetOutlineChapter(kind, id)` → lazy-loaded outline HTML
-- `ExportTXT` / `ExportDOCX` / `ExportXLSX`
-
-### Notes for Contributors
-- `CollectionTool.vue` determines whether it is running as **Promises** or **Parallels** from `tab.title` (switching search placeholders, diff/side-by-side toggles, and outline kind cleanly without duplicating the component).
+- `scripts/build_collections_sqlite.py` — Generates `~/accordbible/data/collections.sqlite` from source TSV datasets (`accord-bible-parallels`, `accord-bible-promises`, `01_mt_lxx_nt_alignment/nt_ot_quotations.tsv`, `02_direct_speech/direct_speech.tsv` with import-time speaker/addressee normalization and `abe_id` linking, and `03_biblical_taxonomies/*.tsv`).
+- `internal/db/collections.go`, `internal/db/nt_quotations.go`, & `internal/db/taxonomies.go` — Go query layers for Harmony, Parallels, Promises, NT Quotations of the OT, Bible Lists, and Direct Speech (tested by `collections_test.go`, `nt_quotations_test.go`, and `taxonomies_test.go`).
+- `frontend/src/components/tools/BibleListsTool.vue` — Dedicated 7-tab UI for Curated Biblical Taxonomies & Direct Speech.
+- `frontend/src/components/tools/HarmonyTool.vue` — Dedicated Pericope & Synopsis Matrix UI.
+- `frontend/src/components/tools/CollectionTool.vue` — Stream-column Parallels & devotional Promises UI.
+- `internal/api/query_engine.go` — Dispatches `harmony:::`, `parallel:::`, and `promise:::` queries.

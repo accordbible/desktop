@@ -1214,6 +1214,28 @@ body.bm-bigger-interlinear .bm-chapter:not([data-bm-original="1"]) .bm-lxx-partn
 .bm-lxx-missing {
   opacity: 0.45;
 }
+.bm-entry-list {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.bm-entry-list .q-virtual-scroll,
+.bm-entry-list .q-virtual-scroll__content,
+.bm-entry-list .q-list,
+.bm-entry-list .q-item {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.bm-entry-list .q-item__section--main {
+  min-width: 0;
+  overflow: hidden;
+}
+.bm-entry-list .q-item__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 @media (max-width: 767px) {
   .bm-entry-pane.bm-entries-open > .bm-entry-list {
     width: 100%;

@@ -40,6 +40,31 @@
       </q-btn>
       <q-toggle v-model="verseByVerse" dense :label="store.t('Verse-by-Verse')" @update:model-value="onMode" />
       <q-toggle v-if="verseByVerse" v-model="showDiff" dense :label="store.t('Diff')" @update:model-value="persist" />
+      <q-btn
+        v-if="isOT"
+        outline
+        dense
+        no-caps
+        size="sm"
+        color="teal"
+        icon="compare_arrows"
+        :label="store.t('MT vs. LXX')"
+        @click="applyMTvsLXXPreset"
+      >
+        <q-tooltip>{{ store.t('Compare ABT (MT) and ABT-LXX side-by-side') }}</q-tooltip>
+      </q-btn>
+      </div>
+      <div v-if="isOT && verseByVerse && hasDivergenceData" class="row items-center no-wrap q-gutter-xs q-px-xs q-pb-xs">
+        <span class="text-caption text-secondary">{{ store.t('MT/LXX Divergence') }}:</span>
+        <q-btn-toggle
+          v-model="divFilter"
+          dense
+          no-caps
+          flat
+          size="sm"
+          toggle-color="primary"
+          :options="divFilterOptions"
+        />
       </div>
       <div class="row items-center no-wrap q-gutter-xs q-px-xs q-pb-xs">
       <q-select
@@ -90,8 +115,19 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="vNum in verseNumbers" :key="vNum" class="verse-row">
-              <td class="num" :data-verse="vNum" @click="openVerse(vNum)">{{ vNum }}</td>
+            <tr v-for="vNum in visibleVerseNumbers" :key="vNum" class="verse-row">
+              <td class="num" :data-verse="vNum" @click="openVerse(vNum)">
+                <div>{{ vNum }}</div>
+                <q-badge
+                  v-if="isOT && divergenceBadge(vNum)"
+                  :color="divergenceBadge(vNum)!.color"
+                  class="q-mt-xs"
+                  style="font-size: 9px; padding: 1px 3px"
+                >
+                  {{ divergenceBadge(vNum)!.short }}
+                  <q-tooltip>{{ divergenceBadge(vNum)!.tip }}</q-tooltip>
+                </q-badge>
+              </td>
               <td v-for="(b, idx) in selectedBibles" :key="b" class="version bm-chapter" :data-bm-bible="b" v-html="cellHtml(b, idx, vNum)" />
             </tr>
           </tbody>
@@ -144,8 +180,25 @@ function usable(list: string[]) {
 }
 
 function versionsFromQuery(raw: string) {
-  if (!raw || raw.includes(':::') || /\d/.test(raw)) return []
+  if (!raw || raw.includes(':::')) return []
+  if (raw.trim().toUpperCase() === 'MT-LXX') return mtLxxPair()
+  if (/\d/.test(raw)) return []
   return usable(raw.split(','))
+}
+
+function mtLxxPair() {
+  const lang = (store.settings.ui_language || 'en').toLowerCase()
+  const candidates = lang === 'tc'
+    ? [['ABT-TC', 'ABT-LXX-TC'], ['ABT', 'ABT-LXX']]
+    : lang === 'sc'
+      ? [['ABT-SC', 'ABT-LXX-SC'], ['ABT', 'ABT-LXX']]
+      : [['ABT', 'ABT-LXX']]
+  for (const pair of candidates) {
+    const picked = usable(pair)
+    if (picked.length === 2) return picked
+  }
+  const available = usable(['ABT', 'ABT-TC', 'ABT-SC', 'ABT-LXX', 'ABT-LXX-TC', 'ABT-LXX-SC'])
+  return available.length >= 2 ? available.slice(0, 2) : comparisonFor(renameBible(props.tab.bible || store.currentBible))
 }
 
 function comparisonFor(active: string) {
@@ -159,16 +212,45 @@ function comparisonFor(active: string) {
   })
 }
 
+const isOT = computed(() => props.tab.b >= 1 && props.tab.b <= 39)
+const isMTLXQuery = (props.tab.query || '').trim().toUpperCase() === 'MT-LXX'
 const selectedBibles = ref<string[]>(
   versionsFromQuery(props.tab.query || '').length
     ? versionsFromQuery(props.tab.query || '')
     : comparisonFor(renameBible(props.tab.bible || store.currentBible))
 )
-const verseByVerse = ref(!!store.settings.compare_chapter_verse_by_verse)
+const verseByVerse = ref(isMTLXQuery ? true : !!store.settings.compare_chapter_verse_by_verse)
 const showDiff = ref(!!store.settings.compare_chapter_diff)
 const verseMap = ref<Record<string, Record<number, string>>>({})
 const chapterHtml = ref<Record<string, string>>({})
 const compareRoot = ref<HTMLElement | null>(null)
+
+interface VerseDivergence {
+  b: number
+  c: number
+  v: number
+  divergence_class: string
+  lexical_similarity: number
+}
+const divergenceMap = ref<Record<number, VerseDivergence>>({})
+const divFilter = ref<'all' | 'major' | 'plusminus'>('all')
+const hasDivergenceData = computed(() => Object.keys(divergenceMap.value).length > 0)
+
+const divCounts = computed(() => {
+  let major = 0
+  let plusminus = 0
+  for (const d of Object.values(divergenceMap.value)) {
+    if (d.divergence_class === 'major_divergence') major++
+    else if (d.divergence_class === 'mt_only' || d.divergence_class === 'lxx_only') plusminus++
+  }
+  return { major, plusminus }
+})
+
+const divFilterOptions = computed(() => [
+  { label: `${store.t('All')} (${verseNumbers.value.length})`, value: 'all' },
+  { label: `${store.t('Major')} (${divCounts.value.major})`, value: 'major' },
+  { label: `${store.t('MT/LXX Only')} (${divCounts.value.plusminus})`, value: 'plusminus' },
+])
 
 const verseNumbers = computed(() => {
   const set = new Set<number>()
@@ -177,6 +259,43 @@ const verseNumbers = computed(() => {
   }
   return [...set].sort((a, b) => a - b)
 })
+
+const visibleVerseNumbers = computed(() => {
+  if (!isOT.value || divFilter.value === 'all') return verseNumbers.value
+  return verseNumbers.value.filter((vNum) => {
+    const d = divergenceMap.value[vNum]
+    if (!d) return false
+    if (divFilter.value === 'major') return d.divergence_class === 'major_divergence'
+    if (divFilter.value === 'plusminus') return d.divergence_class === 'mt_only' || d.divergence_class === 'lxx_only'
+    return true
+  })
+})
+
+function divergenceBadge(vNum: number): { short: string; color: string; tip: string } | null {
+  const d = divergenceMap.value[vNum]
+  if (!d) return null
+  const pct = Math.round((d.lexical_similarity || 0) * 100)
+  if (d.divergence_class === 'major_divergence') {
+    return { short: 'Major', color: 'amber-9', tip: `${store.t('Major MT/LXX Divergence')} (${pct}%)` }
+  }
+  if (d.divergence_class === 'mt_only') {
+    return { short: 'MT', color: 'deep-orange', tip: store.t('MT-only verse (absent in LXX)') }
+  }
+  if (d.divergence_class === 'lxx_only') {
+    return { short: 'LXX', color: 'teal', tip: store.t('LXX-only verse (absent in MT)') }
+  }
+  return null
+}
+
+function applyMTvsLXXPreset() {
+  const pair = mtLxxPair()
+  if (!pair.length) return
+  selectedBibles.value = pair
+  verseByVerse.value = true
+  divFilter.value = 'all'
+  void loadOutline()
+  void load()
+}
 
 function plain(html: string) {
   return (html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -218,8 +337,17 @@ async function load() {
   }
   if (props.tab.b >= 1 && props.tab.b <= 39) {
     const conf = lxxMinConf(store.settings.lxx_pair_min_conf)
-    const pairs = (await callGo<LXXPair[]>('GetLXXHebrewPairs', props.tab.b, props.tab.c, conf)) || []
-    setLXXPairs(props.tab.b, props.tab.c, conf, pairs)
+    const [pairs, divs] = await Promise.all([
+      callGo<LXXPair[]>('GetLXXHebrewPairs', props.tab.b, props.tab.c, conf),
+      callGo<VerseDivergence[]>('GetChapterLXXDivergences', props.tab.b, props.tab.c),
+    ])
+    setLXXPairs(props.tab.b, props.tab.c, conf, pairs || [])
+    const dm: Record<number, VerseDivergence> = {}
+    for (const d of divs || []) dm[d.v] = d
+    divergenceMap.value = dm
+  } else {
+    divergenceMap.value = {}
+    divFilter.value = 'all'
   }
   if (!verseByVerse.value) {
     const out: Record<string, string> = {}
@@ -467,6 +595,20 @@ watch(
   load,
   { deep: true },
 )
+watch(() => props.tab.query, (q) => {
+  const trimmed = (q || '').trim()
+  if (!trimmed) return
+  if (trimmed.toUpperCase() === 'MT-LXX') {
+    applyMTvsLXXPreset()
+  } else {
+    const list = versionsFromQuery(trimmed)
+    if (list.length) {
+      selectedBibles.value = list
+      void loadOutline()
+      void load()
+    }
+  }
+})
 watch(() => props.tab.v, () => scrollToOpenVerse())
 watch(() => selectedBibles.value.join(','), () => {
   void loadOutline()

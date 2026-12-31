@@ -40,7 +40,7 @@
           <q-tooltip>{{ store.t('Notes') }}</q-tooltip>
         </q-btn>
         <q-btn flat dense round :icon="toolIcon[favoriteTool] || 'link'" class="q-mr-xs" @click.stop="openFavoriteTool">
-          <q-tooltip>{{ favoriteTool === 'Agents' ? shortcutHint('AccordBible Agents', 'agents') : store.t(toolLabel[favoriteTool] || favoriteTool) }}</q-tooltip>
+          <q-tooltip>{{ favoriteTool === 'Agents' ? shortcutHint('Agents', 'agents') : store.t(toolLabel[favoriteTool] || favoriteTool) }}</q-tooltip>
         </q-btn>
         <q-btn
           flat
@@ -185,6 +185,9 @@
                         <q-separator v-if="id === 'Indexes'" class="q-my-xs" />
                       </template>
                       <q-separator class="q-my-xs" />
+                      <q-item clickable v-close-popup class="bm-tool-launch" @click="addArea2Tab('Chat')">
+                        <q-item-section>{{ store.t(toolLabel.Chat) }}</q-item-section>
+                      </q-item>
                       <q-item clickable v-close-popup class="bm-tool-launch" @click="addArea2Tab('Agents')">
                         <q-item-section>{{ store.t(toolLabel.Agents) }}</q-item-section>
                       </q-item>
@@ -243,7 +246,8 @@
                   <StudyHubTool v-else-if="t.title === 'StudyHub'" :tab="t" />
                   <WordStudyTool v-else-if="t.title === 'WordStudy'" :tab="t" />
                   <VerseSearchView v-else-if="t.title === 'Verses'" :tab="t" />
-                  <AiChatView v-else-if="['Agents', 'Chat', 'Partner', 'Agent', 'Workspace'].includes(t.title)" :tab="t" />
+                  <DirectChatView v-else-if="t.title === 'Chat'" :tab="t" />
+                  <AiChatView v-else-if="['Agents', 'Partner', 'Agent', 'Workspace'].includes(t.title)" :tab="t" />
                   <ChronologyTool v-else-if="t.title === 'Chronology'" :tab="t" />
                   <TimelinesTool v-else-if="t.title === 'Timelines'" :tab="t" />
                   <ReferenceToolsView v-else-if="['Books', 'Indexes', 'Summary', 'Analysis', 'Audio', 'Podcast', 'Study'].includes(t.title) && !(keepMedia && (t.title === 'Audio' || t.title === 'Podcast'))" :tab="t" />
@@ -257,6 +261,7 @@
                   <ParousiaView v-else-if="t.title === 'Parousia'" :tab="t" />
                   <HarmonyTool v-else-if="t.title === 'Harmony'" :tab="t" />
                   <CollectionTool v-else-if="t.title === 'Promises' || t.title === 'Parallels'" :tab="t" />
+                  <BibleListsTool v-else-if="t.title === 'BibleLists'" :tab="t" />
                   <EncyclopediaTool v-else-if="['Encyclopedias', 'Encyclopedia', 'Topics', 'Characters', 'Locations', 'Dictionaries'].includes(t.title)" :tab="t" />
                   <NamesTool v-else-if="t.title === 'Names'" :tab="t" />
                   <ReferenceSearchView v-else-if="!(keepMedia && (t.title === 'Audio' || t.title === 'Podcast' || t.title === 'MultiTool'))" :tab="t" />
@@ -393,9 +398,11 @@ const ScopeIndexTool = defineAsyncComponent(() => import('./components/tools/Sco
 const ParousiaView = defineAsyncComponent(() => import('./components/teachings/ParousiaView.vue'))
 const HarmonyTool = defineAsyncComponent(() => import('./components/tools/HarmonyTool.vue'))
 const CollectionTool = defineAsyncComponent(() => import('./components/tools/CollectionTool.vue'))
+const BibleListsTool = defineAsyncComponent(() => import('./components/tools/BibleListsTool.vue'))
 const EncyclopediaTool = defineAsyncComponent(() => import('./components/tools/EncyclopediaTool.vue'))
 const NamesTool = defineAsyncComponent(() => import('./components/tools/NamesTool.vue'))
 const AiChatView = defineAsyncComponent(() => import('./components/ai/AiChatView.vue'))
+const DirectChatView = defineAsyncComponent(() => import('./components/ai/DirectChatView.vue'))
 const WordStudyTool = defineAsyncComponent(() => import('./components/tools/WordStudyTool.vue'))
 import { isNoteToolId, isSearchTool, noteTabPayload, openQuickTool, searchToolIds, studyToolIds, toolIcon, toolLabel, toolOptions } from './utils/toolMenu'
 import { groupedBibleOptions, verseComparisonBibles } from './utils/bibleOptions'

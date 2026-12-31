@@ -164,6 +164,9 @@
           <q-btn flat dense round size="sm" icon="menu_book" @click="openInBible(activeItem)">
             <q-tooltip>{{ store.t('Open in Bible') }}</q-tooltip>
           </q-btn>
+          <q-btn flat dense round size="sm" icon="chat" color="primary" @click="discussInChat(activeItem)">
+            <q-tooltip>{{ store.t('Ask Chat') }}</q-tooltip>
+          </q-btn>
           <q-btn flat dense round size="sm" icon="smart_toy" color="secondary" @click="discussInAgents(activeItem)">
             <q-tooltip>{{ store.t('Quote in Agents') }}</q-tooltip>
           </q-btn>
@@ -415,6 +418,12 @@ function openItem(item: InfographicItem) {
 
 function openInBible(item: InfographicItem) {
   store.openInArea1(store.currentBible, item.book, item.chapter || 1, item.verse || 1)
+}
+
+function discussInChat(item: InfographicItem) {
+  const label = `${item.title} (${anchorLabel(item)})`
+  const text = [item.title, item.brief, item.anchor_text].filter(Boolean).join('\n')
+  store.focusChat({ quotes: [{ label, text }] })
 }
 
 function discussInAgents(item: InfographicItem) {

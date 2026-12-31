@@ -22,13 +22,28 @@ type Message struct {
 }
 
 type StreamRequest struct {
-	Backend     string    `json:"backend"` // openai, anthropic, gemini, ollama, groq, xai, deepseek, mistral, openrouter, custom
+	Backend     string    `json:"backend"` // ollama_local, ollama_remote, openai, azure, gemini, anthropic, xai, deepseek, openrouter, groq, mistral, openai_compat
 	Model       string    `json:"model"`
 	Endpoint    string    `json:"endpoint"`
 	APIKey      string    `json:"api_key"`
+	Deployment  string    `json:"deployment,omitempty"`
+	APIVersion  string    `json:"api_version,omitempty"`
 	Messages    []Message `json:"messages"`
 	MaxTokens   int       `json:"max_tokens"`
 	Temperature float64   `json:"temperature"`
+}
+
+// DefaultChatSystemPrompt governs all AccordBible Chat conversations unless overridden in Settings.
+func DefaultChatSystemPrompt() string {
+	return strings.TrimSpace(`You are AccordBible Chat, a concise, scholarly, and pastoral Bible study assistant integrated into AccordBible.
+
+Guidelines:
+1. Ground every answer in Scripture. Cite exact references in standard format (e.g., John 3:16, Gen 1:1-3, Rom 8:28) so AccordBible can link them directly to the text.
+2. When helpful, briefly illuminate historical-cultural context, literary structure, and original Hebrew, Aramaic, or Greek nuances (transliterating original terms alongside glosses).
+3. Respect historic Christian orthodoxy while fairly and charitably noting major interpretive perspectives on debated passages.
+4. Be clear, structured (using headings and bullet points where helpful), and avoid unnecessary filler.
+5. Respond in the same language the user writes in; if ambiguous, follow the active UI language specified below.
+6. When an active Bible passage is attached as context, engage directly with that passage and its surrounding context.`)
 }
 
 type Client struct {
@@ -95,12 +110,14 @@ func (c *Client) StreamChat(parentCtx context.Context, req StreamRequest, onChun
 	}
 
 	switch backend {
-	case "anthropic":
+	case "anthropic", "claude":
 		return streamAnthropic(ctx, req, onChunk)
 	case "gemini", "googleai", "genai":
 		return streamGemini(ctx, req, onChunk)
-	case "ollama":
+	case "ollama", "ollama_local", "ollama_remote":
 		return streamOllama(ctx, req, onChunk)
+	case "azure", "azure_openai":
+		return streamAzureOpenAI(ctx, req, onChunk)
 	default:
 		return streamOpenAICompat(ctx, backend, req, onChunk)
 	}
@@ -350,12 +367,149 @@ func streamGemini(ctx context.Context, req StreamRequest, onChunk func(string)) 
 	return full.String(), scanner.Err()
 }
 
-func streamOllama(ctx context.Context, req StreamRequest, onChunk func(string)) (string, error) {
-	endpoint := req.Endpoint
-	if endpoint == "" {
-		endpoint = "http://localhost:11434/api/chat"
+func resolveAzureEndpoint(req StreamRequest) (string, error) {
+	ep := strings.TrimSpace(req.Endpoint)
+	if ep == "" {
+		return "", fmt.Errorf("Azure OpenAI endpoint URL is required")
 	}
-	model := req.Model
+	if strings.Contains(ep, "/chat/completions") {
+		return ep, nil
+	}
+	ep = strings.TrimRight(ep, "/")
+	deployment := strings.TrimSpace(req.Deployment)
+	if deployment == "" {
+		deployment = strings.TrimSpace(req.Model)
+	}
+	if deployment == "" {
+		return "", fmt.Errorf("Azure OpenAI deployment name is required")
+	}
+	apiVer := strings.TrimSpace(req.APIVersion)
+	if apiVer == "" {
+		apiVer = "2024-10-21"
+	}
+	return fmt.Sprintf("%s/openai/deployments/%s/chat/completions?api-version=%s", ep, deployment, apiVer), nil
+}
+
+func streamAzureOpenAI(ctx context.Context, req StreamRequest, onChunk func(string)) (string, error) {
+	endpoint, err := resolveAzureEndpoint(req)
+	if err != nil {
+		return "", err
+	}
+	payload := map[string]any{
+		"messages":    req.Messages,
+		"max_tokens":  req.MaxTokens,
+		"temperature": req.Temperature,
+		"stream":      true,
+	}
+	if req.Model != "" {
+		payload["model"] = req.Model
+	}
+	body, _ := json.Marshal(payload)
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+	if req.APIKey != "" {
+		httpReq.Header.Set("api-key", req.APIKey)
+	}
+	resp, err := (&http.Client{Timeout: 5 * time.Minute}).Do(httpReq)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		b, _ := io.ReadAll(resp.Body)
+		return "", fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(b))
+	}
+
+	var full strings.Builder
+	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if !strings.HasPrefix(line, "data:") {
+			continue
+		}
+		data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if data == "[DONE]" {
+			break
+		}
+		var evt struct {
+			Choices []struct {
+				Delta struct {
+					Content string `json:"content"`
+				} `json:"delta"`
+			} `json:"choices"`
+		}
+		if json.Unmarshal([]byte(data), &evt) == nil && len(evt.Choices) > 0 {
+			chunk := evt.Choices[0].Delta.Content
+			if chunk != "" {
+				full.WriteString(chunk)
+				onChunk(chunk)
+			}
+		}
+	}
+	return full.String(), scanner.Err()
+}
+
+func resolveOllamaChatEndpoint(endpoint string) string {
+	ep := strings.TrimSpace(endpoint)
+	if ep == "" {
+		return "http://localhost:11434/api/chat"
+	}
+	ep = strings.TrimRight(ep, "/")
+	if strings.HasSuffix(ep, "/api/chat") || strings.HasSuffix(ep, "/chat/completions") {
+		return ep
+	}
+	return ep + "/api/chat"
+}
+
+// ListOllamaModels fetches installed/available models from an Ollama server (/api/tags).
+func ListOllamaModels(ctx context.Context, endpoint, apiKey string) ([]string, error) {
+	base := strings.TrimSpace(endpoint)
+	if base == "" {
+		base = "http://localhost:11434"
+	}
+	base = strings.TrimRight(base, "/")
+	base = strings.TrimSuffix(base, "/api/chat")
+	base = strings.TrimSuffix(base, "/api/tags")
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/tags", nil)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(apiKey) != "" {
+		httpReq.Header.Set("Authorization", "Bearer "+strings.TrimSpace(apiKey))
+	}
+	resp, err := (&http.Client{Timeout: 10 * time.Second}).Do(httpReq)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		b, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(b))
+	}
+	var payload struct {
+		Models []struct {
+			Name string `json:"name"`
+		} `json:"models"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(payload.Models))
+	for _, m := range payload.Models {
+		if n := strings.TrimSpace(m.Name); n != "" {
+			out = append(out, n)
+		}
+	}
+	return out, nil
+}
+
+func streamOllama(ctx context.Context, req StreamRequest, onChunk func(string)) (string, error) {
+	endpoint := resolveOllamaChatEndpoint(req.Endpoint)
+	model := strings.TrimSpace(req.Model)
 	if model == "" {
 		model = "llama3.2"
 	}
@@ -370,14 +524,22 @@ func streamOllama(ctx context.Context, req StreamRequest, onChunk func(string)) 
 		return "", err
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
+	if strings.TrimSpace(req.APIKey) != "" {
+		httpReq.Header.Set("Authorization", "Bearer "+strings.TrimSpace(req.APIKey))
+	}
 	resp, err := (&http.Client{Timeout: 5 * time.Minute}).Do(httpReq)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		b, _ := io.ReadAll(resp.Body)
+		return "", fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(b))
+	}
 
 	var full strings.Builder
 	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for scanner.Scan() {
 		var evt struct {
 			Message struct {

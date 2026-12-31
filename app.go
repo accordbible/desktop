@@ -54,6 +54,7 @@ type App struct {
 	syncMu         sync.Mutex
 	syncTimer      *time.Timer
 	aiClient       *ai.Client
+	chatClient     *ai.Client
 	remoteCancelMu sync.Mutex
 	remoteCancel   context.CancelFunc
 	fileSourceMu   sync.Mutex
@@ -76,7 +77,8 @@ func NewApp() *App {
 		cfg:       cfg,
 		apiEngine: api.NewEngine(cfg),
 		notes:     notes.NewStore(cfg.NotesDir),
-		aiClient:  ai.NewClient(),
+		aiClient:   ai.NewClient(),
+		chatClient: ai.NewClient(),
 	}
 	app.drive = notes.NewSyncer(app.notes)
 	app.useDriveCreds()
@@ -1022,7 +1024,7 @@ func (a *App) searchBible(query string, bibles []string, bookFilter []int, mode 
 		db.AttachMorphologyHits(&resp, morphDB, query, source)
 		return resp
 	}
-	if refs, ok, _ := db.IndexEntryRefs(filepath.Join(a.cfg.DataDir, "data", "biblePeople.data"), filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), query, s.UiLanguage, 0); ok {
+	if refs, ok, _ := db.ABEIndexEntryRefs(a.cfg.DataDir, query, 0); ok {
 		return db.LoadIndexedVerses(paths, refs, s.UiLanguage, limit)
 	}
 	return db.SearchBibleContent(query, paths, bookFilter, mode, s.TopSimilarVerses, caseSensitive, limit, s.UiLanguage, true, a.lookupDBPath("english.sqlite"), nil)
@@ -1445,44 +1447,46 @@ type LocationArticle struct {
 
 func (a *App) GetLocationPoints(paths []string) []db.LocationPin {
 	s := a.cfg.GetSettings()
-	info := "exlbli"
-	if s.UiLanguage == "tc" || s.UiLanguage == "sc" {
-		info += "_" + s.UiLanguage
-	}
-	return db.FetchLocationPoints(filepath.Join(a.cfg.DataDir, "data", "exlb3.data"), info, paths)
+	return db.FetchABELocationPoints(a.cfg.DataDir, s.UiLanguage, paths)
 }
 
 func (a *App) GetLocationArticle(path string) LocationArticle {
 	s := a.cfg.GetSettings()
-	article, info := "exlbl", "exlbli"
-	if s.UiLanguage == "tc" || s.UiLanguage == "sc" {
-		article += "_" + s.UiLanguage
-		info += "_" + s.UiLanguage
+	art := db.FetchABEArticle(a.cfg.DataDir, s.UiLanguage, s.UiLanguage, path)
+	if art == nil {
+		return LocationArticle{}
 	}
-	dbPath := filepath.Join(a.cfg.DataDir, "data", "exlb3.data")
-	html := db.FetchDataEntry(dbPath, article, path)
-	name, lat, lng := db.FetchLocationPoint(dbPath, info, path)
-	if lat != 0 || lng != 0 {
-		earth := fmt.Sprintf("https://earth.google.com/web/@%.6f,%.6f,654a,1336d,35y,0h,0t,0r", lat, lng)
-		html = db.AddGoogleEarthLink(html, earth, s.UiLanguage)
+	pins := db.FetchABELocationPoints(a.cfg.DataDir, s.UiLanguage, []string{art.Entry.ID})
+	name := art.Entry.Headword
+	var lat, lng float64
+	html := art.HTML
+	if len(pins) > 0 {
+		name, lat, lng = pins[0].Name, pins[0].Lat, pins[0].Lng
+		if lat != 0 || lng != 0 {
+			earth := fmt.Sprintf("https://earth.google.com/web/@%.6f,%.6f,654a,1336d,35y,0h,0t,0r", lat, lng)
+			html = db.AddGoogleEarthLink(html, earth, s.UiLanguage)
+		}
 	}
-	return LocationArticle{HTML: a.presentStudy(db.StripLocationChrome(html)), Name: name, Lat: lat, Lng: lng}
+	return LocationArticle{HTML: a.presentStudy(html), Name: name, Lat: lat, Lng: lng}
 }
 
 func (a *App) GetEXLBEntry(table, path string) string {
 	s := a.cfg.GetSettings()
-	if s.UiLanguage == "tc" || s.UiLanguage == "sc" {
-		table += "_" + s.UiLanguage
+	art := db.FetchABEArticle(a.cfg.DataDir, s.UiLanguage, s.UiLanguage, path)
+	if art == nil {
+		return ""
 	}
-	return a.presentStudy(db.FetchDataEntry(filepath.Join(a.cfg.DataDir, "data", "exlb3.data"), table, path))
+	return a.presentStudy(art.HTML)
 }
 
 func (a *App) SearchEXLB(table, query string) []string {
 	s := a.cfg.GetSettings()
-	if s.UiLanguage == "tc" || s.UiLanguage == "sc" {
-		table += "_" + s.UiLanguage
+	entries := db.SearchABE(a.cfg.DataDir, s.UiLanguage, query, "", false, 0, 150)
+	out := make([]string, 0, len(entries))
+	for _, e := range entries {
+		out = append(out, e.ID)
 	}
-	return db.SearchDataEntries(filepath.Join(a.cfg.DataDir, "data", "exlb3.data"), table, query, 150)
+	return out
 }
 
 type MapPlace struct {
@@ -1537,41 +1541,32 @@ func asFloat(v any) (float64, bool) {
 type jsonNumber interface{ Float64() (float64, error) }
 
 func (a *App) ListMapPlaces() []MapPlace {
-	locs := placesForLanguage(a.cfg.GetSettings().UiLanguage)
-	out := make([]MapPlace, 0, len(locs))
-	for id, tuple := range locs {
-		if place, ok := mapPlace(id, tuple); ok {
-			out = append(out, place)
-		}
+	pins := db.ListABELocations(a.cfg.DataDir, a.cfg.GetSettings().UiLanguage)
+	out := make([]MapPlace, 0, len(pins))
+	for _, p := range pins {
+		out = append(out, MapPlace{ID: p.ID, Name: p.Name, Lat: p.Lat, Lng: p.Lng})
 	}
-	sort.Slice(out, func(i, j int) bool {
-		return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
-	})
 	return out
 }
 
 func (a *App) SearchMapLocations(query string) []MapPlace {
 	s := a.cfg.GetSettings()
-	locs := placesForLanguage(s.UiLanguage)
 	query = strings.TrimSpace(query)
 	out := []MapPlace{}
 	if query == "" {
 		return out
 	}
-	addID := func(id string) {
-		if p, ok := mapPlace(id, locs[id]); ok {
-			out = append(out, p)
+	toPlaces := func(pins []db.LocationPin) []MapPlace {
+		res := make([]MapPlace, 0, len(pins))
+		for _, p := range pins {
+			res = append(res, MapPlace{ID: p.ID, Name: p.Name, Lat: p.Lat, Lng: p.Lng})
 		}
+		return res
 	}
-	if strings.Contains(strings.ToUpper(query), "BL") && !strings.Contains(query, ":") {
-		for _, part := range strings.FieldsFunc(query, func(r rune) bool { return r == ',' || r == ' ' || r == ';' }) {
-			id := strings.ToUpper(strings.TrimSpace(part))
-			if strings.HasPrefix(id, "BL") {
-				addID(id)
-			}
-		}
-		if len(out) > 0 {
-			return out
+	upper := strings.ToUpper(query)
+	if (strings.Contains(upper, "ABE") || strings.Contains(upper, "BL")) && !strings.Contains(query, ":") {
+		if pins := db.SearchABELocations(a.cfg.DataDir, s.UiLanguage, query); len(pins) > 0 {
+			return toPlaces(pins)
 		}
 	}
 	p := parser.NewVerseParser(s.UiLanguage)
@@ -1586,13 +1581,10 @@ func (a *App) SearchMapLocations(query string) []MapPlace {
 				}
 			}
 		}
-		ids := db.LocationIDsForRefs(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, refs)
-		for _, id := range ids {
-			addID(id)
-		}
-		return out
+		ids := db.ABELocationIDsForRefs(a.cfg.DataDir, refs)
+		return toPlaces(db.FetchABELocationPoints(a.cfg.DataDir, s.UiLanguage, ids))
 	}
-	return matchNamedPlaces(locs, query)
+	return toPlaces(db.SearchABELocations(a.cfg.DataDir, s.UiLanguage, query))
 }
 
 // matchNamedPlaces finds places by name. One name returns every match, up to 40.
@@ -1714,27 +1706,27 @@ func (a *App) GetScopeVocabulary(book, chapter int, bible string) db.ScopeVocabu
 
 func (a *App) GetScopeIndex(book, chapter int) map[string][]db.StudyChip {
 	s := a.cfg.GetSettings()
-	return db.FetchScopeChips(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, book, chapter)
+	return db.FetchABEScopeChips(a.cfg.DataDir, s.UiLanguage, book, chapter)
 }
 
 func (a *App) GetScopeIndexSection(book, chapter int, section string) []db.StudyChip {
 	s := a.cfg.GetSettings()
-	return db.FetchScopeSection(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, book, chapter, section)
+	return db.FetchABEScopeSection(a.cfg.DataDir, s.UiLanguage, book, chapter, section)
 }
 
 func (a *App) ListPeople() []db.FamilyPerson {
 	s := a.cfg.GetSettings()
-	return db.ListPeople(filepath.Join(a.cfg.DataDir, "data", "biblePeople.data"), s.UiLanguage)
+	return db.ListABEPeople(a.cfg.DataDir, s.UiLanguage)
 }
 
 func (a *App) GetScopePeopleGraph(book, chapter int) db.ScopePeopleGraph {
 	s := a.cfg.GetSettings()
-	return db.FetchScopePeopleGraph(filepath.Join(a.cfg.DataDir, "data", "biblePeople.data"), s.UiLanguage, book, chapter)
+	return db.FetchABEScopePeopleGraph(a.cfg.DataDir, s.UiLanguage, book, chapter)
 }
 
 func (a *App) GetFamilyGraph(personID int) db.FamilyGraph {
 	s := a.cfg.GetSettings()
-	return db.FetchFamilyGraph(filepath.Join(a.cfg.DataDir, "data", "biblePeople.data"), s.UiLanguage, personID)
+	return db.FetchABEFamilyGraph(a.cfg.DataDir, s.UiLanguage, personID)
 }
 
 func (a *App) GetLocations() map[string]staticdata.LocationTuple {
@@ -1786,22 +1778,22 @@ func (a *App) GetBibleNames(query string) map[string]string {
 
 func (a *App) GetPeopleRelationships(query string) []db.PeopleRelation {
 	s := a.cfg.GetSettings()
-	return db.FetchPeopleRelationships(filepath.Join(a.cfg.DataDir, "data", "biblePeople.data"), query, s.UiLanguage)
+	return db.FetchABEPeopleRelationships(a.cfg.DataDir, query, s.UiLanguage)
 }
 
 func (a *App) GetIndexes(b, c, v int) map[string]string {
 	s := a.cfg.GetSettings()
-	return db.FetchIndexes(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), b, c, v, s.UiLanguage)
+	return db.FetchABEIndexes(a.cfg.DataDir, b, c, v, s.UiLanguage)
 }
 
 func (a *App) GetIndexSection(b, c, v int, section string) string {
 	s := a.cfg.GetSettings()
-	return db.FetchIndexSection(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, b, c, v, section)
+	return db.FetchABEIndexSection(a.cfg.DataDir, s.UiLanguage, b, c, v, section)
 }
 
 func (a *App) GetVerseIndexSection(b, c, v int, section string) []db.StudyChip {
 	s := a.cfg.GetSettings()
-	return db.FetchVerseIndexSection(filepath.Join(a.cfg.DataDir, "indexes2.sqlite"), s.UiLanguage, b, c, v, section)
+	return db.FetchABEVerseIndexSection(a.cfg.DataDir, s.UiLanguage, b, c, v, section)
 }
 
 func (a *App) ListHarmony(corpus, query string) []db.HarmonyItem {
@@ -1892,6 +1884,87 @@ func (a *App) GetParallelDetail(id, bible string) *db.ParallelDetail {
 	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
 	biblePath := a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
 	return db.FetchParallelDetail(collDB, biblePath, bible, s.UiLanguage, id)
+}
+
+func (a *App) ListNTQuotations(query string) []db.NTQuotation {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	q := strings.TrimSpace(query)
+	if q != "" {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			hits := db.FindNTQuotationsByScope(collDB, s.UiLanguage, r.Book, r.Chapter, v)
+			if len(hits) > 0 {
+				return hits
+			}
+		}
+	}
+	return db.ListNTQuotations(collDB, s.UiLanguage, q)
+}
+
+func (a *App) GetNTQuotationsForScope(book, chapter, verse int) []db.NTQuotation {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	return db.FindNTQuotationsByScope(collDB, s.UiLanguage, book, chapter, verse)
+}
+
+func (a *App) GetChapterLXXDivergences(book, chapter int) []db.VerseDivergence {
+	return db.ChapterLXXDivergences(a.cfg.DataDir, book, chapter)
+}
+
+func (a *App) ListTaxonomies(kind, query string) []db.TaxonomyItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	q := strings.TrimSpace(query)
+	if q != "" {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			hits := db.FindTaxonomiesByScope(collDB, s.UiLanguage, r.Book, r.Chapter, v)
+			if kind != "" && kind != "all" {
+				filtered := make([]db.TaxonomyItem, 0, len(hits))
+				for _, h := range hits {
+					if h.Kind == kind {
+						filtered = append(filtered, h)
+					}
+				}
+				hits = filtered
+			}
+			if len(hits) > 0 {
+				return hits
+			}
+		}
+	}
+	return db.ListTaxonomies(collDB, s.UiLanguage, kind, q)
+}
+
+func (a *App) GetTaxonomiesForScope(book, chapter, verse int) []db.TaxonomyItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	return db.FindTaxonomiesByScope(collDB, s.UiLanguage, book, chapter, verse)
+}
+
+func (a *App) ListDirectSpeech(speakerEN, genre, query string, book, chapter, limit int) []db.DirectSpeechItem {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	return db.ListDirectSpeech(collDB, s.UiLanguage, speakerEN, genre, query, book, chapter, limit)
+}
+
+func (a *App) GetDirectSpeechFacets() db.DirectSpeechFacets {
+	s := a.cfg.GetSettings()
+	collDB := filepath.Join(a.cfg.DataDir, "collections.sqlite")
+	return db.GetDirectSpeechFacets(collDB, s.UiLanguage)
 }
 
 func (a *App) ListPromises(query string) []db.PromiseItem {
@@ -1992,6 +2065,34 @@ func (a *App) GetABEArticle(idOrQuery, articleLang string) *db.ABEArticle {
 func (a *App) GetABEForScope(b, c, v int) map[string][]db.ABEEntry {
 	s := a.cfg.GetSettings()
 	return db.FindABEByScope(a.cfg.DataDir, s.UiLanguage, b, c, v)
+}
+
+func (a *App) ListABECuratedTopics(lang, domain, query string) []db.ABECuratedTopic {
+	s := a.cfg.GetSettings()
+	if lang == "" {
+		lang = s.UiLanguage
+	}
+	return db.ListABECuratedTopics(a.cfg.DataDir, lang, domain, query)
+}
+
+func (a *App) GetABECuratedTopic(lang, bible, slugOrID string) *db.ABECuratedTopicDetail {
+	s := a.cfg.GetSettings()
+	if lang == "" {
+		lang = s.UiLanguage
+	}
+	biblePath := ""
+	if strings.TrimSpace(bible) != "" {
+		biblePath = a.cfg.GetBiblePath(bible, a.cfg.IsCustomAuthorized())
+	}
+	return db.GetABECuratedTopic(a.cfg.DataDir, lang, biblePath, slugOrID)
+}
+
+func (a *App) GetABECuratedTopicsForScope(lang string, b, c, v int) []db.ABECuratedTopic {
+	s := a.cfg.GetSettings()
+	if lang == "" {
+		lang = s.UiLanguage
+	}
+	return db.FindABECuratedTopicsByScope(a.cfg.DataDir, lang, b, c, v)
 }
 
 func (a *App) ListInfographics(query, imgLang string, book int) []db.InfographicItem {
@@ -2990,4 +3091,216 @@ func (a *App) getPrintHTML(token string) (string, bool) {
 	}
 	html, ok := a.printDocs[token]
 	return html, ok
+}
+
+// GetDefaultChatSystemPrompt returns the built-in system prompt governing AccordBible Chat.
+func (a *App) GetDefaultChatSystemPrompt() string {
+	return ai.DefaultChatSystemPrompt()
+}
+
+// CancelDirectChat cancels any in-flight direct API chat stream without affecting Agents.
+func (a *App) CancelDirectChat() {
+	if a.chatClient != nil {
+		a.chatClient.Cancel()
+	}
+}
+
+// ListOllamaModels queries an Ollama server's /api/tags endpoint for available models.
+func (a *App) ListOllamaModels(endpoint, apiKey string) []string {
+	parent := a.ctx
+	if parent == nil {
+		parent = context.Background()
+	}
+	models, err := ai.ListOllamaModels(parent, endpoint, apiKey)
+	if err != nil {
+		return []string{}
+	}
+	return models
+}
+
+// LinkChatHTML auto-links Bible verse references inside rendered Chat HTML.
+func (a *App) LinkChatHTML(htmlStr string) string {
+	if strings.TrimSpace(htmlStr) == "" {
+		return htmlStr
+	}
+	s := a.cfg.GetSettings()
+	p := parser.NewVerseParser(s.UiLanguage)
+	return p.ParseText(htmlStr)
+}
+
+func (a *App) buildChatStreamRequest(providerID, modelOverride string, customCfg *config.ChatProviderConfig, messages []ai.Message, maxTokens int) (ai.StreamRequest, error) {
+	s := a.cfg.GetSettings()
+	pid := strings.ToLower(strings.TrimSpace(providerID))
+	if pid == "" {
+		pid = strings.ToLower(strings.TrimSpace(s.ChatProvider))
+	}
+	if pid == "" {
+		pid = "ollama_local"
+	}
+	var pcfg config.ChatProviderConfig
+	if customCfg != nil {
+		pcfg = *customCfg
+	} else {
+		if s.ChatProviders != nil {
+			pcfg = s.ChatProviders[pid]
+		}
+		if def, ok := config.DefaultChatProviders()[pid]; ok {
+			if pcfg.Endpoint == "" {
+				pcfg.Endpoint = def.Endpoint
+			}
+			if pcfg.Model == "" {
+				pcfg.Model = def.Model
+			}
+			if pcfg.APIVersion == "" {
+				pcfg.APIVersion = def.APIVersion
+			}
+		}
+		if pid == "ollama_local" && strings.TrimSpace(s.OllamaServer) != "" && pcfg.Endpoint == "http://localhost:11434" {
+			pcfg.Endpoint = strings.TrimSpace(s.OllamaServer)
+		}
+	}
+	if strings.TrimSpace(modelOverride) != "" {
+		pcfg.Model = strings.TrimSpace(modelOverride)
+	}
+	if pid != "ollama_local" && pid != "openai_compat" && strings.TrimSpace(pcfg.APIKey) == "" {
+		return ai.StreamRequest{}, fmt.Errorf("API key is not configured for %s. Open Settings → AI Chat to add your key.", pid)
+	}
+	if maxTokens <= 0 {
+		maxTokens = s.MaxTokens
+		if maxTokens <= 0 {
+			maxTokens = 4096
+		}
+	}
+	return ai.StreamRequest{
+		Backend:     pid,
+		Model:       strings.TrimSpace(pcfg.Model),
+		Endpoint:    strings.TrimSpace(pcfg.Endpoint),
+		APIKey:      strings.TrimSpace(pcfg.APIKey),
+		Deployment:  strings.TrimSpace(pcfg.Deployment),
+		APIVersion:  strings.TrimSpace(pcfg.APIVersion),
+		Messages:    messages,
+		MaxTokens:   maxTokens,
+		Temperature: s.Temperature,
+	}, nil
+}
+
+// TestChatProvider validates a provider's API key, endpoint, and model with a minimal request.
+func (a *App) TestChatProvider(providerID string, cfg config.ChatProviderConfig) string {
+	parent := a.ctx
+	if parent == nil {
+		parent = context.Background()
+	}
+	ctx, cancel := context.WithTimeout(parent, 25*time.Second)
+	defer cancel()
+	req, err := a.buildChatStreamRequest(providerID, "", &cfg, []ai.Message{
+		{Role: "user", Content: "Reply with OK."},
+	}, 24)
+	if err != nil {
+		return err.Error()
+	}
+	testClient := ai.NewClient()
+	_, err = testClient.StreamChat(ctx, req, func(string) {})
+	if err != nil {
+		return err.Error()
+	}
+	return "OK"
+}
+
+// StreamDirectChat runs a fast, API-backed Bible study chat turn and emits "chat:event" chunks.
+func (a *App) StreamDirectChat(streamID, providerID, modelOverride string, messages []ai.Message, passageScope string, b, c, v int) error {
+	s := a.cfg.GetSettings()
+	sysPrompt := strings.TrimSpace(s.ChatSystemPrompt)
+	if sysPrompt == "" {
+		sysPrompt = ai.DefaultChatSystemPrompt()
+	}
+	langName := "English"
+	switch strings.ToLower(strings.TrimSpace(s.UiLanguage)) {
+	case "tc":
+		langName = "Traditional Chinese (繁體中文)"
+	case "sc":
+		langName = "Simplified Chinese (简体中文)"
+	}
+	var sysBuilder strings.Builder
+	sysBuilder.WriteString(sysPrompt)
+	sysBuilder.WriteString("\n\nActive UI language: ")
+	sysBuilder.WriteString(langName)
+
+	scope := strings.ToLower(strings.TrimSpace(passageScope))
+	if (scope == "verse" || scope == "chapter") && b > 0 && c > 0 {
+		bible := s.PrimaryBible
+		if bible == "" {
+			bible = "ABT"
+		}
+		if scope == "verse" && v > 0 {
+			txt := strings.TrimSpace(a.GetBibleVersePlain(bible, b, c, v))
+			if txt != "" {
+				sysBuilder.WriteString(fmt.Sprintf("\n\nActive Bible Passage Context (%s, Book %d %d:%d):\n%s", bible, b, c, v, txt))
+			}
+		} else if scope == "chapter" {
+			rows := a.GetBibleChapterPlain(bible, b, c)
+			var cb strings.Builder
+			for _, row := range rows {
+				if row.Text == "" {
+					continue
+				}
+				fmt.Fprintf(&cb, "[%d] %s\n", row.Verse, strings.TrimSpace(row.Text))
+				if cb.Len() > 6000 {
+					cb.WriteString("...[truncated]")
+					break
+				}
+			}
+			if cb.Len() > 0 {
+				sysBuilder.WriteString(fmt.Sprintf("\n\nActive Bible Chapter Context (%s, Book %d Chapter %d):\n%s", bible, b, c, cb.String()))
+			}
+		}
+	}
+
+	fullMsgs := make([]ai.Message, 0, len(messages)+1)
+	fullMsgs = append(fullMsgs, ai.Message{Role: "system", Content: sysBuilder.String()})
+	for _, m := range messages {
+		if m.Role == "system" || strings.TrimSpace(m.Content) == "" {
+			continue
+		}
+		fullMsgs = append(fullMsgs, m)
+	}
+
+	req, err := a.buildChatStreamRequest(providerID, modelOverride, nil, fullMsgs, 0)
+	if err != nil {
+		a.emitEvent("chat:event", map[string]string{
+			"stream_id": streamID,
+			"kind":      "error",
+			"content":   err.Error(),
+		})
+		a.emitEvent("chat:event", map[string]string{
+			"stream_id": streamID,
+			"kind":      "done",
+			"content":   "",
+		})
+		return err
+	}
+
+	parent := a.ctx
+	if parent == nil {
+		parent = context.Background()
+	}
+	_, err = a.chatClient.StreamChat(parent, req, func(chunk string) {
+		a.emitEvent("chat:event", map[string]string{
+			"stream_id": streamID,
+			"kind":      "chunk",
+			"content":   chunk,
+		})
+	})
+	if err != nil && !errors.Is(err, context.Canceled) {
+		a.emitEvent("chat:event", map[string]string{
+			"stream_id": streamID,
+			"kind":      "error",
+			"content":   err.Error(),
+		})
+	}
+	a.emitEvent("chat:event", map[string]string{
+		"stream_id": streamID,
+		"kind":      "done",
+		"content":   "",
+	})
+	return err
 }

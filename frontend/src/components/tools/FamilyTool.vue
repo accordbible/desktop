@@ -17,8 +17,8 @@
         @filter="onFilter"
         @update:model-value="load"
       />
-      <q-btn flat dense round icon="person" @click="openCharacter">
-        <q-tooltip>{{ store.t('Bible Characters') }}</q-tooltip>
+      <q-btn v-if="graph.abe_id" flat dense round icon="menu_book" @click="openCharacter">
+        <q-tooltip>{{ store.t('Encyclopedia') }}</q-tooltip>
       </q-btn>
       <q-btn flat dense round icon="auto_stories" :title="store.t('Show All Verses')" @click="openVerses">
         <q-tooltip>{{ store.t('Show All Verses') }}</q-tooltip>
@@ -77,9 +77,10 @@ import { callGo } from '../../bridge/wails'
 import { TabItem, useAppStore } from '../../stores/appStore'
 import RelationGraph, { RelLink, RelNode } from './RelationGraph.vue'
 
-interface Person { id: number; name: string; sex: string; role?: string }
+interface Person { id: number; abe_id?: string; name: string; sex: string; role?: string }
 interface Graph {
   id: number
+  abe_id?: string
   name: string
   sex: string
   parents: Person[]
@@ -143,6 +144,11 @@ function sexIcon(sex: string) {
 function resolveId() {
   const q = (props.tab.query || '').trim()
   if (!q) return 994
+  if (/^ABE\d+$/i.test(q)) {
+    const upper = q.toUpperCase()
+    const byAbe = people.value.find((p) => (p.abe_id || '').toUpperCase() === upper)
+    if (byAbe) return byAbe.id
+  }
   const asId = q.match(/^(?:BP)?(\d+)$/i)
   if (asId) return Number(asId[1])
   const needle = q.toLowerCase()
@@ -200,7 +206,8 @@ function select(id: number) {
 
 function openCharacter() {
   if (!personId.value) return
-  store.openInArea2('Characters', { query: `BP${personId.value}`, label: graph.value.name || store.t('Person') }, true)
+  const target = graph.value.abe_id || `BP${personId.value}`
+  store.openInArea2('Encyclopedias', { query: target, label: graph.value.name || store.t('Person') }, true)
 }
 function openVerses() {
   if (!personId.value) return

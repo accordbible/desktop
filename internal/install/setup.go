@@ -316,7 +316,7 @@ func finish(report *Report, dataDir string) {
 }
 
 func corePresent(dataDir string) bool {
-	for _, rel := range []string{"bibles/NET.bible", "cross-reference.sqlite"} {
+	for _, rel := range []string{"bibles/ABT.bible", "bibles/NET.bible", "cross-reference.sqlite"} {
 		info, err := os.Stat(filepath.Join(dataDir, filepath.FromSlash(rel)))
 		if err == nil && !info.IsDir() {
 			return true

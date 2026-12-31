@@ -42,7 +42,9 @@ AccordBible keeps startup fast and disk usage flexible through two companion com
 ### Key Files
 - `frontend/src/components/common/LibrarySetup.vue` — Stateless progress modal driven by `running`, `progress`, and `report` props (`@retry`, `@dismiss`)
 - `frontend/src/components/common/ManageModulesDialog.vue` — Interactive catalog dialog with category tabs, installed filter, search, install/delete busy states
-- `internal/install/` — Manifest fetching, SHA incremental tracking, space checks, zip unpacking, public `audio_catalog.json`, and private `custom_catalog.json`
+- `internal/install/` — Manifest fetching, SHA incremental tracking, space checks, zip unpacking, split-zip local path mapping (`archiveLocalPath()`, e.g. `atlas/atlas_en` → `atlas/en`, `infographics/infographics_tc` → `infographics/tc` so split archives are never re-downloaded after installation), public `audio_catalog.json`, and private `custom_catalog.json`.
+  - **Core starter Bibles**: `ABT.bible`, `NET.bible`, `KJV.bible`
+  - **Core starter Commentaries**: `cABEC.commentary`, `cABSC.commentary`, `cAIC.commentary`
 
 ### RPC Methods (`callGo<T>(...)`)
 - `ListInstallableModules('', refresh)` → returns `ModuleInfo[]` (`{ category, name, targetRel, zipRel, sizeBytes, installed, core?, custom? }`)

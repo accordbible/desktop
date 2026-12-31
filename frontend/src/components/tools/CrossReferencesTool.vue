@@ -105,6 +105,48 @@
         <div v-else class="text-grey">{{ store.t('No TSKE entry for this verse.') }}</div>
       </div>
       <div v-else class="q-pa-sm q-gutter-sm">
+        <q-expansion-item
+          v-if="ntQuotations.length"
+          v-model="ntqExpanded"
+          dense
+          bordered
+          icon="format_quote"
+          :label="`${store.t('NT Quotation of the OT (MT vs. LXX)')} (${ntQuotations.length})`"
+          header-class="bg-teal text-white text-weight-medium"
+          expand-icon-class="text-white"
+          class="rounded-borders overflow-hidden q-mb-xs"
+        >
+          <div class="q-pa-sm q-gutter-sm">
+            <q-card v-for="q in ntQuotations" :key="q.id" flat bordered>
+              <q-card-section class="q-py-xs q-px-sm">
+                <div class="row items-center q-gutter-xs q-mb-xs">
+                  <span class="text-subtitle2 text-weight-medium">{{ q.nt_ref }} ← {{ q.ot_ref }}</span>
+                  <q-badge :color="q.source_alignment === 'LXX' ? 'teal' : q.source_alignment === 'MT' ? 'deep-orange' : q.source_alignment === 'MT+LXX' ? 'primary' : 'purple'">
+                    {{ q.source_alignment }}
+                  </q-badge>
+                  <q-badge v-if="q.category" outline color="primary">{{ q.category }}</q-badge>
+                  <q-space />
+                  <q-btn flat dense no-caps size="sm" color="primary" icon="open_in_new" :label="store.t('Open in Parallels')" @click="openQuotationInParallels(q)" />
+                </div>
+                <div class="row q-col-gutter-xs text-body2">
+                  <div class="col-12 col-md-4">
+                    <div class="text-caption text-weight-bold text-primary">{{ store.t('New Testament (ABT)') }}</div>
+                    <div>{{ q.nt_text }}</div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <div class="text-caption text-weight-bold text-deep-orange">{{ store.t('OT Masoretic (MT)') }}</div>
+                    <div>{{ q.ot_mt_text }}</div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <div class="text-caption text-weight-bold text-teal">{{ store.t('OT Septuagint (LXX)') }}</div>
+                    <div>{{ q.ot_lxx_text }}</div>
+                  </div>
+                </div>
+                <div v-if="q.note" class="text-caption text-secondary q-mt-xs">{{ q.note }}</div>
+              </q-card-section>
+            </q-card>
+          </div>
+        </q-expansion-item>
         <div v-if="loading" class="text-center q-pa-lg"><q-spinner color="primary" size="32px" /></div>
         <q-card v-for="(v, idx) in visible" :key="v.b + ':' + v.c + ':' + v.v + ':' + idx" flat bordered :class="{ 'bm-xref-source': v.source }">
           <q-card-section class="q-py-sm">
@@ -130,6 +172,9 @@
                     </q-item>
                     <q-item clickable v-close-popup @click="compareVerse(v)">
                       <q-item-section>{{ store.t('Compare Translations') }}</q-item-section>
+                    </q-item>
+                    <q-item clickable v-close-popup @click="askChatVerse(v)">
+                      <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
                     </q-item>
                     <q-item clickable v-close-popup @click="quoteVerse(v)">
                       <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
@@ -243,6 +288,36 @@ const fullChapterCounts = ref<Record<string, number>>({})
 const limited = ref(false)
 const chartUsesFull = computed(() => !filterText.value.trim() && Object.keys(fullBookCounts.value).length > 0)
 
+interface NTQuotationHit {
+  id: string
+  nt_book: number
+  nt_chapter: number
+  nt_verse: number
+  nt_ref: string
+  ot_book: number
+  ot_chapter: number
+  ot_verse: number
+  ot_ref: string
+  source_alignment: string
+  category: string
+  nt_text: string
+  ot_mt_text: string
+  ot_lxx_text: string
+  note: string
+}
+const ntQuotations = ref<NTQuotationHit[]>([])
+const ntqExpanded = ref(true)
+
+function openQuotationInParallels(q: NTQuotationHit) {
+  store.openInArea2('Parallels', {
+    query: q.id,
+    b: q.nt_book,
+    c: q.nt_chapter,
+    v: q.nt_verse,
+    label: `${store.t('NT Quotations')}: ${q.nt_ref}`,
+  }, true)
+}
+
 function chapterBars(book: number) {
   return Object.entries(fullChapterCounts.value)
     .map(([key, count]) => {
@@ -341,6 +416,14 @@ async function load(q: string, scroll = false) {
   try {
     const res = await callGo<{ verses: XrefVerse[]; query?: string; book_counts?: Record<string, number>; chapter_counts?: Record<string, number>; limit_reached?: boolean }>('GetXrefs', xrefBible(), props.tab.b, props.tab.c, props.tab.v, q)
     verses.value = res?.verses || []
+    const src = verses.value.find((v) => v.source)
+    if (src) {
+      ntQuotations.value = (await callGo<NTQuotationHit[]>('GetNTQuotationsForScope', src.b, src.c, src.v)) || []
+    } else if (props.tab.b && props.tab.c && props.tab.v) {
+      ntQuotations.value = (await callGo<NTQuotationHit[]>('GetNTQuotationsForScope', props.tab.b, props.tab.c, props.tab.v)) || []
+    } else {
+      ntQuotations.value = []
+    }
     fullBookCounts.value = res?.book_counts || {}
     fullChapterCounts.value = res?.chapter_counts || {}
     limited.value = !!res?.limit_reached
@@ -448,6 +531,14 @@ async function copyVerse(v: XrefVerse) {
   const text = `[${v.ref}] ${body}`
   await navigator.clipboard.writeText(text)
   $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
+}
+
+async function askChatVerse(v: XrefVerse) {
+  const bible = v.bible || store.currentBible
+  const body = await fetchVersePlain(v)
+  store.focusChat({
+    quotes: [{ label: `${bible} ${v.ref}`, text: `[${bible} ${v.ref}] ${body}` }],
+  })
 }
 
 async function quoteVerse(v: XrefVerse) {

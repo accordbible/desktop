@@ -16,7 +16,7 @@ Good typography and instant contextual actions remove friction from reading:
 ## Reader Formatting & Text Features
 
 - **Paragraphs & Section Headings**: Continuous prose paragraphs with clear pericope/section headings where supported by the translation.
-- **Poetry & Red-Letter Text**: Poetic sections (Psalms, Proverbs, Prophets) preserve line indentation; words of Jesus appear in red-letter styling when tagged in the translation.
+- **Poetry & Red-Letter / Words of Jesus Text**: Poetic sections (Psalms, Proverbs, Prophets) preserve line indentation; `<woj>...</woj>` words of Jesus colors are customizable in **Settings → Appearance** (`woj_color` `#b71c1c` in Light Mode, `woj_color_dark` `#cbedc7` in Dark Mode).
 - **Inline Footnotes & Cross-References**: Clickable footnote markers and cross-reference links open directly without losing your place.
 - **Compact Passage Selector & 3-Section Bible Menu**: Each Bible and Parallel Bible tab displays a compact icon button (`ASV · Jer 32:9`) between the previous/next chapter arrows. Clicking it opens the Bible Selection dialog, which dynamically adapts to the chosen module across **Old Testament**, **New Testament**, and **Apocrypha** sections—hiding empty sections and loading the exact books, chapters, and verses present in that Bible (including `LXX` and `*-a` editions).
 - **Note Indicators**: Verses with saved personal Markdown notes display a clickable note badge; the **Book Tools** (`collections_bookmark`) and **Chapter Tools** (`list_alt`) header icons also highlight in the secondary accent color when a Book Note or Chapter Note is saved.
@@ -33,7 +33,8 @@ Click any **verse number** (or right-click a verse) to open the **Verse Context 
   - **Green**: Promise
   - **Blue**: Doctrine
   - **Pink**: Prayer
-- **Copy Verse / Reference**: Copy formatted text with citation.
+- **Copy Verse / Reference (`VersesPlain`-first)**: All built-in copy, share, Notepad, and quote-in-Agents actions check if the target `.bible` file contains an optional `VersesPlain` table first, falling back to `Verses` only if `VersesPlain` is absent.
+- **Touch & Link Reliability (iOS / iPadOS)**: `.tooltip-word` (including ABT study note links), `.bm-ketiv`, and all `[onclick]` elements use `cursor: pointer` so WebKit/WKWebView touch-tap click delegation fires reliably across all platforms.
 
 ---
 

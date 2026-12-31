@@ -22,6 +22,7 @@ Instead of manually checking five separate dictionaries and maps for a passage, 
 
 ### 2. Chapter Indexes (`ChapterIndex`, `list_alt` icon)
 - Displays people, locations, topics, and cross-tool links for the active chapter.
+- Includes **`NT Quotations of OT`** chips (clicking opens the 3-way NT/MT/LXX quotation in **Parallels**), **`Bible Lists`** chips (Miracles, Parables, Prayers, Messianic Prophecies, Divine Names, Covenants & Feasts), **`Direct Speech`** chapter speakers/genres (who speaks to whom), and, for Old Testament books/chapters, **`MT vs. LXX Divergences`** chips highlighting Major, MT-only, and LXX-only verses (clicking opens **Chapter Comparison** preloaded with `MT vs. LXX` scrolled to that verse).
 - Includes an interactive **Chapter Map** showing geographic locations mentioned in the chapter and a **People Relationship Graph** for characters present.
 - Lists **Chapter Vocabulary** (original and translation) with `1x` and `2-3x` rarity badges.
 - Bottom **Chapter Tools** quick bar links directly to *Bible Audio*, *Bible Podcast*, *Chapter Comparison*, *Chapter Summary*, *Chapter Map*, *Chapter Journey*, *Chapter Study*, and *Chapter Note*.

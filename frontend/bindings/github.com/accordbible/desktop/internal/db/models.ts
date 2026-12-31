@@ -13,6 +13,33 @@ export interface ABECategoryCount {
     "count": number;
 }
 
+export interface ABECuratedTopic {
+    "topic_id": string;
+    "slug": string;
+    "domain_key": string;
+    "domain": string;
+    "topic": string;
+    "topic_en": string;
+    "summary": string;
+}
+
+export interface ABECuratedTopicDetail {
+    "topic": ABECuratedTopic;
+    "related": ABECuratedTopic[] | null;
+    "verses": ABECuratedTopicVerse[] | null;
+}
+
+export interface ABECuratedTopicVerse {
+    "rank": number;
+    "book": number;
+    "chapter": number;
+    "verse": number;
+    "text": string;
+    "note_count": number;
+    "infographic": string;
+    "atlas_map": string;
+}
+
 export interface ABEEntry {
     "id": string;
     "headword": string;
@@ -257,8 +284,41 @@ export interface CollectionTopic {
     "key": string;
 }
 
+export interface DirectSpeechFacet {
+    "value": string;
+    "label": string;
+    "count": number;
+}
+
+export interface DirectSpeechFacets {
+    "speakers": DirectSpeechFacet[] | null;
+    "genres": DirectSpeechFacet[] | null;
+    "total": number;
+}
+
+/**
+ * DirectSpeechItem represents one cleaned direct speech span ("Who Speaks to Whom").
+ */
+export interface DirectSpeechItem {
+    "id": string;
+    "sort_order": number;
+    "b": number;
+    "c": number;
+    "start_verse": number;
+    "end_verse": number;
+    "ref": string;
+    "speaker": string;
+    "speaker_en": string;
+    "addressee": string;
+    "speech_genre": string;
+    "abe_id"?: string;
+    "is_clean_speaker": boolean;
+    "speech_text": string;
+}
+
 export interface FamilyGraph {
     "id": number;
+    "abe_id"?: string;
     "name": string;
     "sex": string;
     "parents": FamilyPerson[] | null;
@@ -271,6 +331,7 @@ export interface FamilyGraph {
 
 export interface FamilyPerson {
     "id": number;
+    "abe_id"?: string;
     "name": string;
     "sex": string;
     "role": string;
@@ -394,6 +455,33 @@ export interface MorphWord {
     "interlinear": string;
     "translation": string;
     "gloss": string;
+}
+
+/**
+ * NTQuotation represents a curated New Testament quotation of the Old Testament
+ * aligned across NT (ABT), OT Masoretic Text (ABT), and OT Septuagint (ABT-LXX).
+ */
+export interface NTQuotation {
+    "id": string;
+    "sort_order": number;
+    "nt_book": number;
+    "nt_chapter": number;
+    "nt_verse": number;
+    "nt_ref": string;
+    "nt_ref_en": string;
+    "ot_book": number;
+    "ot_chapter": number;
+    "ot_verse": number;
+    "ot_ref": string;
+    "ot_ref_en": string;
+    "lxx_ref_en": string;
+    "source_alignment": string;
+    "speaker": string;
+    "category": string;
+    "nt_text": string;
+    "ot_mt_text": string;
+    "ot_lxx_text": string;
+    "note": string;
 }
 
 /**
@@ -529,6 +617,7 @@ export interface ScopePeopleGraph {
 
 export interface ScopePerson {
     "id": number;
+    "abe_id"?: string;
     "name": string;
     "sex": string;
 }
@@ -581,6 +670,46 @@ export interface StudyHit {
     "title": string;
 }
 
+/**
+ * TaxonomyItem represents one curated entry across the 6 biblical reference lists:
+ * prayer, miracle, parable, prophecy, divine_name, structure.
+ */
+export interface TaxonomyItem {
+    "id": string;
+    "kind": string;
+    "sort_order": number;
+    "b": number;
+    "c": number;
+    "v": number;
+    "b2"?: number;
+    "c2"?: number;
+    "v2"?: number;
+    "category": string;
+    "title": string;
+    "ref": string;
+    "ref2"?: string;
+    "passage_ref"?: string;
+    "speaker"?: string;
+    "setting"?: string;
+    "petition"?: string;
+    "outcome"?: string;
+    "agent"?: string;
+    "location"?: string;
+    "parallels"?: string;
+    "atlas_map"?: string;
+    "infographic"?: string;
+    "teaching"?: string;
+    "summary"?: string;
+    "detail"?: string;
+    "fulfillment"?: string;
+    "original_text"?: string;
+    "transliteration"?: string;
+    "meaning"?: string;
+    "text"?: string;
+    "ot_lxx_text"?: string;
+    "nt_text"?: string;
+}
+
 export interface TooltipData {
     "description": string;
     "links": string;
@@ -603,6 +732,18 @@ export interface VerseCollectionHit {
     "category": string;
     "refs": string;
     "order": number;
+}
+
+/**
+ * VerseDivergence holds verse-level MT vs. LXX comparison metadata from
+ * mapping_BHSA_LXX.sqlite (verse_divergence table).
+ */
+export interface VerseDivergence {
+    "b": number;
+    "c": number;
+    "v": number;
+    "divergence_class": string;
+    "lexical_similarity": number;
 }
 
 export interface VerseRow {

@@ -75,18 +75,18 @@
 
 | 选项 | 配置键 | 默认值 | 说明 |
 |---|---|---|---|
-| **主圣经译本** | `primary_bible` | `"NET"` | 主圣经窗格与默认查询使用的圣经译本。 |
-| **副圣经译本** | `secondary_bible` | `"KJV"` | 默认辅助圣经译本。 |
+| **主圣经译本** | `primary_bible` | `"ABT"` | 主圣经窗格与默认查询使用的圣经译本。 |
+| **副圣经译本** | `secondary_bible` | `"NET"` | 默认辅助圣经译本。 |
 | **单节对照** | `verse_comparison_mode`, `verse_comparison_bibles` | `"default"`, `[]` | 可选**默认**或**自定义**；选择自定义时可多选用于单节对照的**对照译本**。 |
 | **整章对照** | `chapter_comparison_mode`, `chapter_comparison_bibles` | `"default"`, `[]` | 可选**默认**或**自定义**；选择自定义时可多选用于整章对照的**对照译本**。 |
-| **常用注释书** | `favorite_commentaries` | `[]` | 最多固定 **3** 部注释书到注释收藏栏；留空则默认显示 **AI**、**Cambridge** 与 **the Biblical Illustrator**。 |
-| **希伯来文词典** | `hebrew_lexicon` | `"TBESH"` | 默认希伯来文词典模块。 |
-| **希腊文词典** | `greek_lexicon` | `"TBESG"` | 默认希腊文词典模块。 |
-| **AHGB-Par 旧约译本 1** | `opb_ot_trans1` | `"KJV"` | **AHGB-Par**（原文平行圣经）第一套旧约分句译本。 |
+| **常用注释书** | `favorite_commentaries` | `[]` | 最多固定 **3** 部注释书到注释收藏栏；留空则默认显示 **`ABEC`、`ABSC` 与 `AIC`**。 |
+| **希伯来文词典** | `hebrew_lexicon` | `"ABHL"` | 默认希伯来文词典模块。 |
+| **希腊文词典** | `greek_lexicon` | `"ABGL"` | 默认希腊文词典模块。 |
+| **AHGB-Par 旧约译本 1** | `opb_ot_trans1` | `"ABT"` | **AHGB-Par**（原文平行圣经）第一套旧约分句译本。 |
 | **AHGB-Par 旧约译本 2** | `opb_ot_trans2` | `"NET"` | **AHGB-Par** 第二套旧约分句译本。 |
-| **AHGB-Par 新约译本 1** | `opb_nt_trans1` | `"KJV"` | **AHGB-Par** 第一套新约分句译本。 |
+| **AHGB-Par 新约译本 1** | `opb_nt_trans1` | `"ABT"` | **AHGB-Par** 第一套新约分句译本。 |
 | **AHGB-Par 新约译本 2** | `opb_nt_trans2` | `"NET"` | **AHGB-Par** 第二套新约分句译本。 |
-| **AHGB-Dis 旧约译本** | `odb_ot_trans` | `"NET"` | **AHGB-Dis**（原文话语分析圣经）使用的旧约译本。 |
+| **AHGB-Dis 旧约译本** | `odb_ot_trans` | `"ABT"` | **AHGB-Dis**（原文话语分析圣经）使用的旧约译本。 |
 | **AHGB-Dis 新约译本** | `odb_nt_trans` | `"NET"` | **AHGB-Dis** 使用的新约译本。 |
 | **ARLXX-Par 译文 1** | `arlxx_par_trans1` | `"ABT-LXX-L"` | **ARLXX-Par** 的第一套分句译文，选自 `~/accordbible/data/clauses_lxx`。 |
 | **ARLXX-Par 译文 2** | `arlxx_par_trans2` | `"ABT-LXX"` | **ARLXX-Par** 的第二套分句译文。 |
@@ -118,8 +118,8 @@
 
 | 类别 | 包含项目 | 行为说明 |
 |---|---|---|
-| **核心数据（自动安装）** | • 默认圣经译本：`NET`、`KJV`<br>• 默认注释书：`AIC`（`cAIC.commentary`）<br>• 全部研经数据库与索引：`cross-reference.sqlite`、`indexes2.sqlite`、`study_titles.sqlite`、`collections3.sqlite`、`images.sqlite`<br>• 原文与形态学数据库：`morphology.sqlite`、`morphologyLXX.sqlite`、`mapping_BHSA_LXX.sqlite`、`tagged_translations*.sqlite`、`clauses/*`、`clauses_lxx/*`、`original/*`<br>• 词典、辞典与查词数据：`lexicons/*`、`lookup/*`（英文 WordNet＋圣经人名地名、中文萌典）、`data/*`（主题、圣经人物、地图、百科、圣经词典等） | 初次设置及**检查数据更新**时一律自动下载与更新。标记为 `Core`，无法通过**管理模块**删除，确保所有工具随时可用。 |
-| **可选／按需下载模块（公开与自定义）** | • 其他所有圣经译本（`bibles/*.bible`，除 `NET` 与 `KJV` 外）<br>• 其他所有注释书（`commentaries/*.commentary`，除 `cAIC` 外）<br>• 所有参考书（`books/*.book`）<br>• 当配置有效**开发者数据令牌**时，`accordbible/data_custom` 下的所有自定义圣经、注释与参考书 | 初次同步时**不会**批量下载。可在 **设置 → 管理模块** 中自由安装或删除以释放空间；打开尚未安装的模块（例如经文比较或直接点选译本／注释）时也会**自动按需下载**并显示进度通知。一旦安装，后续**检查数据更新**只会更新您已安装的模块。 |
+| **核心数据（自动安装）** | • 默认圣经译本：`ABT`、`NET`、`KJV`<br>• 默认注释书：`cABEC.commentary`、`cABSC.commentary`、`cAIC.commentary`<br>• 全部研经数据库与索引：`cross-reference.sqlite`、`indexes2.sqlite`、`study_titles.sqlite`、`collections.sqlite`、`encyclopedia/ABE*.data`、`encyclopedia/abe_index.sqlite`、`infographics.sqlite`、`atlas.sqlite`、`images.sqlite`<br>• 原文与形态学数据库：`morphology.sqlite`、`morphologyLXX.sqlite`、`mapping_BHSA_LXX.sqlite`、`tagged_translations*.sqlite`、`clauses/*`、`clauses_lxx/*`、`original/*`<br>• 词典与查词数据：`lexicons/*`（含 `ABHL*.lexicon`、`ABGL*.lexicon`）、`lookup/*`（英文 WordNet＋圣经人名地名、中文萌典）、`data/*` | 初次设置及**检查数据更新**时一律自动下载与更新。标记为 `Core`，无法通过**管理模块**删除，确保所有工具随时可用。 |
+| **可选／按需下载模块（公开与自定义）** | • 其他所有圣经译本（`bibles/*.bible`，除 `ABT`、`NET` 与 `KJV` 外）<br>• 其他所有注释书（`commentaries/*.commentary`，除 `cABEC`、`cABSC` 与 `cAIC` 外）<br>• 所有参考书（`books/*.book`）<br>• 当配置有效**开发者数据令牌**时，`accordbible/data_custom` 下的所有自定义圣经、注释与参考书 | 初次同步时**不会**批量下载。可在 **设置 → 管理模块** 中自由安装或删除以释放空间；打开尚未安装的模块时也会**自动按需下载**并显示进度通知。一旦安装，后续**检查数据更新**只会更新您已安装的模块。 |
 | **按需下载语音与媒体** | • 圣经语音（**更多语音**）<br>• 圣经广播（Podcast）<br>• Linux 离线神经语音模型（`~/accordbible/data/tts/`） | 仅在用户点击下载或首次播放时按需下载。 |
 | **已淘汰数据（永远跳过）** | • 旧版 `vectors/*` 向量数据库 | 已被更小更快的离线智能搜索与 `study_titles.sqlite` 替代；安装与更新程序会自动跳过。 |
 
@@ -141,9 +141,10 @@
 
 | 配置键 | 默认值 | 说明 |
 |---|---|---|
-| `favorite_commentary` | `"AIC"` | 主注释书模块 |
+| `favorite_commentary` | `"ABEC"` | 主注释书模块 |
 | `favorite_encyclopedia` | `"ISB"` | 默认百科全书 |
-| `favorite_lexicon` | `"Morphology"` | 默认词典标签页 |
+| `favorite_lexicon` | `"Morphology"` | 记住上次手动选择的词典标签页 |
+| `woj_color` / `woj_color_dark` | `"#b71c1c"` / `"#cbedc7"` | 耶稣的话（`<woj>`）在浅色／深色模式之显示颜色 |
 | `default_tool` | `"Agents"` | 全新启动时默认打开的工具 |
 | `compare_chapter_verse_by_verse` | `false` | 整章对照中采用逐节对比或并排视图 |
 | `compare_chapter_diff` | `false` | 启用整章对照用词差异高亮 |

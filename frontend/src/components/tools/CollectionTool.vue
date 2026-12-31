@@ -2,6 +2,19 @@
   <div class="column full-height no-wrap">
     <!-- Top toolbar -->
     <div class="row items-center q-gutter-xs q-pa-xs bm-minimal-hide" style="border-bottom: 1px solid rgba(128,128,128,0.2)">
+      <q-btn-toggle
+        v-if="isParallels"
+        v-model="parallelsMode"
+        dense
+        no-caps
+        unelevated
+        toggle-color="primary"
+        :options="[
+          { label: store.t('Parallels'), value: 'parallels' },
+          { label: store.t('NT Quotations'), value: 'ntq' },
+        ]"
+        @update:model-value="onModeSwitch"
+      />
       <q-input
         v-model="query"
         dense
@@ -9,7 +22,7 @@
         clearable
         class="col"
         style="min-width: 110px"
-        :placeholder="store.t(isParallels ? 'Search parallels or reference (e.g. Ps 14)' : 'Search bible promises or reference')"
+        :placeholder="store.t(isNTQ ? 'Search NT quotations, OT ref, or note (e.g. Matt 1:23, Isa 7:14)' : isParallels ? 'Search parallels or reference (e.g. Ps 14)' : 'Search bible promises or reference')"
         enterkeyhint="search"
         @keydown.enter.prevent="loadList"
         @clear="loadList"
@@ -30,7 +43,7 @@
             <q-item-label header>{{ store.t('Displayed verses') }}</q-item-label>
             <q-item clickable v-close-popup @click="exportAs('txt', false)"><q-item-section>TXT</q-item-section></q-item>
             <q-item clickable v-close-popup @click="exportAs('docx', false)"><q-item-section>DOCX</q-item-section></q-item>
-            <q-item clickable v-close-popup @click="exportAs('xlsx', false)"><q-item-section>XLSX</q-item-section></q-item>
+            <q-item v-if="!isNTQ" clickable v-close-popup @click="exportAs('xlsx', false)"><q-item-section>XLSX</q-item-section></q-item>
             <template v-if="!isParallels">
               <q-separator />
               <q-item-label header>{{ store.t('All matches') }}</q-item-label>
@@ -45,40 +58,64 @@
 
     <!-- Category & filter strip -->
     <div class="row items-center q-gutter-xs q-px-xs q-py-xs bm-minimal-hide" style="border-bottom: 1px solid rgba(128,128,128,0.15)">
-      <q-select
-        v-model="categoryFilter"
-        :options="categoryOptions"
-        emit-value
-        map-options
-        dense
-        outlined
-        style="min-width: 170px; max-width: 260px"
-      />
-      <q-select
-        v-if="isParallels"
-        v-model="typeFilter"
-        :options="typeOptions"
-        emit-value
-        map-options
-        dense
-        outlined
-        style="min-width: 150px; max-width: 230px"
-      />
-      <q-btn-toggle
-        v-if="!isParallels && verses.length"
-        v-model="testamentFilter"
-        dense
-        no-caps
-        flat
-        toggle-color="primary"
-        :options="[
-          { label: store.t('All'), value: 'all' },
-          { label: store.t('OT'), value: 'ot' },
-          { label: store.t('NT'), value: 'nt' },
-        ]"
-      />
-      <q-space />
-      <span class="text-caption text-secondary q-pr-xs">{{ filteredItems.length }} {{ store.t('topics') }}</span>
+      <template v-if="isNTQ">
+        <q-select
+          v-model="ntqAlignFilter"
+          :options="ntqAlignOptions"
+          emit-value
+          map-options
+          dense
+          outlined
+          style="min-width: 150px; max-width: 220px"
+        />
+        <q-select
+          v-model="ntqCategoryFilter"
+          :options="ntqCategoryOptions"
+          emit-value
+          map-options
+          dense
+          outlined
+          style="min-width: 150px; max-width: 220px"
+        />
+        <q-space />
+        <span class="text-caption text-secondary q-pr-xs">{{ filteredNTQ.length }} {{ store.t('quotations') }}</span>
+      </template>
+      <template v-else>
+        <q-select
+          v-model="categoryFilter"
+          :options="categoryOptions"
+          emit-value
+          map-options
+          dense
+          outlined
+          style="min-width: 170px; max-width: 260px"
+        />
+        <q-select
+          v-if="isParallels"
+          v-model="typeFilter"
+          :options="typeOptions"
+          emit-value
+          map-options
+          dense
+          outlined
+          style="min-width: 150px; max-width: 230px"
+        />
+        <q-btn-toggle
+          v-if="!isParallels && verses.length"
+          v-model="testamentFilter"
+          dense
+          no-caps
+          flat
+          toggle-color="primary"
+          :options="[
+            { label: store.t('All'), value: 'all' },
+            { label: store.t('OT'), value: 'ot' },
+            { label: store.t('NT'), value: 'nt' },
+          ]"
+        />
+        <q-space />
+        <span class="text-caption text-secondary q-pr-xs">{{ filteredItems.length }} {{ store.t('topics') }}</span>
+      </template>
     </div>
 
     <!-- Master-Detail -->
@@ -88,7 +125,23 @@
         class="column bm-entry-list"
         style="width: 290px; min-width: 210px; min-height: 0; border-right: 1px solid rgba(128,128,128,0.25)"
       >
-        <q-virtual-scroll class="col" :items="filteredItems" :virtual-scroll-item-size="52" v-slot="{ item }">
+        <q-virtual-scroll v-if="isNTQ" class="col" :items="filteredNTQ" :virtual-scroll-item-size="56" v-slot="{ item }">
+          <q-item
+            clickable
+            dense
+            :active="item.id === activeNTQ?.id"
+            active-class="bg-primary text-white"
+            @click="selectNTQ(item)"
+          >
+            <q-item-section>
+              <q-item-label lines="1">{{ item.nt_ref }} ← {{ item.ot_ref }}</q-item-label>
+              <q-item-label caption lines="1" :class="item.id === activeNTQ?.id ? 'text-white' : ''">
+                {{ item.source_alignment }} · {{ item.category }}<template v-if="item.speaker"> · {{ item.speaker }}</template>
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-virtual-scroll>
+        <q-virtual-scroll v-else class="col" :items="filteredItems" :virtual-scroll-item-size="52" v-slot="{ item }">
           <q-item
             clickable
             dense
@@ -108,7 +161,82 @@
         </q-virtual-scroll>
       </div>
 
-      <div class="column col full-height no-wrap" style="min-width: 0">
+      <!-- NT Quotation 3-way detail pane -->
+      <div v-if="isNTQ" class="column col full-height no-wrap" style="min-width: 0">
+        <q-scroll-area class="col">
+          <div v-if="activeNTQ" class="q-pa-md q-gutter-md">
+            <div class="row items-center q-gutter-xs">
+              <div class="text-h6 text-weight-medium">{{ activeNTQ.nt_ref }} ← {{ activeNTQ.ot_ref }}</div>
+              <q-badge :color="alignBadgeColor(activeNTQ.source_alignment)" class="q-px-sm q-py-xs">
+                {{ activeNTQ.source_alignment }}
+              </q-badge>
+              <q-badge v-if="activeNTQ.category" outline color="primary">{{ activeNTQ.category }}</q-badge>
+              <q-badge v-if="activeNTQ.speaker" outline color="grey-7">{{ activeNTQ.speaker }}</q-badge>
+              <q-space />
+              <q-btn
+                outline
+                dense
+                no-caps
+                size="sm"
+                color="primary"
+                icon="compare"
+                :label="store.t('Compare MT vs. LXX')"
+                @click="openMTvsLXX(activeNTQ)"
+              />
+            </div>
+
+            <div class="bm-parallel-cols cols-3">
+              <q-card flat bordered class="column">
+                <q-card-section class="q-py-xs q-px-sm bm-stream-header row items-center">
+                  <div class="text-subtitle2 text-primary">{{ store.t('New Testament (ABT)') }}</div>
+                  <q-space />
+                  <q-chip dense clickable color="primary" text-color="white" icon="menu_book" @click="store.openInArea1(store.currentBible, activeNTQ.nt_book, activeNTQ.nt_chapter, activeNTQ.nt_verse)">
+                    {{ activeNTQ.nt_ref }}
+                  </q-chip>
+                </q-card-section>
+                <q-separator />
+                <q-card-section class="bm-parallel-verse">{{ activeNTQ.nt_text }}</q-card-section>
+              </q-card>
+
+              <q-card flat bordered class="column">
+                <q-card-section class="q-py-xs q-px-sm bm-stream-header row items-center">
+                  <div class="text-subtitle2 text-deep-orange">{{ store.t('OT Masoretic (MT)') }}</div>
+                  <q-space />
+                  <q-chip dense clickable color="deep-orange" text-color="white" icon="menu_book" @click="store.openInArea1(store.currentBible, activeNTQ.ot_book, activeNTQ.ot_chapter, activeNTQ.ot_verse)">
+                    {{ activeNTQ.ot_ref }}
+                  </q-chip>
+                </q-card-section>
+                <q-separator />
+                <q-card-section class="bm-parallel-verse">{{ activeNTQ.ot_mt_text }}</q-card-section>
+              </q-card>
+
+              <q-card flat bordered class="column">
+                <q-card-section class="q-py-xs q-px-sm bm-stream-header row items-center">
+                  <div class="text-subtitle2 text-teal">{{ store.t('OT Septuagint (LXX)') }}</div>
+                  <q-space />
+                  <q-chip dense clickable color="teal" text-color="white" icon="menu_book" @click="openMTvsLXX(activeNTQ)">
+                    {{ activeNTQ.lxx_ref_en || activeNTQ.ot_ref }}
+                  </q-chip>
+                </q-card-section>
+                <q-separator />
+                <q-card-section class="bm-parallel-verse">{{ activeNTQ.ot_lxx_text }}</q-card-section>
+              </q-card>
+            </div>
+
+            <q-card v-if="activeNTQ.note" flat bordered class="bm-ntq-note">
+              <q-card-section class="q-py-sm">
+                <div class="text-caption text-weight-bold text-primary q-mb-xs">{{ store.t('Textual & Translation Note') }}</div>
+                <div class="text-body2" style="line-height: 1.55">{{ activeNTQ.note }}</div>
+              </q-card-section>
+            </q-card>
+          </div>
+          <div v-else-if="!searching" class="text-grey text-center q-pa-lg">
+            {{ store.t('Select an entry to view details.') }}
+          </div>
+        </q-scroll-area>
+      </div>
+
+      <div v-else class="column col full-height no-wrap" style="min-width: 0">
         <!-- Detail header -->
         <div class="row items-center q-px-sm q-pt-sm q-gutter-sm">
           <div class="col min-w-0">
@@ -209,6 +337,9 @@
                         <q-item clickable v-close-popup @click="copyVerse(v)">
                           <q-item-section>{{ store.t('Copy') }}</q-item-section>
                         </q-item>
+                        <q-item clickable v-close-popup @click="askChatVerse(v)">
+                          <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
+                        </q-item>
                         <q-item clickable v-close-popup @click="quoteVerse(v)">
                           <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
                         </q-item>
@@ -247,6 +378,9 @@
                         </q-item>
                         <q-item clickable v-close-popup @click="copyVerse(v)">
                           <q-item-section>{{ store.t('Copy') }}</q-item-section>
+                        </q-item>
+                        <q-item clickable v-close-popup @click="askChatVerse(v)">
+                          <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
                         </q-item>
                         <q-item clickable v-close-popup @click="quoteVerse(v)">
                           <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
@@ -319,13 +453,44 @@ interface ListItem {
   passages?: string
 }
 
+interface NTQuotation {
+  id: string
+  sort_order: number
+  nt_book: number
+  nt_chapter: number
+  nt_verse: number
+  nt_ref: string
+  nt_ref_en: string
+  ot_book: number
+  ot_chapter: number
+  ot_verse: number
+  ot_ref: string
+  ot_ref_en: string
+  lxx_ref_en: string
+  source_alignment: string
+  speaker: string
+  category: string
+  nt_text: string
+  ot_mt_text: string
+  ot_lxx_text: string
+  note: string
+}
+
 const props = defineProps<{ tab: TabItem }>()
 const store = useAppStore()
 const $q = useQuasar()
 
 const isParallels = computed(() => props.tab.title === 'Parallels')
-const query = ref(props.tab.query && !/^(PAR|PR)\d+$/i.test(props.tab.query.trim()) ? props.tab.query : '')
+const parallelsMode = ref<'parallels' | 'ntq'>(
+  isParallels.value && /^NTQ_\d+$/i.test((props.tab.query || '').trim()) ? 'ntq' : 'parallels'
+)
+const isNTQ = computed(() => isParallels.value && parallelsMode.value === 'ntq')
+const query = ref(props.tab.query && !/^(PAR|PR|NTQ_)\d+$/i.test(props.tab.query.trim()) ? props.tab.query : '')
 const items = ref<ListItem[]>([])
+const ntqItems = ref<NTQuotation[]>([])
+const activeNTQ = ref<NTQuotation | null>(null)
+const ntqAlignFilter = ref('')
+const ntqCategoryFilter = ref('')
 const searching = ref(false)
 const activeKey = ref('')
 const topicTitle = ref('')
@@ -410,7 +575,78 @@ const filteredStreams = computed(() => {
     .filter((s) => s.verses.length > 0)
 })
 
-const hasContent = computed(() => (isParallels.value ? filteredStreams.value.length > 0 : visible.value.length > 0))
+const hasContent = computed(() =>
+  isNTQ.value ? !!activeNTQ.value : isParallels.value ? filteredStreams.value.length > 0 : visible.value.length > 0
+)
+
+const ntqAlignOptions = computed(() => {
+  const seen = new Set<string>()
+  const opts: { label: string; value: string }[] = [{ label: store.t('All Alignments'), value: '' }]
+  for (const it of ntqItems.value) {
+    if (it.source_alignment && !seen.has(it.source_alignment)) {
+      seen.add(it.source_alignment)
+      opts.push({ label: it.source_alignment, value: it.source_alignment })
+    }
+  }
+  return opts
+})
+
+const ntqCategoryOptions = computed(() => {
+  const seen = new Set<string>()
+  const opts: { label: string; value: string }[] = [{ label: store.t('All Categories'), value: '' }]
+  for (const it of ntqItems.value) {
+    if (it.category && !seen.has(it.category)) {
+      seen.add(it.category)
+      opts.push({ label: it.category, value: it.category })
+    }
+  }
+  return opts
+})
+
+const filteredNTQ = computed(() => {
+  return ntqItems.value.filter((it) => {
+    if (ntqAlignFilter.value && it.source_alignment !== ntqAlignFilter.value) return false
+    if (ntqCategoryFilter.value && it.category !== ntqCategoryFilter.value) return false
+    return true
+  })
+})
+
+function alignBadgeColor(align: string) {
+  switch (align) {
+    case 'LXX': return 'teal'
+    case 'MT': return 'deep-orange'
+    case 'MT+LXX': return 'primary'
+    default: return 'purple'
+  }
+}
+
+function selectNTQ(item: NTQuotation) {
+  if (window.innerWidth < 720) showEntries.value = false
+  activeNTQ.value = item
+  activeKey.value = item.id
+}
+
+function openMTvsLXX(item: NTQuotation) {
+  store.openInArea2('CompareChapter', {
+    b: item.ot_book,
+    c: item.ot_chapter,
+    v: item.ot_verse,
+    query: 'MT-LXX',
+    label: `MT vs. LXX · ${item.ot_ref}`,
+  }, true)
+}
+
+async function onModeSwitch() {
+  await loadList()
+  if (isNTQ.value) {
+    if (filteredNTQ.value.length && (!activeNTQ.value || !filteredNTQ.value.some((x) => x.id === activeNTQ.value?.id))) {
+      activeNTQ.value = filteredNTQ.value[0]
+      activeKey.value = activeNTQ.value.id
+    }
+  } else if (filteredItems.value.length) {
+    await loadDetail(filteredItems.value[0].id)
+  }
+}
 
 const baseStreamPlain = computed(() => {
   if (!filteredStreams.value.length) return ''
@@ -496,6 +732,19 @@ async function loadList() {
   searching.value = true
   try {
     const q = (query.value || '').trim()
+    if (isNTQ.value) {
+      const res = await callGo<NTQuotation[]>('ListNTQuotations', q)
+      ntqItems.value = res || []
+      if (activeNTQ.value) {
+        const refreshed = ntqItems.value.find((x) => x.id === activeNTQ.value?.id)
+        if (refreshed) activeNTQ.value = refreshed
+      }
+      if (!activeNTQ.value && filteredNTQ.value.length) {
+        activeNTQ.value = filteredNTQ.value[0]
+        activeKey.value = activeNTQ.value.id
+      }
+      return
+    }
     const res = await callGo<ListItem[]>(isParallels.value ? 'ListParallels' : 'ListPromises', q)
     items.value = res || []
   } finally {
@@ -580,6 +829,14 @@ async function copyVerse(v: Verse) {
   $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
 }
 
+async function askChatVerse(v: Verse) {
+  const bible = v.bible || store.currentBible
+  const body = await fetchVersePlain(v)
+  store.focusChat({
+    quotes: [{ label: `${bible} ${v.ref}`, text: `[${bible} ${v.ref}] ${body}` }],
+  })
+}
+
 async function quoteVerse(v: Verse) {
   const bible = v.bible || store.currentBible
   const body = await fetchVersePlain(v)
@@ -604,7 +861,33 @@ function compareVerse(v: Verse) {
   }, true)
 }
 
+function formatNTQText(q: NTQuotation) {
+  const lines = [
+    `# ${q.nt_ref} ← ${q.ot_ref} (${q.source_alignment})`,
+    q.category || q.speaker ? `${[q.category, q.speaker].filter(Boolean).join(' · ')}` : '',
+    '',
+    `## ${store.t('New Testament (ABT)')} — ${q.nt_ref}`,
+    q.nt_text,
+    '',
+    `## ${store.t('OT Masoretic (MT)')} — ${q.ot_ref}`,
+    q.ot_mt_text,
+    '',
+    `## ${store.t('OT Septuagint (LXX)')} — ${q.lxx_ref_en || q.ot_ref}`,
+    q.ot_lxx_text,
+  ]
+  if (q.note) {
+    lines.push('', `## ${store.t('Textual & Translation Note')}`, q.note)
+  }
+  return lines.join('\n')
+}
+
 async function copyVisible() {
+  if (isNTQ.value) {
+    if (!activeNTQ.value) return
+    await navigator.clipboard.writeText(formatNTQText(activeNTQ.value))
+    $q.notify({ message: store.t('Copied'), type: 'positive', timeout: 1200 })
+    return
+  }
   if (isParallels.value) {
     if (!filteredStreams.value.length) return
     const blocks: string[] = [`# ${topicTitle.value}`]
@@ -634,6 +917,14 @@ async function exportChart() {
 }
 
 async function exportAs(fmt: 'txt' | 'docx' | 'xlsx', all: boolean) {
+  if (isNTQ.value) {
+    if (!activeNTQ.value) return
+    const name = `NTQuotation_${activeNTQ.value.id}`
+    const text = formatNTQText(activeNTQ.value)
+    const saved = await callGo<string>(fmt === 'docx' ? 'ExportDOCX' : 'ExportTXT', name, text)
+    if (saved) $q.notify({ message: `${store.t('Saved to')} ${saved}`, type: 'positive' })
+    return
+  }
   let rows = visible.value
   if (all && !isParallels.value && activeKey.value) {
     const res = await callGo<{ verses: Verse[] } | null>('GetPromiseDetail', activeKey.value, collectionBible(), true)
@@ -668,19 +959,49 @@ watch(() => store.settings.ui_language, async () => {
 watch(() => props.tab.query, async (q) => {
   const trimmed = (q || '').trim()
   if (!trimmed) return
+  if (isParallels.value && /^NTQ_\d+$/i.test(trimmed)) {
+    parallelsMode.value = 'ntq'
+    await loadList()
+    const match = ntqItems.value.find((x) => x.id.toUpperCase() === trimmed.toUpperCase())
+    if (match) selectNTQ(match)
+    return
+  }
   if (/^(PAR|PR)\d+$/i.test(trimmed)) {
+    if (isParallels.value) parallelsMode.value = 'parallels'
     await loadDetail(trimmed.toUpperCase())
     return
   }
   query.value = trimmed
   await loadList()
-  if (filteredItems.value.length) await loadDetail(filteredItems.value[0].id)
+  if (isNTQ.value) {
+    if (filteredNTQ.value.length) selectNTQ(filteredNTQ.value[0])
+  } else if (filteredItems.value.length) {
+    await loadDetail(filteredItems.value[0].id)
+  }
+})
+
+watch(() => [props.tab.b, props.tab.c, props.tab.v], async ([b, c, v]) => {
+  if (!isNTQ.value || !b || !c) return
+  const hits = (await callGo<NTQuotation[]>('GetNTQuotationsForScope', b, c, v || 0)) || []
+  if (hits.length) {
+    selectNTQ(hits[0])
+  } else if (v) {
+    const chapHits = (await callGo<NTQuotation[]>('GetNTQuotationsForScope', b, c, 0)) || []
+    if (chapHits.length) selectNTQ(chapHits[0])
+  }
 })
 
 onMounted(async () => {
   if (window.innerWidth < 720) showEntries.value = false
-  await loadList()
   const q = (props.tab.query || '').trim()
+  if (isParallels.value && /^NTQ_\d+$/i.test(q)) {
+    parallelsMode.value = 'ntq'
+    await loadList()
+    const match = ntqItems.value.find((x) => x.id.toUpperCase() === q.toUpperCase())
+    if (match) selectNTQ(match)
+    return
+  }
+  await loadList()
   if (/^(PAR|PR)\d+$/i.test(q)) {
     await loadDetail(q.toUpperCase())
   } else if (filteredItems.value.length) {

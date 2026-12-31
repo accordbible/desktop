@@ -583,3 +583,60 @@ func morphGloss(path string, ids []int, column string, hebrew bool) map[int]stri
 	}
 	return out
 }
+
+// VerseDivergence holds verse-level MT vs. LXX comparison metadata from
+// mapping_BHSA_LXX.sqlite (verse_divergence table).
+type VerseDivergence struct {
+	Book              int     `json:"b"`
+	Chapter           int     `json:"c"`
+	Verse             int     `json:"v"`
+	DivergenceClass   string  `json:"divergence_class"`
+	LexicalSimilarity float64 `json:"lexical_similarity"`
+}
+
+// ChapterLXXDivergences returns verse-level MT vs. LXX divergence records for an OT book/chapter.
+// When chapter == 0, only high-signal divergences (major_divergence, mt_only, lxx_only) are returned.
+func ChapterLXXDivergences(dataDir string, book, chapter int) []VerseDivergence {
+	if book < 1 || book > 39 {
+		return []VerseDivergence{}
+	}
+	path := lxxMapPath(dataDir)
+	if _, err := os.Stat(path); err != nil {
+		return []VerseDivergence{}
+	}
+	conn, err := OpenReadOnly(path)
+	if err != nil {
+		return []VerseDivergence{}
+	}
+	var rows *sql.Rows
+	if chapter > 0 {
+		rows, err = conn.Query(
+			`SELECT b, c, v, divergence_class, lexical_similarity
+			 FROM verse_divergence
+			 WHERE b = ? AND c = ?
+			 ORDER BY v`,
+			book, chapter,
+		)
+	} else {
+		rows, err = conn.Query(
+			`SELECT b, c, v, divergence_class, lexical_similarity
+			 FROM verse_divergence
+			 WHERE b = ? AND divergence_class IN ('major_divergence', 'mt_only', 'lxx_only')
+			 ORDER BY c, v`,
+			book,
+		)
+	}
+	if err != nil {
+		return []VerseDivergence{}
+	}
+	defer rows.Close()
+
+	out := []VerseDivergence{}
+	for rows.Next() {
+		var d VerseDivergence
+		if err := rows.Scan(&d.Book, &d.Chapter, &d.Verse, &d.DivergenceClass, &d.LexicalSimilarity); err == nil {
+			out = append(out, d)
+		}
+	}
+	return out
+}

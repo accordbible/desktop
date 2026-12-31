@@ -20,6 +20,9 @@ Compare an entire chapter across multiple Bible translations simultaneously:
   - **Side-by-Side**: Displays translations in parallel columns with **sticky headers** so column names stay visible as you scroll.
 - **Custom Translation Set**: Choose which translations to include (saved in `chapter_comparison_bibles` in Settings).
 - **Area Placement**: Opens in the **Tool Area** by default, or in the **Bible Area** when **Bible Compare** (`compare_chapter_in_bible_area`) is enabled in Settings.
+- **MT vs. LXX Preset & Divergence Index (OT Chapters)**:
+  - Click the **`MT vs. LXX`** button on any Old Testament chapter (Books 1–39) to load `ABT` (Masoretic) and `ABT-LXX` (Septuagint) side-by-side in Verse-by-Verse mode (automatically selecting `-TC` or `-SC` for Chinese UI languages).
+  - Powered by the compact `verse_divergence` table in `mapping_BHSA_LXX.sqlite` (24,502 OT slots), verse numbers display color-coded badges for **Major MT/LXX Divergence** (`< 45%` lexical similarity, with percentage tooltip), **MT-only**, and **LXX-only** verses, with a toolbar filter (**`All | Major | MT/LXX Only`**) to jump straight to high-signal textual differences.
 - **Exports**: Export the comparison table as **`.txt`**, **`.docx`**, or **`.xlsx`**.
 - With **Mapped words** on, side-by-side chapter comparison writes the mapped Hebrew or Septuagint word beside each word, and marks a word that has no partner with a dotted underline.
 

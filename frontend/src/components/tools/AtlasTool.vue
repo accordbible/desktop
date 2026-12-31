@@ -176,6 +176,12 @@
           <q-btn flat dense round size="sm" icon="menu_book" @click="openInBible(activeItem)">
             <q-tooltip>{{ store.t('Open in Bible') }}</q-tooltip>
           </q-btn>
+          <q-btn flat dense round size="sm" icon="chat" color="primary" @click="discussInChat(activeItem)">
+            <q-tooltip>{{ store.t('Ask Chat') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round size="sm" icon="smart_toy" color="secondary" @click="discussInAgents(activeItem)">
+            <q-tooltip>{{ store.t('Quote in Agents') }}</q-tooltip>
+          </q-btn>
           <q-btn flat dense round size="sm" icon="download" @click="downloadImage(activeItem)">
             <q-tooltip>{{ store.t('Download') }}</q-tooltip>
           </q-btn>
@@ -473,6 +479,21 @@ function openItem(item: AtlasItem) {
 
 function openInBible(item: AtlasItem) {
   store.openInArea1(store.currentBible, item.book, item.chapter || 1, item.verse || 1)
+}
+
+function buildAtlasQuote(item: AtlasItem) {
+  const label = `${store.t('Atlas')}: ${item.title}`
+  const stopsText = (item.stops || []).map((s) => `${s.num}. ${s.name}${s.note ? ` — ${s.note}` : ''}`).join('\n')
+  const text = [item.title, item.subtitle, item.volume, stopsText].filter(Boolean).join('\n')
+  return { label, text }
+}
+
+function discussInChat(item: AtlasItem) {
+  store.focusChat({ quotes: [buildAtlasQuote(item)] })
+}
+
+function discussInAgents(item: AtlasItem) {
+  store.focusAgents({ quotes: [buildAtlasQuote(item)] })
 }
 
 function openLocation(st: AtlasStop) {

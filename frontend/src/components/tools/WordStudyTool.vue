@@ -12,6 +12,12 @@
       <q-btn color="primary" dense icon="search" :loading="loading" @click="loadStudy(inputQuery)">
         <q-tooltip>{{ store.t('Word Study') }}</q-tooltip>
       </q-btn>
+      <q-btn v-if="report && report.totalCount + report.lxxCount > 0" flat dense round icon="chat" color="primary" size="sm" @click="quoteStudyInChat">
+        <q-tooltip>{{ store.t('Ask Chat') }}</q-tooltip>
+      </q-btn>
+      <q-btn v-if="report && report.totalCount + report.lxxCount > 0" flat dense round icon="smart_toy" color="secondary" size="sm" @click="quoteStudyInAgents">
+        <q-tooltip>{{ store.t('Quote in Agents') }}</q-tooltip>
+      </q-btn>
       <q-btn v-if="report && report.totalCount + report.lxxCount > 0" flat dense round icon="download" size="sm">
         <q-tooltip>{{ store.t('Download') }}</q-tooltip>
         <q-menu>
@@ -198,10 +204,10 @@ function searchInBook(bookNo: number) {
   store.openInArea2('Verses', { query: `${bookName}:::${id}|%`, label: `${id} (${bookName})` }, true)
 }
 
-async function exportReport(fmt: 'txt' | 'docx') {
+function buildReportText(): string {
   const r = report.value
-  if (!r) return
-  const lines: string[] = [
+  if (!r) return ''
+  return [
     `Word Study: ${r.lexeme} (${r.primaryId || r.query})`,
     [r.transliteration, r.pronunciation ? `/${r.pronunciation}/` : ''].filter(Boolean).join(' '),
     `Gloss: ${r.gloss || ''}${r.chineseGloss ? ` / ${r.chineseGloss}` : ''}`,
@@ -215,9 +221,28 @@ async function exportReport(fmt: 'txt' | 'docx') {
     '',
     'Book Distribution:',
     ...(r.books || []).map((b) => `  - ${store.bookName(b.book)}: ${b.count}x`),
-  ]
+  ].join('\n')
+}
+
+function quoteStudyInChat() {
+  const r = report.value
+  const text = buildReportText().slice(0, 3000)
+  if (!r || !text) return
+  store.focusChat({ quotes: [{ label: `${store.t('Word Study')}: ${r.lexeme || r.primaryId || r.query}`, text }] })
+}
+
+function quoteStudyInAgents() {
+  const r = report.value
+  const text = buildReportText().slice(0, 3000)
+  if (!r || !text) return
+  store.focusAgents({ quotes: [{ label: `${store.t('Word Study')}: ${r.lexeme || r.primaryId || r.query}`, text }] })
+}
+
+async function exportReport(fmt: 'txt' | 'docx') {
+  const r = report.value
+  if (!r) return
   const name = `WordStudy_${r.primaryId || r.query}`
-  const saved = await callGo<string>(fmt === 'docx' ? 'ExportDOCX' : 'ExportTXT', name, lines.join('\n'))
+  const saved = await callGo<string>(fmt === 'docx' ? 'ExportDOCX' : 'ExportTXT', name, buildReportText())
   if (saved) $q.notify({ message: `${store.t('Saved to')} ${saved}`, type: 'positive' })
 }
 

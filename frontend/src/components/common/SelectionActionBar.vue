@@ -36,6 +36,9 @@
     <q-btn flat dense round size="md" icon="edit_note" @click="doNote">
       <q-tooltip>{{ store.t('Verse Note') }}</q-tooltip>
     </q-btn>
+    <q-btn flat dense round size="md" icon="chat" color="primary" @click="doAskChat">
+      <q-tooltip>{{ store.t('Ask Chat') }}</q-tooltip>
+    </q-btn>
     <q-btn flat dense round size="md" icon="smart_toy" color="secondary" @click="doQuoteAgents">
       <q-tooltip>{{ store.t('Quote in Agents') }}</q-tooltip>
     </q-btn>
@@ -139,6 +142,16 @@ async function doNote() {
     } catch {}
   }
   store.focusNotes(noteTabPayload('VerseNote', here, store.bookName(here.b), store.t(toolLabel.VerseNote)))
+}
+
+function doAskChat() {
+  const picked = selectionForSearchWithArea()
+  const words = picked.text.trim()
+  if (!words) return
+  dismissed.value = true
+  const here = picked.bcv || store.currentBCV
+  const label = `${store.bookName(here.b, true)} ${here.c}:${here.v}`
+  store.focusChat({ quotes: [{ label, text: words }] })
 }
 
 function doQuoteAgents() {

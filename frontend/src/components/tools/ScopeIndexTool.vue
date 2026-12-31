@@ -190,6 +190,109 @@
           <q-chip v-for="item in chapterCollections.parallels" :key="'a' + item.id" clickable outline color="primary" icon="compare_arrows" @click="openCollection('Parallels', item)">{{ item.topic }}</q-chip>
         </div>
       </q-expansion-item>
+      <q-expansion-item
+        v-if="scopeNTQuotations.length"
+        :model-value="!!sectionOpen.ntq"
+        icon="format_quote"
+        :label="`${store.t('NT Quotations of OT')} (${scopeNTQuotations.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.ntq = $event"
+      >
+        <div v-if="sectionOpen.ntq" class="q-pa-sm">
+          <q-chip
+            v-for="item in scopeNTQuotations"
+            :key="'ntq-' + item.id"
+            clickable
+            outline
+            color="teal"
+            icon="format_quote"
+            @click="openNTQuotation(item)"
+          >
+            {{ item.nt_ref }} ← {{ item.ot_ref }} [{{ item.source_alignment }}]
+          </q-chip>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
+        v-if="scopeTaxonomies.length"
+        :model-value="!!sectionOpen.taxonomies"
+        icon="fact_check"
+        :label="`${store.t('Bible Lists')} (${scopeTaxonomies.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.taxonomies = $event"
+      >
+        <div v-if="sectionOpen.taxonomies" class="q-pa-sm">
+          <q-chip
+            v-for="item in scopeTaxonomies"
+            :key="'tax-' + item.id"
+            clickable
+            outline
+            color="primary"
+            icon="fact_check"
+            @click="openTaxonomy(item)"
+          >
+            {{ item.title }} <span class="q-ml-xs text-caption">[{{ taxonomyKindLabel(item.kind) }}]</span>
+          </q-chip>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
+        v-if="isChapter && chapterSpeech.length"
+        :model-value="!!sectionOpen.speech"
+        icon="record_voice_over"
+        :label="`${store.t('Direct Speech')} (${chapterSpeech.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.speech = $event"
+      >
+        <div v-if="sectionOpen.speech" class="q-pa-sm">
+          <div class="row justify-end q-mb-xs">
+            <q-btn flat dense no-caps size="sm" color="primary" icon="open_in_new" :label="store.t('Open in Bible Lists')" @click="openChapterSpeech" />
+          </div>
+          <q-list dense separator>
+            <q-item v-for="s in chapterSpeech.slice(0, 40)" :key="'sp-' + s.id" clickable @click="store.openInArea1(store.currentBible, s.b, s.c, s.start_verse)">
+              <q-item-section>
+                <q-item-label>
+                  <span class="text-weight-medium text-primary">{{ s.ref }}</span>
+                  · {{ s.speaker || store.t('Unspecified') }}<template v-if="s.addressee"> → {{ s.addressee }}</template>
+                  <q-badge v-if="s.speech_genre" outline color="teal" class="q-ml-xs">{{ s.speech_genre.replace(/_/g, ' ') }}</q-badge>
+                </q-item-label>
+                <q-item-label caption lines="2">“{{ s.speech_text }}”</q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </div>
+      </q-expansion-item>
+      <q-expansion-item
+        v-if="scopeDivergences.length"
+        :model-value="!!sectionOpen.divergences"
+        icon="compare"
+        :label="`${store.t('MT vs. LXX Divergences')} (${scopeDivergences.length})`"
+        header-class="bg-primary text-white text-weight-bold"
+        expand-icon-class="text-white"
+        class="bm-index-section q-mb-sm"
+        @update:model-value="sectionOpen.divergences = $event"
+      >
+        <div v-if="sectionOpen.divergences" class="q-pa-sm">
+          <q-chip
+            v-for="d in scopeDivergences.slice(0, 120)"
+            :key="`div-${d.b}-${d.c}-${d.v}`"
+            clickable
+            outline
+            :color="d.divergence_class === 'major_divergence' ? 'amber-9' : d.divergence_class === 'mt_only' ? 'deep-orange' : 'teal'"
+            icon="compare_arrows"
+            @click="openDivergence(d)"
+          >
+            {{ store.bookName(d.b, true) }} {{ d.c }}:{{ d.v }}
+            <span class="q-ml-xs text-caption">
+              [{{ d.divergence_class === 'major_divergence' ? `${store.t('Major')} ${Math.round(d.lexical_similarity * 100)}%` : d.divergence_class === 'mt_only' ? 'MT' : 'LXX' }}]
+            </span>
+          </q-chip>
+        </div>
+      </q-expansion-item>
 
       <q-expansion-item
         v-if="!vocabLoaded || vocab.top.length || vocab.rare.length"
@@ -462,8 +565,12 @@ function openVisual(title: string, item: VisualHit) {
   store.openInNextArea2(title, { query: item.id, b: props.tab.b, c: props.tab.c, v: 1, label: item.title })
 }
 
-function openPerson(person: ScopePerson) {
-  store.openInNextArea2('Encyclopedias', { query: `BP${person.id}`, label: person.name })
+function openPerson(person: ScopePerson & { abe_id?: string }) {
+  if (person.abe_id) {
+    store.openInNextArea2('Encyclopedias', { query: person.abe_id, label: person.name })
+  } else {
+    store.openInNextArea2('Relationships', { query: `BP${person.id}`, label: person.name })
+  }
 }
 function openPersonId(id: number) {
   openPerson(personById(id))
@@ -732,13 +839,125 @@ async function ensureGraph() {
   graphLoaded.value = true
 }
 
+interface ScopeNTQuotation {
+  id: string
+  nt_book: number
+  nt_chapter: number
+  nt_verse: number
+  nt_ref: string
+  ot_ref: string
+  source_alignment: string
+}
+interface ScopeDivergence {
+  b: number
+  c: number
+  v: number
+  divergence_class: string
+  lexical_similarity: number
+}
+interface ScopeTaxonomy {
+  id: string
+  kind: string
+  b: number
+  c: number
+  v: number
+  title: string
+}
+interface ScopeDirectSpeech {
+  id: string
+  b: number
+  c: number
+  start_verse: number
+  ref: string
+  speaker: string
+  addressee: string
+  speech_genre: string
+  speech_text: string
+}
+const scopeNTQuotations = ref<ScopeNTQuotation[]>([])
+const scopeDivergences = ref<ScopeDivergence[]>([])
+const scopeTaxonomies = ref<ScopeTaxonomy[]>([])
+const chapterSpeech = ref<ScopeDirectSpeech[]>([])
+
+function taxonomyKindLabel(kind: string) {
+  switch (kind) {
+    case 'prayer': return store.t('Prayers')
+    case 'miracle': return store.t('Miracles')
+    case 'parable': return store.t('Parables')
+    case 'prophecy': return store.t('Messianic Prophecies')
+    case 'divine_name': return store.t('Divine Names')
+    case 'structure': return store.t('Covenants & Feasts')
+    default: return kind
+  }
+}
+
+function openTaxonomy(item: ScopeTaxonomy) {
+  store.openInArea2('BibleLists', {
+    query: item.id,
+    b: item.b,
+    c: item.c,
+    v: item.v,
+    label: `${store.t('Bible Lists')}: ${item.title}`,
+  }, true)
+}
+
+function openChapterSpeech() {
+  store.openInArea2('BibleLists', {
+    query: 'SPEECH',
+    b: props.tab.b,
+    c: props.tab.c,
+    v: 1,
+    label: `${store.t('Direct Speech')}: ${store.bookName(props.tab.b, true)} ${props.tab.c}`,
+  }, true)
+}
+
+function openNTQuotation(item: ScopeNTQuotation) {
+  store.openInArea2('Parallels', {
+    query: item.id,
+    b: item.nt_book,
+    c: item.nt_chapter,
+    v: item.nt_verse,
+    label: `${store.t('NT Quotations')}: ${item.nt_ref}`,
+  }, true)
+}
+
+function openDivergence(d: ScopeDivergence) {
+  store.openInArea2('CompareChapter', {
+    b: d.b,
+    c: d.c,
+    v: d.v,
+    query: 'MT-LXX',
+    label: `MT vs. LXX · ${store.bookName(d.b, true)} ${d.c}`,
+  }, true)
+}
+
 async function ensureCollections() {
-  if (!isChapter.value) return
   const gen = indexGeneration
-  const [collections, infos, maps] = await Promise.all([
+  const ch = scopeChapter()
+  const ntqPromise = callGo<ScopeNTQuotation[]>('GetNTQuotationsForScope', props.tab.b, ch, 0)
+  const taxPromise = callGo<ScopeTaxonomy[]>('GetTaxonomiesForScope', props.tab.b, ch, 0)
+  const divPromise = props.tab.b >= 1 && props.tab.b <= 39
+    ? callGo<ScopeDivergence[]>('GetChapterLXXDivergences', props.tab.b, ch)
+    : Promise.resolve([] as ScopeDivergence[])
+  if (!isChapter.value) {
+    const [ntqs, taxs, divs] = await Promise.all([ntqPromise, taxPromise, divPromise])
+    if (gen !== indexGeneration) return
+    scopeNTQuotations.value = ntqs || []
+    scopeTaxonomies.value = taxs || []
+    chapterSpeech.value = []
+    scopeDivergences.value = (divs || []).filter((d) =>
+      d.divergence_class === 'major_divergence' || d.divergence_class === 'mt_only' || d.divergence_class === 'lxx_only'
+    )
+    return
+  }
+  const [collections, infos, maps, ntqs, taxs, divs, speech] = await Promise.all([
     callGo<{ harmony: CollectionHit[]; promises: CollectionHit[]; parallels: CollectionHit[] }>('GetChapterCollectionsV2', props.tab.b, props.tab.c),
     callGo<VisualHit[]>('GetInfographicsForPassage', props.tab.b, props.tab.c, 1, ''),
     callGo<VisualHit[]>('GetAtlasForPassage', props.tab.b, props.tab.c, 1, ''),
+    ntqPromise,
+    taxPromise,
+    divPromise,
+    callGo<ScopeDirectSpeech[]>('ListDirectSpeech', '', '', '', props.tab.b, props.tab.c, 60),
   ])
   if (gen !== indexGeneration) return
   chapterCollections.value = {
@@ -748,6 +967,12 @@ async function ensureCollections() {
   }
   chapterInfographics.value = infos || []
   chapterAtlas.value = maps || []
+  scopeNTQuotations.value = ntqs || []
+  scopeTaxonomies.value = taxs || []
+  chapterSpeech.value = speech || []
+  scopeDivergences.value = (divs || []).filter((d) =>
+    d.divergence_class === 'major_divergence' || d.divergence_class === 'mt_only' || d.divergence_class === 'lxx_only'
+  )
 }
 
 function openSection(key: string, open: boolean) {
@@ -786,10 +1011,14 @@ async function load() {
   chapterCollections.value = { harmony: [], promises: [], parallels: [] }
   chapterInfographics.value = []
   chapterAtlas.value = []
+  scopeNTQuotations.value = []
+  scopeDivergences.value = []
+  scopeTaxonomies.value = []
+  chapterSpeech.value = []
   sectionOpen.value = {}
   mapOpen.value = false
   clearPlaceMap()
-  if (isChapter.value) void ensureCollections()
+  void ensureCollections()
 }
 
 function rarity(count?: number) {

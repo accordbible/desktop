@@ -13,9 +13,12 @@ func TestClassifyDataArchive(t *testing.T) {
 		wantName string
 		wantOpt  bool
 	}{
+		{"bibles/ABT.bible", "bibles", "ABT", false},
 		{"bibles/NET.bible", "bibles", "NET", false},
 		{"bibles/KJV.bible", "bibles", "KJV", false},
 		{"bibles/ESV.bible", "bibles", "ESV", true},
+		{"commentaries/cABEC.commentary", "commentaries", "cABEC", false},
+		{"commentaries/cABSC.commentary", "commentaries", "cABSC", false},
 		{"commentaries/AIC.commentary", "commentaries", "AIC", false},
 		{"commentaries/cCBSC.commentary", "commentaries", "cCBSC", true},
 		{"books/Easton.book", "books", "Easton", true},

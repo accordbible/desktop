@@ -276,6 +276,9 @@
                   <q-item clickable v-close-popup @click="openHere(r, true)">
                     <q-item-section>{{ store.t('Open in new tab') }}</q-item-section>
                   </q-item>
+                  <q-item clickable v-close-popup @click="askInChat(r)">
+                    <q-item-section>{{ store.t('Ask Chat') }}</q-item-section>
+                  </q-item>
                   <q-item clickable v-close-popup @click="askAbout(r)">
                     <q-item-section>{{ store.t('Quote in Agents') }}</q-item-section>
                   </q-item>
@@ -761,6 +764,13 @@ async function copyVerse(row: VerseHit) {
   } catch {
     $q.notify({ message: text, timeout: 4000 })
   }
+}
+
+async function askInChat(row: VerseHit) {
+  const text = await fetchVersePlain(row)
+  store.focusChat({
+    quotes: [{ label: `${row.bible} ${row.ref}`, text }],
+  })
 }
 
 async function askAbout(row: VerseHit) {
