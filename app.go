@@ -1943,6 +1943,57 @@ func (a *App) GetPromiseDetail(id, bible string, all bool) *db.PromiseDetail {
 	return db.FetchPromiseDetail(collDB, biblePath, bible, s.UiLanguage, id, limit)
 }
 
+func (a *App) ListABECategories() []db.ABECategoryCount {
+	s := a.cfg.GetSettings()
+	return db.ListABECategories(a.cfg.DataDir, s.UiLanguage)
+}
+
+func (a *App) SearchABE(query, category string, flagshipOnly bool, offset, limit int) []db.ABEEntry {
+	s := a.cfg.GetSettings()
+	q := strings.TrimSpace(query)
+	if q != "" && offset == 0 {
+		p := parser.NewVerseParser(s.UiLanguage)
+		refs := p.ExtractAllReferences(q, false)
+		if len(refs) > 0 {
+			r := refs[0]
+			v := r.Verse
+			if r.EndVerse > 0 && r.EndVerse != r.Verse {
+				v = 0
+			}
+			grouped := db.FindABEByScope(a.cfg.DataDir, s.UiLanguage, r.Book, r.Chapter, v)
+			var flat []db.ABEEntry
+			for _, grp := range []string{"people", "locations", "topics"} {
+				for _, e := range grouped[grp] {
+					if category != "" && e.CategoryEN != category {
+						continue
+					}
+					if flagshipOnly && e.Tier != 1 {
+						continue
+					}
+					flat = append(flat, e)
+				}
+			}
+			if len(flat) > 0 {
+				return flat
+			}
+		}
+	}
+	return db.SearchABE(a.cfg.DataDir, s.UiLanguage, q, category, flagshipOnly, offset, limit)
+}
+
+func (a *App) GetABEArticle(idOrQuery, articleLang string) *db.ABEArticle {
+	s := a.cfg.GetSettings()
+	if articleLang == "" {
+		articleLang = s.UiLanguage
+	}
+	return db.FetchABEArticle(a.cfg.DataDir, s.UiLanguage, articleLang, idOrQuery)
+}
+
+func (a *App) GetABEForScope(b, c, v int) map[string][]db.ABEEntry {
+	s := a.cfg.GetSettings()
+	return db.FindABEByScope(a.cfg.DataDir, s.UiLanguage, b, c, v)
+}
+
 func (a *App) ListInfographics(query, imgLang string, book int) []db.InfographicItem {
 	s := a.cfg.GetSettings()
 	if imgLang == "" {

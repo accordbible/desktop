@@ -257,6 +257,7 @@
                   <ParousiaView v-else-if="t.title === 'Parousia'" :tab="t" />
                   <HarmonyTool v-else-if="t.title === 'Harmony'" :tab="t" />
                   <CollectionTool v-else-if="t.title === 'Promises' || t.title === 'Parallels'" :tab="t" />
+                  <EncyclopediaTool v-else-if="['Encyclopedias', 'Encyclopedia', 'Topics', 'Characters', 'Locations', 'Dictionaries'].includes(t.title)" :tab="t" />
                   <NamesTool v-else-if="t.title === 'Names'" :tab="t" />
                   <ReferenceSearchView v-else-if="!(keepMedia && (t.title === 'Audio' || t.title === 'Podcast' || t.title === 'MultiTool'))" :tab="t" />
                 </q-tab-panel>
@@ -392,6 +393,7 @@ const ScopeIndexTool = defineAsyncComponent(() => import('./components/tools/Sco
 const ParousiaView = defineAsyncComponent(() => import('./components/teachings/ParousiaView.vue'))
 const HarmonyTool = defineAsyncComponent(() => import('./components/tools/HarmonyTool.vue'))
 const CollectionTool = defineAsyncComponent(() => import('./components/tools/CollectionTool.vue'))
+const EncyclopediaTool = defineAsyncComponent(() => import('./components/tools/EncyclopediaTool.vue'))
 const NamesTool = defineAsyncComponent(() => import('./components/tools/NamesTool.vue'))
 const AiChatView = defineAsyncComponent(() => import('./components/ai/AiChatView.vue'))
 const WordStudyTool = defineAsyncComponent(() => import('./components/tools/WordStudyTool.vue'))

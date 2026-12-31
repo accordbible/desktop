@@ -507,12 +507,12 @@ function openWordStudy(query: string, label?: string) {
 }
 
 function openPerson(id: string, label: string) {
-  store.openInArea2('Characters', { query: id, label: label || id }, true)
+  store.openInArea2('Encyclopedias', { query: id, label: label || id }, true)
   hideEnglishLookup()
 }
 
 function openLocation(id: string, label: string) {
-  store.openInArea2('Locations', { query: id, label: label || id }, true)
+  store.openInArea2('Encyclopedias', { query: id, label: label || id }, true)
   hideEnglishLookup()
 }
 

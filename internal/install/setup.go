@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -353,7 +354,7 @@ func syncData(ctx context.Context, req Request, report *Report, emit func(Progre
 			report.Skipped++
 			continue
 		}
-		finalPath := filepath.Join(req.DataDir, filepath.FromSlash(targetRel))
+		finalPath := archiveLocalPath(req.DataDir, targetRel)
 		_, statErr := os.Stat(finalPath)
 		local := statErr == nil
 		// In SelectiveMode (Mobile), skip optional Bibles/Commentaries/Books that
@@ -408,6 +409,28 @@ func syncData(ctx context.Context, req Request, report *Report, emit func(Progre
 		_ = saveManifest(req.DataDir, manifest)
 	}
 	return nil
+}
+
+func archiveLocalPath(dataDir, targetRel string) string {
+	slash := filepath.ToSlash(strings.TrimPrefix(targetRel, "/"))
+	direct := filepath.Join(dataDir, filepath.FromSlash(slash))
+	if _, err := os.Stat(direct); err == nil {
+		return direct
+	}
+	// Archives such as atlas/atlas_en.zip and infographics/infographics_en.zip
+	// unpack into atlas/en/ and infographics/en/ rather than atlas/atlas_en/.
+	dir, base := path.Split(slash)
+	dir = strings.TrimSuffix(dir, "/")
+	if dir != "" && strings.HasPrefix(base, dir+"_") {
+		short := strings.TrimPrefix(base, dir+"_")
+		if short != "" && !strings.Contains(short, "/") {
+			alt := filepath.Join(dataDir, filepath.FromSlash(dir), short)
+			if _, err := os.Stat(alt); err == nil {
+				return alt
+			}
+		}
+	}
+	return direct
 }
 
 func fetchArchive(ctx context.Context, repo, branch, dataRoot string, item archive, onBytes func(int64, int64)) error {

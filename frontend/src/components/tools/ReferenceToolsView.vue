@@ -638,53 +638,32 @@ const analysisSections = [
 ]
 const passage = ref('')
 const verseIndexSections = [
-  { key: 'exlbp', icon: 'person' },
-  { key: 'exlbl', icon: 'place' },
-  { key: 'exlbt', icon: 'topic' },
-  { key: 'dictionaries', icon: 'import_contacts' },
-  { key: 'encyclopedia', icon: 'school' },
+  { key: 'people', icon: 'person' },
+  { key: 'locations', icon: 'place' },
+  { key: 'topics', icon: 'school' },
 ]
 const verseChipsMap = ref<Record<string, { id: string; label: string }[]>>({})
 const verseLoaded = ref<Record<string, boolean>>({})
-const verseOpen = ref<Record<string, boolean>>({ exlbt: true })
+const verseOpen = ref<Record<string, boolean>>({ topics: true })
 let verseGeneration = 0
 const verseJobs = new Map<string, Promise<void>>()
 const summarySource = ref('')
-interface CollectionHit { tool: number; number: number; topic: string; key: string }
+interface CollectionHit { id: string; topic: string; key?: string }
 interface VerseChip { id: string; label: string }
 const verseCollections = ref<{ promises: CollectionHit[]; parallels: CollectionHit[] }>({ promises: [], parallels: [] })
-
-function verseModuleOf(kind: string, id: string) {
-  if (kind === 'encyclopedia') return id.split(':::')[0] || 'Encyclopedia'
-  return id.match(/^[A-Za-z]+/)?.[0] || 'Other'
-}
 
 function verseChipGroups(key: string): { title: string; chips: VerseChip[] }[] {
   const chips = verseChipsMap.value[key] || []
   if (!chips.length) return []
-  if (!['exlbt', 'dictionaries', 'encyclopedia'].includes(key)) {
-    return [{ title: '', chips }]
-  }
-  const buckets = new Map<string, VerseChip[]>()
-  for (const chip of chips) {
-    const title = verseModuleOf(key, chip.id)
-    buckets.set(title, [...(buckets.get(title) || []), chip])
-  }
-  return [...buckets.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([title, list]) => ({ title, chips: list }))
+  return [{ title: '', chips }]
 }
 
-function openVerseChip(key: string, chip: VerseChip) {
-  if (key === 'exlbp') store.openInArea2('Characters', { query: chip.id, label: chip.label }, true)
-  else if (key === 'exlbl') store.openInArea2('Locations', { query: chip.id, label: chip.label }, true)
-  else if (key === 'exlbt') store.openInArea2('Topics', { query: chip.id, label: chip.label }, true)
-  else if (key === 'dictionaries') store.openInArea2('Dictionaries', { query: chip.id, label: chip.label }, true)
-  else store.openInArea2('Encyclopedias', { query: chip.id, label: chip.label }, true)
+function openVerseChip(_key: string, chip: VerseChip) {
+  store.openInArea2('Encyclopedias', { query: chip.id, label: chip.label }, true)
 }
 
 function openCollection(title: 'Promises' | 'Parallels', item: CollectionHit) {
-  store.openInArea2(title, { query: item.key, b: props.tab.b, c: props.tab.c, v: props.tab.v, label: item.topic }, true)
+  store.openInArea2(title, { query: item.id || item.key || '', b: props.tab.b, c: props.tab.c, v: props.tab.v, label: item.topic }, true)
 }
 
 async function bibleForPassage() {
@@ -1400,11 +1379,14 @@ function indexBase(key: string) {
 
 function indexTitle(key: string) {
   const names: Record<string, string> = {
+    people: 'People',
+    locations: 'Locations',
+    topics: 'Topics & Theology',
     dictionaries: 'Bible Dictionaries',
     encyclopedia: 'Bible Encyclopedia',
-    exlbp: 'Bible People',
-    exlbt: 'Bible Topics',
-    exlbl: 'Bible Locations',
+    exlbp: 'People',
+    exlbt: 'Topics & Theology',
+    exlbl: 'Locations',
   }
   return store.t(names[indexBase(key)] || key)
 }
@@ -1421,38 +1403,47 @@ function resetVerseIndexes() {
   verseJobs.clear()
   verseChipsMap.value = {}
   verseLoaded.value = {}
-  verseOpen.value = { exlbt: true }
+  verseOpen.value = { topics: true }
   verseCollections.value = { promises: [], parallels: [] }
   const gen = verseGeneration
-  void ensureVerseSection('exlbt', gen)
+  void ensureVerseSection('topics', gen)
   void loadVerseCollections(gen)
 }
 
 async function ensureVerseSection(key: string, gen = verseGeneration) {
   if (verseLoaded.value[key]) return
-  const pending = verseJobs.get(key)
+  const pending = verseJobs.get('abe')
   if (pending) return pending
   const book = props.tab.b
   const chapter = props.tab.c
   const verse = props.tab.v
   const job = (async () => {
-    const chips = (await callGo<VerseChip[]>('GetVerseIndexSection', book, chapter, verse, key)) || []
+    const grouped = (await callGo<Record<string, { id: string; headword: string }[]>>('GetABEForScope', book, chapter, verse)) || {}
     if (gen !== verseGeneration) return
-    verseChipsMap.value = { ...verseChipsMap.value, [key]: chips }
-    verseLoaded.value = { ...verseLoaded.value, [key]: true }
+    const toChips = (list?: { id: string; headword: string }[]) => (list || []).map((e) => ({ id: e.id, label: e.headword }))
+    verseChipsMap.value = {
+      ...verseChipsMap.value,
+      people: toChips(grouped.people),
+      locations: toChips(grouped.locations),
+      topics: toChips(grouped.topics),
+    }
+    verseLoaded.value = { ...verseLoaded.value, people: true, locations: true, topics: true }
   })()
-  verseJobs.set(key, job)
+  verseJobs.set('abe', job)
   try {
     await job
   } finally {
-    if (verseJobs.get(key) === job) verseJobs.delete(key)
+    if (verseJobs.get('abe') === job) verseJobs.delete('abe')
   }
 }
 
 async function loadVerseCollections(gen: number) {
-  const collections = (await callGo<{ promises: CollectionHit[]; parallels: CollectionHit[] }>('GetVerseCollections', props.tab.b, props.tab.c, props.tab.v)) || { promises: [], parallels: [] }
+  const collections = (await callGo<{ promises: CollectionHit[]; parallels: CollectionHit[] }>('GetVerseCollectionsV2', props.tab.b, props.tab.c, props.tab.v)) || { promises: [], parallels: [] }
   if (gen !== verseGeneration) return
-  verseCollections.value = collections
+  verseCollections.value = {
+    promises: collections.promises || [],
+    parallels: collections.parallels || [],
+  }
 }
 
 function openVerseSection(key: string, open: boolean) {

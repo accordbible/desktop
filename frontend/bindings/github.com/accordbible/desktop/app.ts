@@ -175,6 +175,14 @@ export function FindReferences(query: string): $CancellablePromise<({ [_ in stri
     return $Call.ByID(1284994188, query);
 }
 
+export function GetABEArticle(idOrQuery: string, articleLang: string): $CancellablePromise<db$0.ABEArticle | null> {
+    return $Call.ByID(16895175, idOrQuery, articleLang);
+}
+
+export function GetABEForScope(b: number, c: number, v: number): $CancellablePromise<{ [_ in string]?: db$0.ABEEntry[] | null } | null> {
+    return $Call.ByID(1838923782, b, c, v);
+}
+
 export function GetAgentBackends(): $CancellablePromise<ai$0.AgentBackend[] | null> {
     return $Call.ByID(4090075309);
 }
@@ -588,6 +596,10 @@ export function LinkNoteHTML(html: string): $CancellablePromise<string> {
     return $Call.ByID(244680860, html);
 }
 
+export function ListABECategories(): $CancellablePromise<db$0.ABECategoryCount[] | null> {
+    return $Call.ByID(2890104001);
+}
+
 export function ListAllNotes(): $CancellablePromise<string[] | null> {
     return $Call.ByID(249240365);
 }
@@ -825,6 +837,10 @@ export function SaveTopicNote(name: string, content: string): $CancellablePromis
 
 export function SaveWorkspaceFile(rel: string, content: string): $CancellablePromise<void> {
     return $Call.ByID(3402917707, rel, content);
+}
+
+export function SearchABE(query: string, category: string, flagshipOnly: boolean, offset: number, limit: number): $CancellablePromise<db$0.ABEEntry[] | null> {
+    return $Call.ByID(2728904281, query, category, flagshipOnly, offset, limit);
 }
 
 export function SearchBible(query: string, bibles: string[] | null, bookFilter: number[] | null, mode: number, caseSensitive: boolean): $CancellablePromise<db$0.BibleSearchResponse> {

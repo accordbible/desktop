@@ -482,7 +482,7 @@ function openJourney() {
 function openArticle(place: Place | string) {
   const id = typeof place === 'string' ? place : place.id
   const name = typeof place === 'string' ? (placeById(place)?.name || place) : (place.name || place.id)
-  store.openInArea2('Locations', { query: id, label: name }, true)
+  store.openInArea2('Encyclopedias', { query: id, label: name }, true)
 }
 
 onMounted(async () => {

@@ -463,7 +463,7 @@ function openVisual(title: string, item: VisualHit) {
 }
 
 function openPerson(person: ScopePerson) {
-  store.openInNextArea2('Characters', { query: `BP${person.id}`, label: person.name })
+  store.openInNextArea2('Encyclopedias', { query: `BP${person.id}`, label: person.name })
 }
 function openPersonId(id: number) {
   openPerson(personById(id))
@@ -501,7 +501,7 @@ async function drawPlaceMap() {
     bounds.push([pin.lat, pin.lng])
     const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(placeMap)
     marker.bindTooltip(pin.name)
-    marker.on('click', () => store.openInNextArea2('Locations', { query: pin.id, label: pin.name }))
+    marker.on('click', () => store.openInNextArea2('Encyclopedias', { query: pin.id, label: pin.name }))
   }
   if (bounds.length > 1) placeMap.fitBounds(bounds, { padding: [24, 24] })
   setTimeout(() => placeMap?.invalidateSize(), 200)
@@ -519,7 +519,7 @@ const showTranslationVocab = computed(() => {
   return !!vocab.value.version
 })
 const graphLoaded = ref(false)
-const indexKeys = ['people', 'locations', 'topics', 'dictionaries', 'encyclopedia']
+const indexKeys = ['people', 'locations', 'topics']
 let indexGeneration = 0
 const sectionJobs = new Map<string, Promise<void>>()
 
@@ -549,26 +549,11 @@ function moduleOf(kind: string, id: string) {
 
 const groups = computed(() => {
   const raw = [
-    { key: 'people', label: 'Bible People', icon: 'person', chips: data.value.people || [] },
-    { key: 'locations', label: 'Bible Locations', icon: 'place', chips: data.value.locations || [] },
-    { key: 'topics', label: 'Bible Topics', icon: 'topic', chips: data.value.topics || [] },
-    { key: 'dictionaries', label: 'Bible Dictionaries', icon: 'import_contacts', chips: data.value.dictionaries || [] },
-    { key: 'encyclopedia', label: 'Bible Encyclopedia', icon: 'school', chips: data.value.encyclopedia || [] },
+    { key: 'people', label: 'People', icon: 'person', chips: data.value.people || [] },
+    { key: 'locations', label: 'Locations', icon: 'place', chips: data.value.locations || [] },
+    { key: 'topics', label: 'Topics & Theology', icon: 'school', chips: data.value.topics || [] },
   ]
-  return raw.map((group) => {
-    if (!['topics', 'dictionaries', 'encyclopedia'].includes(group.key)) {
-      return { ...group, sections: [{ title: '', chips: group.chips }] }
-    }
-    const buckets = new Map<string, Chip[]>()
-    for (const chip of group.chips) {
-      const title = moduleOf(group.key, chip.id)
-      buckets.set(title, [...(buckets.get(title) || []), chip])
-    }
-    const sections = [...buckets.entries()]
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([title, chips]) => ({ title, chips }))
-    return { ...group, sections }
-  })
+  return raw.map((group) => ({ ...group, sections: [{ title: '', chips: group.chips }] }))
 })
 
 const visibleGroups = computed(() => {
@@ -704,22 +689,28 @@ function scopeChapter() {
 
 async function ensureSection(key: string) {
   if (sectionLoaded.value[key]) return
-  const pending = sectionJobs.get(key)
+  const pending = sectionJobs.get('abe')
   if (pending) return pending
   const gen = indexGeneration
   const book = props.tab.b
   const chapter = scopeChapter()
   const job = (async () => {
-    const chips = (await callGo<Chip[]>('GetScopeIndexSection', book, chapter, key)) || []
+    const grouped = (await callGo<Record<string, { id: string; headword: string }[]>>('GetABEForScope', book, chapter, 0)) || {}
     if (gen !== indexGeneration) return
-    data.value = { ...data.value, [key]: chips }
-    sectionLoaded.value = { ...sectionLoaded.value, [key]: true }
+    const toChips = (list?: { id: string; headword: string }[]) => (list || []).map((e) => ({ id: e.id, label: e.headword }))
+    data.value = {
+      ...data.value,
+      people: toChips(grouped.people),
+      locations: toChips(grouped.locations),
+      topics: toChips(grouped.topics),
+    }
+    sectionLoaded.value = { ...sectionLoaded.value, people: true, locations: true, topics: true }
   })()
-  sectionJobs.set(key, job)
+  sectionJobs.set('abe', job)
   try {
     await job
   } finally {
-    if (sectionJobs.get(key) === job) sectionJobs.delete(key)
+    if (sectionJobs.get('abe') === job) sectionJobs.delete('abe')
   }
 }
 
@@ -869,12 +860,8 @@ function wordTip(word: TransWord) {
   return [`vv. ${verses}`, lemmas].filter(Boolean).join(' · ')
 }
 
-function openChip(kind: string, chip: Chip) {
-  if (kind === 'people') store.openInArea2('Characters', { query: chip.id, label: chip.label }, true)
-  else if (kind === 'locations') store.openInArea2('Locations', { query: chip.id, label: chip.label }, true)
-  else if (kind === 'topics') store.openInArea2('Topics', { query: chip.id, label: chip.label }, true)
-  else if (kind === 'dictionaries') store.openInArea2('Dictionaries', { query: chip.id, label: chip.label }, true)
-  else store.openInArea2('Encyclopedias', { query: chip.id, label: chip.label }, true)
+function openChip(_kind: string, chip: Chip) {
+  store.openInArea2('Encyclopedias', { query: chip.id, label: chip.label }, true)
 }
 
 function openBookTool(title: string, extra: Partial<TabItem> = {}) {

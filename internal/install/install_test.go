@@ -155,3 +155,25 @@ func TestWorkspaceKeepsNotes(t *testing.T) {
 		t.Fatal("agent files should update")
 	}
 }
+
+func TestArchiveLocalPath(t *testing.T) {
+	dir := t.TempDir()
+	atlasEn := filepath.Join(dir, "atlas", "en")
+	if err := os.MkdirAll(atlasEn, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	infoTc := filepath.Join(dir, "infographics", "tc")
+	if err := os.MkdirAll(infoTc, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := archiveLocalPath(dir, "atlas/atlas_en"); got != atlasEn {
+		t.Fatalf("atlas/atlas_en -> got %q, want %q", got, atlasEn)
+	}
+	if got := archiveLocalPath(dir, "infographics/infographics_tc"); got != infoTc {
+		t.Fatalf("infographics/infographics_tc -> got %q, want %q", got, infoTc)
+	}
+	missing := filepath.Join(dir, "atlas", "atlas_sc")
+	if got := archiveLocalPath(dir, "atlas/atlas_sc"); got != missing {
+		t.Fatalf("missing atlas/atlas_sc -> got %q, want %q", got, missing)
+	}
+}

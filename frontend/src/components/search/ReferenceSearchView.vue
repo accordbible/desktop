@@ -303,8 +303,8 @@ function strongLexicon(q: string) {
   for (const prefix of ['BDAG', 'HALOT', 'CHALOT', 'LSJ']) {
     if (upper.startsWith(prefix)) return installedLexicon(prefix)
   }
-  if (/^H\d/.test(upper)) return installedLexicon(store.settings.hebrew_lexicon || 'TBESH')
-  if (/^G\d/.test(upper)) return installedLexicon(store.settings.greek_lexicon || 'TBESG')
+  if (/^H\d/.test(upper)) return installedLexicon(store.settings.hebrew_lexicon || 'ABHL')
+  if (/^G\d/.test(upper)) return installedLexicon(store.settings.greek_lexicon || 'ABGL')
   return ''
 }
 
@@ -312,7 +312,7 @@ function initialLexicon() {
   const fav = store.settings.favorite_lexicon
   if (fav && installedLexicon(fav)) return fav
   if (installedLexicon('Morphology')) return 'Morphology'
-  return store.settings.hebrew_lexicon || 'TBESH'
+  return store.settings.hebrew_lexicon || 'ABHL'
 }
 
 function rememberLexicon(name: string) {

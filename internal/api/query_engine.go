@@ -180,16 +180,23 @@ func (e *Engine) executeRaw(rawQuery, lang string, custom bool) string {
 		return e.getLexicon(rest, custom)
 	case "chronology":
 		return e.getChronology(rest)
-	case "topics":
-		return e.getEXLB("exlbt", rest, lang)
-	case "locations":
-		return e.getEXLB("exlbl", rest, lang)
-	case "characters":
-		return e.getEXLB("exlbp", rest, lang)
-	case "dictionaries":
-		return studyMarkdown(db.FetchDataEntry(filepath.Join(e.Cfg.DataDir, "data", "dictionary.data"), "Dictionary", rest))
-	case "encyclopedias":
-		return e.getEncyclopedia(rest)
+	case "topics", "locations", "characters", "dictionaries", "encyclopedias", "encyclopedia":
+		if art := db.FetchABEArticle(e.Cfg.DataDir, lang, lang, rest); art != nil && art.HTML != "" {
+			return studyMarkdown(art.HTML)
+		}
+		if keyword == "dictionaries" {
+			return studyMarkdown(db.FetchDataEntry(filepath.Join(e.Cfg.DataDir, "data", "dictionary.data"), "Dictionary", rest))
+		}
+		if keyword == "encyclopedias" || keyword == "encyclopedia" {
+			return e.getEncyclopedia(rest)
+		}
+		exlbTbl := "exlbt"
+		if keyword == "locations" {
+			exlbTbl = "exlbl"
+		} else if keyword == "characters" {
+			exlbTbl = "exlbp"
+		}
+		return e.getEXLB(exlbTbl, rest, lang)
 	default:
 		return "[NO_CONTENT]"
 	}

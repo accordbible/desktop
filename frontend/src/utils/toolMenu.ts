@@ -7,14 +7,14 @@ export const toolOptions = [
   'Xrefs', 'Treasury', 'Commentary', 'Morphology', 'CompareChapter',
   'VerseComparison', 'Timelines', 'Chronology', 'Audio', 'Podcast',
   'ReadingPlan', 'Books', 'BookNote', 'ChapterNote', 'VerseNote', 'Notepad', 'StudyHub', 'MultiTool',
-  'Verses', 'Harmony', 'Parallels', 'Promises', 'Topics', 'Relationships',
-  'Characters', 'Infographics', 'Atlas', 'Maps', 'Journey', 'Locations', 'Dictionaries',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'Relationships',
+  'Infographics', 'Atlas', 'Maps', 'Journey',
   'Encyclopedias', 'Lexicons', 'Agents',
 ]
 
 export const searchToolIds = [
-  'Verses', 'Harmony', 'Parallels', 'Promises', 'Topics', 'Relationships',
-  'Characters', 'Infographics', 'Atlas', 'Maps', 'Journey', 'Locations', 'Dictionaries',
+  'Verses', 'Harmony', 'Parallels', 'Promises', 'Relationships',
+  'Infographics', 'Atlas', 'Maps', 'Journey',
   'Encyclopedias', 'Lexicons',
 ]
 

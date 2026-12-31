@@ -302,7 +302,7 @@ body.body--dark qere.bm-qere {
   font-weight: 600;
   color: #9a3412;
   margin-inline-start: 0.2em;
-  cursor: help;
+  cursor: pointer;
 }
 body.body--dark .bm-ketiv {
   color: #fdba74;
@@ -395,7 +395,7 @@ j {
 }
 body.body--dark woj,
 body.body--dark j {
-  color: var(--bm-woj-color-dark, #ff8a80);
+  color: var(--bm-woj-color-dark, #cbedc7);
 }
 mbn {
   font-size: 0.82em;
@@ -692,7 +692,10 @@ body.body--dark font[color="5"],
 body.body--dark font.c5 { color: #9ca3af; }
 
 .tooltip-word {
-  cursor: help;
+  cursor: pointer;
+}
+[onclick] {
+  cursor: pointer;
 }
 .bm-tip-download-btn {
   display: inline-block;

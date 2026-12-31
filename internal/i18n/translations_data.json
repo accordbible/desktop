@@ -488,7 +488,7 @@
     "Secondary": "輔色",
     "Negative": "警示色",
     "Favorite commentaries": "常用註釋",
-    "Up to 3. Leave empty for AI, Cambridge, and the Biblical Illustrator.": "最多三個。留空則使用 AI、Cambridge 與 Biblical Illustrator。",
+    "Up to 3. Leave empty for ABEC, ABSC, and AIC.": "最多三個。留空則使用 ABEC、ABSC 與 AIC。",
     "AHGB-Par OT Translation 1": "平行本舊約譯文 1",
     "AHGB-Par OT Translation 2": "平行本舊約譯文 2",
     "AHGB-Par NT Translation 1": "平行本新約譯文 1",
@@ -887,7 +887,14 @@
     "stops": "個站點",
     "Zoom in": "放大",
     "Zoom out": "縮小",
-    "Reset zoom": "重設縮放"
+    "Reset zoom": "重設縮放",
+    "Browse": "瀏覽",
+    "Passage": "經文相關",
+    "Flagship": "精選",
+    "People": "人物",
+    "Topics & Theology": "主題與神學",
+    "Open in Maps": "在地圖中開啟",
+    "Search encyclopedia, person, place, or reference": "搜尋百科、人物、地點或經文"
   },
   "sc": {
     "Add Bible Tab": "新圣经标签页",
@@ -1359,7 +1366,7 @@
     "Secondary": "辅色",
     "Negative": "警示色",
     "Favorite commentaries": "常用注释",
-    "Up to 3. Leave empty for AI, Cambridge, and the Biblical Illustrator.": "最多三个。留空则使用 AI、Cambridge 与 Biblical Illustrator。",
+    "Up to 3. Leave empty for ABEC, ABSC, and AIC.": "最多三个。留空则使用 ABEC、ABSC 与 AIC。",
     "AHGB-Par OT Translation 1": "平行本旧约译文 1",
     "AHGB-Par OT Translation 2": "平行本旧约译文 2",
     "AHGB-Par NT Translation 1": "平行本新约译文 1",
@@ -1758,6 +1765,13 @@
     "stops": "个站点",
     "Zoom in": "放大",
     "Zoom out": "缩小",
-    "Reset zoom": "重设缩放"
+    "Reset zoom": "重设缩放",
+    "Browse": "浏览",
+    "Passage": "经文相关",
+    "Flagship": "精选",
+    "People": "人物",
+    "Topics & Theology": "主题与神学",
+    "Open in Maps": "在地图中打开",
+    "Search encyclopedia, person, place, or reference": "搜索百科、人物、地点或经文"
   }
 }

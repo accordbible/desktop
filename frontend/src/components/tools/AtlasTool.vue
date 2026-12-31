@@ -477,7 +477,7 @@ function openInBible(item: AtlasItem) {
 
 function openLocation(st: AtlasStop) {
   if (!st.bl_id) return
-  store.openInArea2('Locations', { query: st.bl_id, label: st.name || st.bl_id }, true)
+  store.openInArea2('Encyclopedias', { query: st.bl_id, label: st.name || st.bl_id }, true)
 }
 
 function downloadImage(item: AtlasItem) {

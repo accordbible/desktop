@@ -168,9 +168,11 @@ function defaultModule() {
   const fav = store.settings.favorite_commentary
   if (fav && list.includes(fav)) return fav
   const lang = store.settings.ui_language
+  const abec = lang === 'tc' && list.includes('ABEC-TC') ? 'ABEC-TC' : lang === 'sc' && list.includes('ABEC-SC') ? 'ABEC-SC' : 'ABEC'
+  if (list.includes(abec)) return abec
   const ai = lang === 'tc' ? 'AICTC' : lang === 'sc' ? 'AICSC' : 'AIC'
   if (list.includes(ai)) return ai
-  return list[0] || 'AIC'
+  return list[0] || 'ABEC'
 }
 
 function filterComm(val: string, update: (fn: () => void) => void) {
@@ -202,9 +204,11 @@ function applyQuery(raw: string) {
 const quickMods = computed(() => {
   const installed = new Set(store.resources.commentaries || [])
   const lang = store.settings.ui_language
+  const abec = lang === 'tc' && installed.has('ABEC-TC') ? 'ABEC-TC' : lang === 'sc' && installed.has('ABEC-SC') ? 'ABEC-SC' : 'ABEC'
+  const absc = lang === 'tc' && installed.has('ABSC-TC') ? 'ABSC-TC' : lang === 'sc' && installed.has('ABSC-SC') ? 'ABSC-SC' : 'ABSC'
   const ai = lang === 'tc' ? 'AICTC' : lang === 'sc' ? 'AICSC' : 'AIC'
   const saved = ((store.settings.favorite_commentaries || []) as string[]).filter((m) => installed.has(m))
-  const preferred = saved.length ? saved : [ai, 'CBSC', 'BI']
+  const preferred = saved.length ? saved : [abec, absc, ai]
   const out: string[] = []
   for (const mod of preferred) {
     if (installed.has(mod) && !out.includes(mod)) out.push(mod)

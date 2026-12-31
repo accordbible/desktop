@@ -186,8 +186,8 @@ function strongLex(w: MorphWord) {
     if (hasLex('LXX')) return 'LXX'
     return 'MorphologyLXX'
   }
-  if (septuagint.value || w.b >= 40) return store.settings.greek_lexicon || 'TBESG'
-  return store.settings.hebrew_lexicon || 'TBESH'
+  if (septuagint.value || w.b >= 40) return store.settings.greek_lexicon || 'ABGL'
+  return store.settings.hebrew_lexicon || 'ABHL'
 }
 
 function isOn(w: MorphWord, i: number) {

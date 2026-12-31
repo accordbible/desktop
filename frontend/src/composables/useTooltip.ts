@@ -97,7 +97,13 @@ export function initTooltipListeners() {
     const key = `${word}@${lxxMinConf(store.settings.lxx_pair_min_conf)}`
     let html = cache.get(key)
     if (!html) {
-      const res = await callGo<{ description: string } | null>('GetTooltipData', word)
+      let res: { description: string } | null = null
+      try {
+        res = await callGo<{ description: string } | null>('GetTooltipData', word)
+      } catch (err) {
+        console.warn('GetTooltipData failed:', word, err)
+        return
+      }
       if (!res || !res.description) return
       html = res.description
       cache.set(key, html)

@@ -561,26 +561,22 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
       }
       case 'bibleDict': {
         const path = String(args[0] || '')
-        store.openInArea2('Dictionaries', { query: path, label: path || 'Dictionary' }, true)
+        store.openInArea2('Encyclopedias', { query: path, label: path || 'Encyclopedia' }, true)
         break
       }
       case 'encyclopedia': {
         const table = String(args[0] || '')
         const path = String(args[1] || '')
         store.openInArea2('Encyclopedias', {
-          query: path ? `${table}:::${path}` : table,
-          label: path || 'Encyclopedia',
+          query: path || table,
+          label: path || table || 'Encyclopedia',
         }, true)
         break
       }
       case 'exlbl':
-        store.openInArea2('Locations', { query: String(args[0] || ''), label: 'Locations' }, true)
-        break
       case 'exlbp':
-        store.openInArea2('Characters', { query: String(args[0] || ''), label: 'Characters' }, true)
-        break
       case 'exlbt':
-        store.openInArea2('Topics', { query: String(args[0] || ''), label: 'Topics' }, true)
+        store.openInArea2('Encyclopedias', { query: String(args[0] || ''), label: 'Encyclopedia' }, true)
         break
       case 'promise':
         store.openInArea2('Promises', { query: `${args[0]}.${args[1]}`, label: 'Promises' }, true)
@@ -648,26 +644,9 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
         break
       }
       case 'searchEntry': {
-        const module = String(args[0] || '')
         const title = String(args[1] || args[0] || '')
-        const dictionaries = ['AMT', 'BBD', 'BMC', 'BUC', 'CBA', 'DRE', 'EAS', 'FAU', 'FOS', 'HBN', 'MOR', 'PMD', 'SBD', 'USS', 'VNT']
-        const encyclopedias = ['DAC', 'DCG', 'HAS', 'ISB', 'ISBE', 'KIT', 'MSC']
-        const topics = ['HIT', 'NAV', 'TCR', 'TOR', 'TOP']
-        if (dictionaries.includes(module)) {
-          store.openInArea2('Dictionaries', {
-            query: title ? `${module}:::${title}` : module,
-            label: title || 'Dictionary',
-          }, true)
-        } else if (encyclopedias.includes(module)) {
-          const table = module === 'ISBE' ? 'ISB' : module
-          store.openInArea2('Encyclopedias', { query: `${table}:::${title}`, label: title || 'Encyclopedia' }, true)
-        } else if (topics.includes(module)) {
-          store.openInArea2('Topics', { query: title, label: title || 'Topic' }, true)
-        } else if (module === 'EXLBL' || module === 'EXLBP' || module === 'EXLBT') {
-          const tool = module === 'EXLBL' ? 'Locations' : module === 'EXLBP' ? 'Characters' : 'Topics'
-          store.openInArea2(tool, { query: title, label: title || store.t(tool) }, true)
-        } else if (title) {
-          store.openInArea2('Dictionaries', { query: title, label: title }, true)
+        if (title) {
+          store.openInArea2('Encyclopedias', { query: title, label: title || 'Encyclopedia' }, true)
         }
         break
       }

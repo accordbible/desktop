@@ -142,14 +142,14 @@
             </q-input>
           </div>
           <div class="bm-span-6">
-            <q-input :model-value="colorValue('woj_color_dark', '#ff8a80')" :label="store.t('Words of Jesus (Dark)')" dense outlined @update:model-value="store.settings.woj_color_dark = String($event || '')">
+            <q-input :model-value="colorValue('woj_color_dark', '#cbedc7')" :label="store.t('Words of Jesus (Dark)')" dense outlined @update:model-value="store.settings.woj_color_dark = String($event || '')">
               <template #prepend>
-                <div class="bm-swatch" :style="{ background: colorValue('woj_color_dark', '#ff8a80') }" />
+                <div class="bm-swatch" :style="{ background: colorValue('woj_color_dark', '#cbedc7') }" />
               </template>
               <template #append>
                 <q-icon name="colorize" class="cursor-pointer">
                   <q-popup-proxy cover>
-                    <q-color :model-value="colorValue('woj_color_dark', '#ff8a80')" @update:model-value="store.settings.woj_color_dark = $event" />
+                    <q-color :model-value="colorValue('woj_color_dark', '#cbedc7')" @update:model-value="store.settings.woj_color_dark = $event" />
                   </q-popup-proxy>
                 </q-icon>
               </template>
@@ -360,7 +360,7 @@
               dense
               :max-values="3"
               :label="store.t('Favorite commentaries')"
-              :hint="store.t('Up to 3. Leave empty for AI, Cambridge, and the Biblical Illustrator.')"
+              :hint="store.t('Up to 3. Leave empty for ABEC, ABSC, and AIC.')"
               @update:model-value="store.settings.favorite_commentaries = $event"
             />
           </div>
@@ -1021,8 +1021,9 @@ async function resetSettings() {
     await store.saveSettings()
     snapshot = JSON.parse(JSON.stringify(store.settings))
     $q.notify({ message: store.t('Settings restored'), type: 'positive', timeout: 1500 })
-  } catch {
-    $q.notify({ message: store.t('Could not save settings'), type: 'negative' })
+  } catch (err) {
+    console.error('ResetSettings failed:', err)
+    $q.notify({ message: store.t('Could not save settings'), caption: err instanceof Error ? err.message : '', type: 'negative' })
   }
 }
 const audioOpen = ref(false)
@@ -1283,9 +1284,10 @@ async function saveAndClose() {
     snapshot = JSON.parse(JSON.stringify(store.settings))
     store.settingsDialogOpen = false
     $q.notify({ message: store.t('Saved!'), type: 'positive', timeout: 1500 })
-  } catch {
+  } catch (err) {
     saving = false
-    $q.notify({ message: store.t('Could not save settings'), type: 'negative' })
+    console.error('SaveSettings failed:', err)
+    $q.notify({ message: store.t('Could not save settings'), caption: err instanceof Error ? err.message : '', type: 'negative' })
   }
 }
 </script>

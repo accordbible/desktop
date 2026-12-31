@@ -337,7 +337,7 @@ function focusStop(i: number) {
 }
 
 function openArticle(place: Place) {
-  store.openInArea2('Locations', { query: place.id, label: place.name || place.id }, true)
+  store.openInArea2('Encyclopedias', { query: place.id, label: place.name || place.id }, true)
 }
 
 async function copyItinerary() {

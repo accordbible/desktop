@@ -8,15 +8,18 @@
     <q-btn flat dense round size="md" icon="content_copy" @click="doCopy">
       <q-tooltip>{{ store.t('Copy') }}</q-tooltip>
     </q-btn>
-    <q-btn flat dense round size="md" icon="abc" @click="doLookup">
-      <q-tooltip>{{ store.t('Lookup') }}</q-tooltip>
-    </q-btn>
     <q-btn flat dense round size="md" icon="menu_book" @click="doSearch">
       <q-tooltip>{{ store.t('Search Bible') }}</q-tooltip>
     </q-btn>
+    <q-btn flat dense round size="md" icon="abc" @click="doLookup">
+      <q-tooltip>{{ store.t('Lookup') }}</q-tooltip>
+    </q-btn>
+    <q-btn flat dense round size="md" icon="school" @click="doEncyclopedia">
+      <q-tooltip>{{ store.t('Encyclopedia') }}</q-tooltip>
+    </q-btn>
     <q-btn flat dense round size="md" icon="construction">
       <q-tooltip>{{ store.t('Search Tools') }}</q-tooltip>
-      <q-menu class="bm-sel-tools-menu">
+      <q-menu class="bm-sel-tools-menu" anchor="top middle" self="bottom middle" :offset="[0, 10]">
         <q-list dense style="min-width: 170px">
           <q-item
             v-for="id in popupSearchTools"
@@ -54,7 +57,7 @@ import { noteTabPayload, searchToolIds, toolLabel } from '../../utils/toolMenu'
 const store = useAppStore()
 const $q = useQuasar()
 const dismissed = ref(false)
-const popupSearchTools = searchToolIds.filter((id) => id !== 'Verses')
+const popupSearchTools = searchToolIds.filter((id) => id !== 'Verses' && id !== 'Encyclopedias')
 
 watch([hasWordSelection, selectionVersion], ([has]) => {
   if (has) dismissed.value = false
@@ -79,6 +82,16 @@ const visible = computed(() => {
 function doLookup() {
   dismissed.value = true
   triggerEnglishLookup()
+}
+
+function doEncyclopedia() {
+  const picked = selectionForSearchWithArea()
+  if (!picked.text) return
+  dismissed.value = true
+  store.openInArea2('Encyclopedias', {
+    query: picked.text,
+    label: `${store.t('Encyclopedia')}: ${picked.text.slice(0, 24)}`,
+  }, true)
 }
 
 function doSearch() {
