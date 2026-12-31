@@ -33,7 +33,7 @@ AccordBible 將以往分散的參考搜尋工具整合為單一多語言 **Accor
 ## 原文詞典（`Lexicons`）
 
 - 支援 Strong's 編號（`H430`、`G26`）、希伯來／希臘字根、**ABHL**／**ABGL** 條目編號（`ABHL1812` 等）與中英文釋義搜尋。
-- 內建並支援 **ABHL**（預設希伯來文詞典）、**ABGL**（預設希臘文詞典）、**TBESH**、**TBESG**、**BDB**、**BDBE**、**BDAG**、**HALOT**、**CHALOT**、**LSJ**、**Morphology**、**MorphologyLXX** 與自訂 `.lexicon`。
+- 內建並支援 **ABHL**（預設希伯來文詞典）、**ABGL**（預設希臘文詞典）、**TBESH**、**TBESG**、**BDB**、**BDBE**、**BDAG**、**HALOT**、**CHALOT**、**LSJ**、**Forms**、**Books**、**FormsLXX**、**BooksLXX** 與自訂 `.lexicon`。
 - 修復 HTML 標籤內希伯來數字斷行問題，所有內文詞典連結（`abhlid`、`abglid`、`halotid`、`bdagid` 等）皆可直接點擊開啟。
 
 ---

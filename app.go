@@ -977,7 +977,7 @@ func (a *App) CompareVerse(bibles []string, b, c, v int) []VerseCompareRow {
 func (a *App) GetMorphologyBreakdown(query string, books []int, chapter int, bible string) []db.MorphCount {
 	morphFile := "morphology.sqlite"
 	source := ""
-	if strings.HasPrefix(strings.TrimSpace(query), "L") {
+	if strings.HasPrefix(strings.TrimSpace(query), "L") || db.LXXBible(bible) {
 		morphFile = "morphologyLXX.sqlite"
 		source = "main"
 		if db.LXXAlternate(bible) {
@@ -1014,7 +1014,7 @@ func (a *App) searchBible(query string, bibles []string, bookFilter []int, mode 
 	if db.IsMorphologyQuery(query) {
 		morphFile := "morphology.sqlite"
 		source := ""
-		if strings.HasPrefix(strings.TrimSpace(query), "L") {
+		if strings.HasPrefix(strings.TrimSpace(query), "L") || (len(bibles) > 0 && db.LXXBible(bibles[0])) {
 			morphFile = "morphologyLXX.sqlite"
 			source = db.LXXMorphSource(bibles)
 		}

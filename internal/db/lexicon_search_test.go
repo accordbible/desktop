@@ -57,8 +57,8 @@ func TestSearchLexiconByGloss(t *testing.T) {
 func TestConcordanceEntryOpens(t *testing.T) {
 	home, _ := os.UserHomeDir()
 	files := []string{
-		home + "/biblemate/data/lexicons/ConcordanceMorphology.lexicon",
-		home + "/biblemate/data/lexicons/ConcordanceBook.lexicon",
+		home + "/biblemate/data/lexicons/Forms.lexicon",
+		home + "/biblemate/data/lexicons/Books.lexicon",
 	}
 	for _, path := range files {
 		if _, err := os.Stat(path); err != nil {

@@ -877,10 +877,10 @@ func injectParallelClauses(content, clauseDB1, clauseDB2 string, b, c int, lxx b
 }
 
 var (
-	morphQueryRe = regexp.MustCompile(`^([EGHL][0-9]+)\|(.*)$`)
-	// Hebrew stem names use a curly quote (hif‘il, pi“el) and an infinitive
-	// construct uses parentheses. Those characters are data, not SQL.
-	morphLikeRe = regexp.MustCompile(`^[%_,a-zA-Z0-9 \-()‘’“”]+$`)
+	morphQueryRe = regexp.MustCompile(`^(ABHL[0-9]+|ABGL[0-9]+|[EGHL][0-9]+)\|(.*)$`)
+	// Hebrew stem names use a curly quote (hif‘il, pi“el) or straight apostrophe (hif'il),
+	// and an infinitive construct uses parentheses. Those characters are data, not SQL.
+	morphLikeRe = regexp.MustCompile(`^[%_,a-zA-Z0-9 \-()'‘’“”]+$`)
 	// A Greek parsing code uses hyphens, as in N-DSF. A Septuagint code can also
 	// join two tags with + or /, as in C+RP.NS or N.G/D. The code is a bound value.
 	morphCodeRe = regexp.MustCompile(`^[A-Za-z0-9.+/-]+$`)

@@ -121,9 +121,11 @@ func getMorphologyTooltip(word, morphDBPath string, availableLexicons map[string
 	}
 
 	var presentExtras []string
+	var extraExprs []string
 	for _, col := range extraCols {
 		if present[col] {
 			presentExtras = append(presentExtras, col)
+			extraExprs = append(extraExprs, "COALESCE("+col+", '')")
 		}
 	}
 
@@ -138,10 +140,10 @@ func getMorphologyTooltip(word, morphDBPath string, availableLexicons map[string
 	case present["RefinedTranslation"]:
 		transExpr = "COALESCE(RefinedTranslation, '')"
 	}
-	baseCols := "WordID, Book, Chapter, Verse, Word, LexicalEntry, MorphologyCode, Morphology, Lexeme, Transliteration, Pronunciation, Interlinear, " + transExpr
+	baseCols := "WordID, Book, Chapter, Verse, COALESCE(Word, ''), COALESCE(LexicalEntry, ''), COALESCE(MorphologyCode, ''), COALESCE(Morphology, ''), COALESCE(Lexeme, ''), COALESCE(Transliteration, ''), COALESCE(Pronunciation, ''), COALESCE(Interlinear, ''), " + transExpr
 	cols := baseCols
-	if len(presentExtras) > 0 {
-		cols += ", " + strings.Join(presentExtras, ", ")
+	if len(extraExprs) > 0 {
+		cols += ", " + strings.Join(extraExprs, ", ")
 	}
 
 	isLXX := strings.HasPrefix(word, "wl")

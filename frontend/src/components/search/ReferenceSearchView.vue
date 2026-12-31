@@ -294,8 +294,6 @@ function installedAccordLexicon(base: 'ABHL' | 'ABGL') {
 function strongLexicon(q: string) {
   const id = q.trim()
   const upper = id.toUpperCase()
-  if (/^E\d/.test(upper)) return installedLexicon('Morphology')
-  if (/^L\d/.test(upper)) return installedLexicon('MorphologyLXX')
   if (upper.startsWith('ABHL')) return installedAccordLexicon('ABHL')
   if (upper.startsWith('ABGL')) return installedAccordLexicon('ABGL')
   if (upper.startsWith('BDBE')) return installedLexicon('BDBE')
@@ -311,7 +309,6 @@ function strongLexicon(q: string) {
 function initialLexicon() {
   const fav = store.settings.favorite_lexicon
   if (fav && installedLexicon(fav)) return fav
-  if (installedLexicon('Morphology')) return 'Morphology'
   return store.settings.hebrew_lexicon || 'ABHL'
 }
 
@@ -328,14 +325,14 @@ function openingLexicon(q: string) {
 
 // Pressing Enter follows the same id rules, including a lower-case number.
 function enterLexicon(q: string, current: string) {
-  const morph = new Set(['Morphology', 'MorphologyLXX', 'ConcordanceMorphology', 'ConcordanceBook'])
+  const morph = new Set(['Forms', 'Books', 'FormsLXX', 'BooksLXX'])
   const upperQ = q.trim().toUpperCase()
   const upperCur = (current || '').toUpperCase()
   if (upperCur.startsWith('ABHL') && upperQ.startsWith('ABHL')) return ''
   if (upperCur.startsWith('ABGL') && upperQ.startsWith('ABGL')) return ''
   const next = strongLexicon(q)
   if (!next || next === current) return ''
-  if ((next === 'Morphology' || next === 'MorphologyLXX') && morph.has(current)) return ''
+  if (morph.has(current) && morph.has(next)) return ''
   return next
 }
 

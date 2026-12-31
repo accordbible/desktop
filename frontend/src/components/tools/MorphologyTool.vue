@@ -61,16 +61,13 @@
               <q-btn flat dense no-caps color="primary" label="AHGB-Int" @click="searchIn(w, 'AHGB-Int')" />
               <q-btn v-for="bible in searchBibles" :key="bible" flat dense no-caps color="primary" :label="bible" @click="searchIn(w, bible)" />
             </template>
-            <q-btn flat dense no-caps color="secondary" :label="store.t('Forms')" @click="openLex(septuagint ? 'MorphologyLXX' : 'Morphology', formId(w))">
-              <q-tooltip>{{ store.t('Word forms & morphology') }}</q-tooltip>
-            </q-btn>
             <q-btn v-if="formId(w)" flat dense no-caps color="secondary" :label="store.t('Word Study')" @click="openWordStudy(w)">
               <q-tooltip>{{ store.t('Original Word Study') }}</q-tooltip>
             </q-btn>
-            <q-btn v-if="hasLex('ConcordanceMorphology') && !septuagintForm(w)" flat dense no-caps color="secondary" :label="store.t('By Form')" @click="openLex('ConcordanceMorphology', formId(w))">
+            <q-btn v-if="formLex('Forms', w)" flat dense no-caps color="secondary" :label="store.t('Forms')" @click="openLex(formLex('Forms', w), formId(w))">
               <q-tooltip>{{ store.t('Concordance grouped by form') }}</q-tooltip>
             </q-btn>
-            <q-btn v-if="hasLex('ConcordanceBook') && !septuagintForm(w)" flat dense no-caps color="secondary" :label="store.t('By Book')" @click="openLex('ConcordanceBook', formId(w))">
+            <q-btn v-if="formLex('Books', w)" flat dense no-caps color="secondary" :label="store.t('Books')" @click="openLex(formLex('Books', w), formId(w))">
               <q-tooltip>{{ store.t('Concordance grouped by book') }}</q-tooltip>
             </q-btn>
             <q-btn flat dense no-caps color="secondary" :label="store.t('Lexicon')" @click="openLex(strongLex(w), strongId(w))">
@@ -166,8 +163,13 @@ function formId(w: MorphWord) {
   return lexicalIds(w)[0] || ''
 }
 
-function septuagintForm(w: MorphWord) {
-  return formId(w).toUpperCase().startsWith('L')
+function formLex(base: 'Forms' | 'Books', w: MorphWord) {
+  const name = septuagintForm(w) ? `${base}LXX` : base
+  return hasLex(name) ? name : ''
+}
+
+function septuagintForm(_w: MorphWord) {
+  return septuagint.value
 }
 
 function strongId(w: MorphWord) {
@@ -181,10 +183,13 @@ function hasLex(name: string) {
 
 function strongLex(w: MorphWord) {
   const id = strongId(w).toUpperCase()
-  if (id.startsWith('L')) {
-    if (hasLex('MorphologyLXX')) return 'MorphologyLXX'
-    if (hasLex('LXX')) return 'LXX'
-    return 'MorphologyLXX'
+  if (id.startsWith('ABHL')) {
+    if (hasLex('ABHL')) return 'ABHL'
+    return store.settings.hebrew_lexicon || 'ABHL'
+  }
+  if (id.startsWith('ABGL')) {
+    if (hasLex('ABGL')) return 'ABGL'
+    return store.settings.greek_lexicon || 'ABGL'
   }
   if (septuagint.value || w.b >= 40) return store.settings.greek_lexicon || 'ABGL'
   return store.settings.hebrew_lexicon || 'ABHL'

@@ -143,7 +143,7 @@
 |---|---|---|
 | `favorite_commentary` | `"ABEC"` | 主註釋書模組 |
 | `favorite_encyclopedia` | `"ISB"` | 預設百科全書 |
-| `favorite_lexicon` | `"Morphology"` | 記住上次手動選擇的詞典分頁 |
+| `favorite_lexicon` | `"ABHL"` | 記住上次手動選擇的詞典分頁 |
 | `woj_color` / `woj_color_dark` | `"#b71c1c"` / `"#cbedc7"` | 耶穌的話（`<woj>`）於淺色／深色模式之顯示顏色 |
 | `default_tool` | `"Agents"` | 全新啟動時預設開啟的工具 |
 | `compare_chapter_verse_by_verse` | `false` | 整章對照中採用逐節對比或並排檢視 |

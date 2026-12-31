@@ -68,16 +68,29 @@ func isLexicalCode(s string) bool {
 	if len(s) < 2 {
 		return false
 	}
-	c := unicode.ToUpper(rune(s[0]))
+	up := strings.ToUpper(s)
+	if strings.HasPrefix(up, "ABHL") || strings.HasPrefix(up, "ABGL") {
+		rest := up[4:]
+		if len(rest) == 0 || !unicode.IsDigit(rune(rest[0])) {
+			return false
+		}
+		for _, r := range rest {
+			if !unicode.IsDigit(r) && !unicode.IsLetter(r) {
+				return false
+			}
+		}
+		return true
+	}
+	c := rune(up[0])
 	if c != 'H' && c != 'G' && c != 'E' && c != 'L' {
 		return false
 	}
-	for _, r := range s[1:] {
+	for _, r := range up[1:] {
 		if !unicode.IsDigit(r) && !unicode.IsLetter(r) {
 			return false
 		}
 	}
-	return unicode.IsDigit(rune(s[1]))
+	return unicode.IsDigit(rune(up[1]))
 }
 
 // GetWordStudy builds a comprehensive original-language Word Study report
@@ -128,7 +141,7 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 	}
 	rep.PrimaryID = targetID
 	if rep.Language == "" {
-		if strings.HasPrefix(targetID, "H") || strings.HasPrefix(targetID, "E") {
+		if strings.HasPrefix(targetID, "H") || strings.HasPrefix(targetID, "E") || strings.HasPrefix(targetID, "ABHL") {
 			rep.Language = "hebrew"
 		} else {
 			rep.Language = "greek"
@@ -419,7 +432,7 @@ func queryMTToLXXEquivalents(mapPath, lxxPath string, hebWordIDs []int) []WordSt
 				eq.Lexeme = lex
 				eq.Gloss = inter
 				for _, id := range parseLexicalIDs(lexEntry) {
-					if strings.HasPrefix(id, "G") || strings.HasPrefix(id, "L") {
+					if strings.HasPrefix(id, "G") || strings.HasPrefix(id, "L") || strings.HasPrefix(id, "ABGL") {
 						eq.LexicalEntry = id
 						break
 					}
@@ -511,7 +524,7 @@ func queryLXXToMTEquivalents(mapPath, morphPath string, grkWordIDs []int) []Word
 				eq.Lexeme = lex
 				eq.Gloss = gloss
 				for _, id := range parseLexicalIDs(lexEntry) {
-					if strings.HasPrefix(id, "H") {
+					if strings.HasPrefix(id, "H") || strings.HasPrefix(id, "ABHL") {
 						eq.LexicalEntry = id
 						break
 					}

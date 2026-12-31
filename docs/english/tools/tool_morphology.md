@@ -19,13 +19,12 @@ Translations often smooth over grammatical nuances that carry real theological w
 2. **Select a Verse**: Enter any verse reference (e.g. `John 1:1` or `Genesis 1:1`), or enable **Sync** to follow your active Bible verse.
 3. **Filter by Grammatical Tag**: Use the tag filter to isolate specific parts of speech (e.g., Verbs, Nouns, Participles, Imperatives) or search for a specific lexical root. A morphology search highlights each matching word in a tagged Bible, using its `wh`, `wl`, or `w` id.
 4. **Open Lexicon & Concordance**: Each word card provides quick buttons (with hover tooltips):
-   - **Forms**: Open word forms & morphology in the `Morphology` lexicon.
-   - **By Form**: Open a concordance grouped by morphological form (`ConcordanceMorphology`).
-   - **By Book**: Open a concordance grouped by Bible book (`ConcordanceBook`).
+   - **Forms**: Open a concordance grouped by morphological form (`Forms`).
+   - **Books**: Open a concordance grouped by Bible book (`Books`).
    - **Lexicon**: Open the full Strong's dictionary entry in **Lexicons**.
 5. **Play Audio**: Listen to BHS5 / OGNT word or lexeme pronunciation directly.
 6. **Export**: Export the verse's morphology table as **`.txt`**, **`.docx`**, or **`.xlsx`**.
 
 ## Septuagint
 
-Open a Septuagint Bible, such as `LXX` or `ABT-LXX`, and turn on **Sync**. Morphology then lists the Greek words of that verse. Each word keeps its `wl` number, so the tooltip still names the Hebrew partner. **Forms** opens the `MorphologyLXX` lexicon. **Lexicon** opens the Strong's number, such as `G2316`. The search buttons are the Septuagint editions you have installed, and the hits follow Septuagint verse numbers. A search such as `L706192|Noun,%` uses the same file, and the breakdown chart includes these `L` searches. `LXX-a` and `ABT-LXX-a` read the alternate edition.
+Open a Septuagint Bible, such as `LXX` or `ABT-LXX`, and turn on **Sync**. Morphology then lists the Greek words of that verse. Each word keeps its `wl` number, so the tooltip still names the Hebrew partner. **Forms** opens `FormsLXX` and **Books** opens `BooksLXX` (matching Hebrew/Greek concordances). **Lexicon** opens the `ABGL` / Strong's entry. The search buttons are the Septuagint editions you have installed, and the hits follow Septuagint verse numbers. A search such as `ABGL11240|Aorist,%` uses the same file, and the breakdown chart includes these searches. `LXX-a` and `ABT-LXX-a` read the alternate edition.

@@ -286,7 +286,7 @@ func DefaultUserSettings() UserSettings {
 		FavoriteCommentaries:    []string{},
 		FavoriteTool:            "Xrefs",
 		FavoriteEncyclopedia:    "ISB",
-		FavoriteLexicon:         "Morphology",
+		FavoriteLexicon:         "ABHL",
 		HebrewLexicon:           "ABHL",
 		GreekLexicon:            "ABGL",
 		OpbOtTrans1:             "ABT",

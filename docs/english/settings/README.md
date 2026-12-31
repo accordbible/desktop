@@ -155,7 +155,7 @@ Some workspace, tool, and state preferences are managed directly in their respec
 |---|---|---|
 | `favorite_commentary` | `"ABEC"` | Primary commentary module |
 | `favorite_encyclopedia` | `"ISB"` | Default encyclopedia (legacy fallback key) |
-| `favorite_lexicon` | `"Morphology"` | Remembers the last lexicon module manually selected in the Lexicons dropdown |
+| `favorite_lexicon` | `"ABHL"` | Remembers the last lexicon module manually selected in the Lexicons dropdown |
 | `default_tool` | `"Agents"` | Default tool on fresh launch |
 | `compare_chapter_verse_by_verse` | `false` | Verse-by-Verse vs. Side-by-Side layout in Chapter Comparison |
 | `compare_chapter_diff` | `false` | Enable word-diff highlighting in Chapter Comparison |

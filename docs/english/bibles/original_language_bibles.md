@@ -52,10 +52,10 @@ Across all five original-language modes:
 1. **Instant Hover Tooltips** (toggleable in Settings):
    - Hover over (or click) any Hebrew or Greek word (`wh`, `w`, or `wl` in LXX/ABT-LXX) to see:
      - **Manuscript form** with transliteration and pronunciation
-     - **Lexical / lemma form** and Strong's / `MorphologyLXX` (`L70...`) number
+     - **Lexical / lemma form** and Strong's / `ABGL` number
      - **Full morphological parsing** (part of speech, tense/voice/mood, case/number/gender, Hebrew stem/binyan, etc.)
      - **Interlinear gloss** and concise lexicon definition
-   - Click the manuscript word or lemma inside the tooltip to open full entries in **Lexicons** (`Morphology` or `MorphologyLXX`) or **Word Morphology** search.
+   - Click the manuscript word or lemma inside the tooltip to open full entries in **Lexicons** (`ABHL` or `ABGL`) or **Word Morphology** search.
 
 2. **Word & Lexeme Audio**:
    - Play **BHS5** (Hebrew), **OGNT** (Greek NT), and **LXX / LXX-a** (Greek Septuagint) pronunciation audio directly from the tooltip for both the inflected manuscript form and the dictionary lemma form.

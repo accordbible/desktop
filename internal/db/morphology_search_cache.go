@@ -529,7 +529,7 @@ func morphologyHitTags(morphDB, query, source string, verses [][3]int) map[[3]in
 	if !ok {
 		ids = morphologyWordIDsSQL(morphDB, query, source, want)
 	}
-	return tagsFromWordIDs(query, ids)
+	return tagsFromWordIDs(query, source, ids)
 }
 
 func morphologyWordIDsCached(morphDB, query string, want map[[3]int]struct{}) (map[[3]int][]int, bool) {
@@ -591,8 +591,8 @@ func morphologyWordIDsSQL(morphDB, query, source string, want map[[3]int]struct{
 	return out
 }
 
-func tagsFromWordIDs(query string, ids map[[3]int][]int) map[[3]int][]string {
-	lxx := strings.HasPrefix(strings.ToUpper(strings.TrimSpace(query)), "L")
+func tagsFromWordIDs(query, source string, ids map[[3]int][]int) map[[3]int][]string {
+	lxx := source != "" || strings.HasPrefix(strings.ToUpper(strings.TrimSpace(query)), "L")
 	out := make(map[[3]int][]string, len(ids))
 	for ref, list := range ids {
 		sort.Ints(list)

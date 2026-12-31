@@ -1047,7 +1047,7 @@ const hitTotal = computed(() => {
 })
 
 async function loadMorphology() {
-  if (!/^[EGHL]\d+\|/i.test(query.value.trim())) {
+  if (!/^(?:ABHL|ABGL|[EGHL])\d+\|/i.test(query.value.trim())) {
     morphBars.value = []
     return
   }
@@ -1059,7 +1059,7 @@ async function loadMorphology() {
 }
 
 function applyMorph(morphology: string) {
-  const match = query.value.trim().match(/^([EGHL]\d+)\|/i)
+  const match = query.value.trim().match(/^((?:ABHL|ABGL|[EGHL])\d+)\|/i)
   if (!match) return
   query.value = `${match[1]}|${morphology},%`
   runSearch()

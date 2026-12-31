@@ -34,7 +34,7 @@ Powered by the unified `~/accordbible/data/collections.sqlite` (replacing the le
 ## Lexicons (`Lexicons`)
 
 - Browse or search by Strong's number (`H430`, `G26`), Hebrew/Greek lemma, **ABHL** / **ABGL** IDs (`ABHL1812`, `ABGL...`), or English/Chinese gloss.
-- Supports **ABHL** (Accord Bible Hebrew Lexicon — default Hebrew lexicon), **ABGL** (Accord Bible Greek Lexicon — default Greek lexicon), **TBESH**, **TBESG**, **BDB**, **BDBE**, **BDAG**, **HALOT**, **CHALOT**, **LSJ**, **Morphology**, **MorphologyLXX**, and custom `.lexicon` databases.
+- Supports **ABHL** (Accord Bible Hebrew Lexicon — default Hebrew lexicon), **ABGL** (Accord Bible Greek Lexicon — default Greek lexicon), **TBESH**, **TBESG**, **BDB**, **BDBE**, **BDAG**, **HALOT**, **CHALOT**, **LSJ**, **Forms**, **Books**, **FormsLXX**, **BooksLXX**, and custom `.lexicon` databases.
 - **Clickable Lexicon Cross-References**: All inline lexicon links (`abhlid`, `abglid`, `halotid`, `bdagid`, `bdbid`, `bdbeid`, `chalotid`, `lsjid`) open directly in the Lexicons tab without corrupting HTML attributes during Hebrew digit normalization.
 
 ---
