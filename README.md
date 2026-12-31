@@ -61,9 +61,9 @@
 
 ## Download & Install
 
-Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v1.0.4**](https://github.com/accordbible/desktop/releases/tag/v1.0.4)) and in `build/bin/`:
+Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v2**](https://github.com/accordbible/desktop/releases/tag/v2)) and in `build/bin/`:
 
-> **Latest Release (`v1.0.4` — 2026-12-24):** Rebuilt binaries for all platforms (Windows `amd64`/`arm64`, macOS Universal, Linux `amd64`/`arm64`) with streamlined and expanded AccordBible Agents documentation and reference guides.
+> **Latest Release (`v2` — 2026-12-31):** Rebuilt binaries for all platforms (Windows `amd64`/`arm64`, macOS Universal, Linux `amd64`/`arm64`). Major update featuring the unified **Encyclopedia**, **Harmony** / **Parallels** / **Promises** upgrade, **Infographics** & **Atlas**, **Bible Lists**, **AI Integration** (fast API-backed **Chat** + **Agents** with consistent `Ask Chat` / `Quote in Agents`), full `ABHL` / `ABGL` standardization (including LXX `morphologyLXX.sqlite`, `Forms` / `Books` / `FormsLXX` / `BooksLXX` concordances), and `ABT-LXX` in core downloads.
 
 | Platform | Architecture | Download / Install |
 | :--- | :--- | :--- |
