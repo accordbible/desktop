@@ -9,13 +9,13 @@ export const toolOptions = [
   'ReadingPlan', 'Books', 'BookNote', 'ChapterNote', 'VerseNote', 'Notepad', 'StudyHub', 'MultiTool',
   'Verses', 'Harmony', 'Parallels', 'Promises', 'BibleLists', 'Relationships',
   'Infographics', 'Atlas', 'Maps', 'Journey',
-  'Encyclopedias', 'Lexicons', 'Chat', 'Agents',
+  'Encyclopedias', 'WordStudy', 'Lexicons', 'Chat', 'Agents',
 ]
 
 export const searchToolIds = [
   'Verses', 'Harmony', 'Parallels', 'Promises', 'BibleLists', 'Relationships',
   'Infographics', 'Atlas', 'Maps', 'Journey',
-  'Encyclopedias', 'Lexicons',
+  'Encyclopedias', 'WordStudy', 'Lexicons',
 ]
 
 export function isSearchTool(id: string) {
@@ -73,6 +73,7 @@ export const toolLabel: Record<string, string> = {
   StudyHub: 'Study Hub',
   MultiTool: 'Multi-Tool Workspace',
   Verses: 'Verses',
+  WordStudy: 'Word Study',
   Lexicons: 'Lexicons',
   Dictionaries: 'Dictionaries',
   Encyclopedias: 'Encyclopedia',
@@ -133,6 +134,7 @@ export const toolIcon: Record<string, string> = {
   Locations: 'place',
   Dictionaries: 'import_contacts',
   Encyclopedias: 'school',
+  WordStudy: 'insights',
   Lexicons: 'translate',
   Agents: 'smart_toy',
   Chat: 'chat',

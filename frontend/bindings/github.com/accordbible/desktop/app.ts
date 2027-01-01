@@ -573,10 +573,17 @@ export function GetVerseIndexSection(b: number, c: number, v: number, section: s
 }
 
 /**
- * GetWordStudy builds a comprehensive original-language Word Study report for a Strong's/Lexical ID or Hebrew/Greek word.
+ * GetWordStudy builds a comprehensive original-language Word Study report using the current UI language.
  */
 export function GetWordStudy(query: string): $CancellablePromise<db$0.WordStudyReport> {
     return $Call.ByID(3898817212, query);
+}
+
+/**
+ * GetWordStudyLang builds a trilingual Word Study report in the requested language ("en", "tc", or "sc").
+ */
+export function GetWordStudyLang(query: string, lang: string): $CancellablePromise<db$0.WordStudyReport> {
+    return $Call.ByID(3000008816, query, lang);
 }
 
 export function GetWorkspaceBackends(): $CancellablePromise<{ [_ in string]?: string } | null> {

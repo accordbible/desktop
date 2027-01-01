@@ -73,6 +73,7 @@ export type {
     WordNetLookupResult,
     WordNetSense,
     WordStudyBookCount,
+    WordStudyCandidate,
     WordStudyCount,
     WordStudyEquivalent,
     WordStudyReport

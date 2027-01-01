@@ -20,7 +20,7 @@
 |---|---|---|
 | **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **智能圣经搜索**（`Book <= 39` 视为 MT 希伯来文、`Book >= 40` 视为 NT 希腊文；匹配 `LexicalEntry` 的 Strong's／ETCBC 编号与 `Lexeme`/`Word` 原文字词）与**原文词汇查询** |
 | **`morphology.sqlite`** | `Transliteration`, `Pronunciation`, `Gloss`, `Interlinear`, `Morphology` | **希伯来文／希腊文词汇查询**显示（查询时使用 `COALESCE` 兼容空值，但保留才能显示完整音译、发音、释义与形态学解析） |
-| **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `InterlinearChinese`, `Morphology`, `LexicalEntry` | **希腊文词汇查询**（将 LXX 条目与 NT 合并，并通过 `InterlinearChinese` 提供中文释义；`Interlinear` 为空时以 `LiteralTranslation` 回退） |
+| **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `Interlinear_TC`, `Morphology`, `LexicalEntry` | **希腊文词汇查询**（将 LXX 条目与 NT 合并，并通过 `Interlinear_TC` 提供中文释义；`Interlinear` 为空时以 `LiteralTranslation` 回退） |
 
 > [!IMPORTANT]
 > 若重命名 `morphology` 数据表或删除／改名上述字段，`LookupOriginalWord` 或智能搜索的原文匹配将会失效。请在 `morphology.sqlite` 中保持标准书卷编号（`1–39` 旧约、`40–66` 新约）。

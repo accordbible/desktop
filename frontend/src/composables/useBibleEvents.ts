@@ -109,7 +109,11 @@ function areaOf(el: Element | null): 'bible' | 'tool' | '' {
 }
 
 function cleanSelection(raw: string) {
-  return raw.replace(/\s+/g, ' ').trim().slice(0, 4000)
+  return raw
+    .replace(/[\u24B6-\u24E9\u2690\u2691\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 4000)
 }
 
 function usableSearchText(text: string) {
@@ -428,6 +432,16 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
   document.addEventListener('touchend', rememberSelection, { passive: true })
   document.addEventListener('keyup', rememberSelection)
   document.addEventListener('select', rememberSelection, true)
+  document.addEventListener('pointerover', (ev) => {
+    const target = ev.target as Element | null
+    const label = target?.closest?.('.bm-entry-list .q-item__label') as HTMLElement | null
+    if (!label) return
+    const text = (label.textContent || '').trim()
+    if (!text) return
+    const overflowed = label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1
+    if (overflowed) label.title = text
+    else if (label.title === text) label.removeAttribute('title')
+  }, { passive: true })
 
   document.addEventListener('click', (ev) => {
     const target = ev.target as Element | null

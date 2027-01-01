@@ -28,10 +28,10 @@ func ReverseInterlinearWords(morphDB, morphLXX string, book, chapter int) []RevG
 
 // ReverseInterlinearGlosses reads an English gloss for one original-language chapter.
 // AHGB uses Translation from morphology.sqlite. ARLXX and ARLXX-a use
-// RefinedTranslation from morphologyLXX.sqlite. prefix is the word id on the
+// Translation from morphologyLXX.sqlite. prefix is the word id on the
 // page: wh, w, or wl. source limits a Septuagint edition; an empty source reads every row.
 func ReverseInterlinearGlosses(path string, book, chapter int, prefix, column, source string) []RevGloss {
-	if path == "" || (column != "Translation" && column != "RefinedTranslation") {
+	if path == "" || column != "Translation" {
 		return nil
 	}
 	if source != "" && source != "main" && source != "alternate" {

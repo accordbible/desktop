@@ -486,9 +486,9 @@ func (a *App) GetReverseInterlinear(bible string, book, chapter int) []db.RevGlo
 		}
 		return glossOrEmpty(db.ReverseInterlinearGlosses(a.cfg.ResolveDB("morphology.sqlite", custom), book, chapter, prefix, "Translation", ""))
 	case "ARLXX":
-		return glossOrEmpty(db.ReverseInterlinearGlosses(a.cfg.ResolveDB("morphologyLXX.sqlite", custom), book, chapter, "wl", "RefinedTranslation", "main"))
+		return glossOrEmpty(db.ReverseInterlinearGlosses(a.cfg.ResolveDB("morphologyLXX.sqlite", custom), book, chapter, "wl", "Translation", "main"))
 	case "ARLXX-a":
-		return glossOrEmpty(db.ReverseInterlinearGlosses(a.cfg.ResolveDB("morphologyLXX.sqlite", custom), book, chapter, "wl", "RefinedTranslation", "alternate"))
+		return glossOrEmpty(db.ReverseInterlinearGlosses(a.cfg.ResolveDB("morphologyLXX.sqlite", custom), book, chapter, "wl", "Translation", "alternate"))
 	}
 	if !a.reverseInterlinearBible(bible) {
 		return []db.RevGloss{}
@@ -755,15 +755,20 @@ func (a *App) WarmOriginalLookup() {
 	db.WarmOriginalIndex(morphPath, lxxPath)
 }
 
-// GetWordStudy builds a comprehensive original-language Word Study report for a Strong's/Lexical ID or Hebrew/Greek word.
+// GetWordStudy builds a comprehensive original-language Word Study report using the current UI language.
 func (a *App) GetWordStudy(query string) db.WordStudyReport {
+	return a.GetWordStudyLang(query, a.cfg.GetSettings().UiLanguage)
+}
+
+// GetWordStudyLang builds a trilingual Word Study report in the requested language ("en", "tc", or "sc").
+func (a *App) GetWordStudyLang(query, lang string) db.WordStudyReport {
 	custom := a.cfg.IsCustomAuthorized()
 	morphPath := a.cfg.ResolveDB("morphology.sqlite", custom)
 	lxxPath := a.cfg.ResolveDB("morphologyLXX.sqlite", custom)
 	mapPath := a.cfg.ResolveDB("mapping_BHSA_LXX.sqlite", custom)
-	rep, err := db.GetWordStudy(morphPath, lxxPath, mapPath, query)
+	rep, err := db.GetWordStudyLang(morphPath, lxxPath, mapPath, query, lang)
 	if err != nil {
-		return db.WordStudyReport{Query: strings.TrimSpace(query)}
+		return db.WordStudyReport{Query: strings.TrimSpace(query), Lang: lang}
 	}
 	return rep
 }

@@ -902,8 +902,8 @@ func morphologyWhere(query string, books []int, chapter int) (string, []any, boo
 	if m == nil {
 		return "", nil, false
 	}
-	clause := `LexicalEntry LIKE ?`
-	args := []any{m[1] + ",%"}
+	clause := `LexicalEntry = ?`
+	args := []any{m[1]}
 	for _, part := range strings.Split(m[2], "|") {
 		part = strings.TrimSpace(part)
 		if part == "" {

@@ -137,8 +137,6 @@ func getMorphologyTooltip(word, morphDBPath string, availableLexicons map[string
 		transExpr = "COALESCE(Translation, '')"
 	case present["LiteralTranslation"]:
 		transExpr = "COALESCE(LiteralTranslation, '')"
-	case present["RefinedTranslation"]:
-		transExpr = "COALESCE(RefinedTranslation, '')"
 	}
 	baseCols := "WordID, Book, Chapter, Verse, COALESCE(Word, ''), COALESCE(LexicalEntry, ''), COALESCE(MorphologyCode, ''), COALESCE(Morphology, ''), COALESCE(Lexeme, ''), COALESCE(Transliteration, ''), COALESCE(Pronunciation, ''), COALESCE(Interlinear, ''), " + transExpr
 	cols := baseCols

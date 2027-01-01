@@ -214,6 +214,7 @@ const searchTools = [
   { id: 'Maps', label: 'Maps', icon: 'map' },
   { id: 'Journey', label: 'Journey', icon: 'route' },
   { id: 'Encyclopedias', label: 'Encyclopedia', icon: 'school' },
+  { id: 'WordStudy', label: 'Word Study', icon: 'insights' },
   { id: 'Lexicons', label: 'Lexicons', icon: 'translate' },
 ]
 

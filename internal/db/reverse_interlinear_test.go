@@ -51,14 +51,14 @@ func TestOriginalReverseGlosses(t *testing.T) {
 		t.Fatalf("AHGB Matthew gloss w1 = %q", greek["w1"])
 	}
 	main := map[string]string{}
-	for _, w := range ReverseInterlinearGlosses(lxx, 1, 1, "wl", "RefinedTranslation", "main") {
+	for _, w := range ReverseInterlinearGlosses(lxx, 1, 1, "wl", "Translation", "main") {
 		main[w.ID] = w.Word
 	}
 	if main["wl1"] != "In" || main["wl3"] != "made" || main["wl4"] != "" {
 		t.Fatalf("ARLXX glosses wl1=%q wl3=%q wl4=%q", main["wl1"], main["wl3"], main["wl4"])
 	}
 	alt := map[string]string{}
-	for _, w := range ReverseInterlinearGlosses(lxx, 6, 15, "wl", "RefinedTranslation", "alternate") {
+	for _, w := range ReverseInterlinearGlosses(lxx, 6, 15, "wl", "Translation", "alternate") {
 		alt[w.ID] = w.Word
 	}
 	if alt["wl139410"] != "Kabseel" {

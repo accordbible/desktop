@@ -787,6 +787,18 @@ export interface WordStudyBookCount {
     "count": number;
 }
 
+export interface WordStudyCandidate {
+    "id": string;
+
+    /**
+     * "hebrew" or "greek"
+     */
+    "language": string;
+    "lexeme": string;
+    "gloss"?: string;
+    "count": number;
+}
+
 export interface WordStudyCount {
     "label": string;
     "count": number;
@@ -809,6 +821,11 @@ export interface WordStudyReport {
     "query": string;
 
     /**
+     * "en", "tc", "sc"
+     */
+    "lang"?: string;
+
+    /**
      * "hebrew" or "greek"
      */
     "language": string;
@@ -827,5 +844,6 @@ export interface WordStudyReport {
     "morphologies": WordStudyCount[] | null;
     "books": WordStudyBookCount[] | null;
     "equivalents"?: WordStudyEquivalent[] | null;
+    "candidates"?: WordStudyCandidate[] | null;
     "missing"?: boolean;
 }

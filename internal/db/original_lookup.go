@@ -410,7 +410,7 @@ func buildOriginalIndex(morphPath, lxxPath string, morphMod, lxxMod time.Time) (
 
 	if lxxPath != "" {
 		if conn, err := OpenReadOnly(lxxPath); err == nil {
-			rows, err := conn.Query(`SELECT COALESCE(Word,''), COALESCE(Lexeme,''), COALESCE(Transliteration,''), COALESCE(Pronunciation,''), COALESCE(Interlinear,''), COALESCE(LiteralTranslation,''), COALESCE(InterlinearChinese,''), COALESCE(Morphology,''), COALESCE(LexicalEntry,'') FROM morphology`)
+			rows, err := conn.Query(`SELECT COALESCE(Word,''), COALESCE(Lexeme,''), COALESCE(Transliteration,''), COALESCE(Pronunciation,''), COALESCE(Interlinear,''), COALESCE(LiteralTranslation,''), COALESCE(Interlinear_TC,''), COALESCE(Morphology,''), COALESCE(LexicalEntry,'') FROM morphology`)
 			if err == nil {
 				for rows.Next() {
 					var word, lexeme, translit, pron, interlinear, litTrans, zhInter, morph, lexicalEntry string

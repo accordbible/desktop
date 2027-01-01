@@ -20,7 +20,7 @@ Both **Smart Bible Search** (`internal/db/smart_search.go`) and **Hebrew/Greek W
 |---|---|---|
 | **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **Smart Bible Search** (`Book <= 39` = MT Hebrew, `Book >= 40` = NT Greek; matches Strong's/ETCBC IDs in `LexicalEntry` and Hebrew/Greek terms in `Lexeme`/`Word`) & **Word Lookup** |
 | **`morphology.sqlite`** | `Transliteration`, `Pronunciation`, `Gloss`, `Interlinear`, `Morphology` | **Hebrew/Greek Word Lookup** display (nullable/empty-safe via `COALESCE`, but needed for full glosses, phonetics, and parsing) |
-| **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `InterlinearChinese`, `Morphology`, `LexicalEntry` | **Greek Word Lookup** (merges LXX entries with NT entries and provides Chinese glosses via `InterlinearChinese`; `LiteralTranslation` is used as fallback when `Interlinear` is empty) |
+| **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `Interlinear_TC`, `Morphology`, `LexicalEntry` | **Greek Word Lookup** (merges LXX entries with NT entries and provides Chinese glosses via `Interlinear_TC`; `LiteralTranslation` is used as fallback when `Interlinear` is empty) |
 
 > [!IMPORTANT]
 > Renaming the `morphology` table or dropping/renaming any of the required columns above will cause `LookupOriginalWord` or Smart Search's original-language matching to silently return no hits for that database. Keep `Book` as standard canonical book numbers (`1–39` OT, `40–66` NT) in `morphology.sqlite`.

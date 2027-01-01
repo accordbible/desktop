@@ -538,8 +538,8 @@ func lookupOriginalMorphVerses(englishDBPath, tok string) (label string, coords 
 	if strong != "" {
 		label = strong
 		rows, err = conn.Query(
-			`SELECT DISTINCT Book, Chapter, Verse FROM morphology WHERE LexicalEntry LIKE ? LIMIT 500`,
-			"%"+strong+",%",
+			`SELECT DISTINCT Book, Chapter, Verse FROM morphology WHERE LexicalEntry = ? LIMIT 500`,
+			strong,
 		)
 	} else {
 		label = tok

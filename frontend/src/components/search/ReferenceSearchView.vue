@@ -32,6 +32,9 @@
       <q-btn color="primary" dense icon="search" :title="store.t('Search')" @click="search">
         <q-tooltip>{{ store.t('Search') }}</q-tooltip>
       </q-btn>
+      <q-btn v-if="tab.title === 'Lexicons' && wordStudyQuery" flat dense round icon="insights" :title="store.t('Word Study')" @click="openWordStudy">
+        <q-tooltip>{{ store.t('Word Study') }}</q-tooltip>
+      </q-btn>
       <q-btn v-if="verseQuery" flat dense round icon="auto_stories" :title="store.t('Show All Verses')" @click="openVerses">
         <q-tooltip>{{ store.t('Show All Verses') }}</q-tooltip>
       </q-btn>
@@ -409,6 +412,19 @@ async function exportNamesSheet() {
 
 function restoreMapCenter() {
   if (locMap && locCenter) locMap.setView(locCenter, locZoom)
+}
+
+const wordStudyQuery = computed(() => {
+  if (props.tab.title !== 'Lexicons') return ''
+  const raw = (activeKey.value || query.value || '').trim()
+  return /^(ABHL|ABGL|H|G)\d+/i.test(raw) ? raw.match(/^(ABHL|ABGL|H|G)\d+/i)![0].toUpperCase() : ''
+})
+
+function openWordStudy() {
+  const id = wordStudyQuery.value
+  if (!id) return
+  const label = items.value.find((item) => item.key === activeKey.value)?.label || id
+  store.openInArea2('WordStudy', { query: id, label: `${store.t('Word Study')}: ${label}` }, true)
 }
 
 function openRelations() {

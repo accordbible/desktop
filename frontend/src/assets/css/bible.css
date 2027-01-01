@@ -1232,8 +1232,14 @@ body.bm-bigger-interlinear .bm-chapter:not([data-bm-original="1"]) .bm-lxx-partn
   overflow: hidden;
 }
 .bm-entry-list .q-item__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
   overflow: hidden;
   text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 @media (max-width: 767px) {

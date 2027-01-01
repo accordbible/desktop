@@ -1,6 +1,7 @@
 package db
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 	"sort"
@@ -28,9 +29,18 @@ type WordStudyBookCount struct {
 	Count int `json:"count"`
 }
 
+type WordStudyCandidate struct {
+	ID       string `json:"id"`
+	Language string `json:"language"` // "hebrew" or "greek"
+	Lexeme   string `json:"lexeme"`
+	Gloss    string `json:"gloss,omitempty"`
+	Count    int    `json:"count"`
+}
+
 type WordStudyReport struct {
 	Query           string                `json:"query"`
-	Language        string                `json:"language"` // "hebrew" or "greek"
+	Lang            string                `json:"lang,omitempty"` // "en", "tc", "sc"
+	Language        string                `json:"language"`       // "hebrew" or "greek"
 	Lexeme          string                `json:"lexeme"`
 	Transliteration string                `json:"transliteration,omitempty"`
 	Pronunciation   string                `json:"pronunciation,omitempty"`
@@ -46,7 +56,77 @@ type WordStudyReport struct {
 	Morphologies    []WordStudyCount      `json:"morphologies"`
 	Books           []WordStudyBookCount  `json:"books"`
 	Equivalents     []WordStudyEquivalent `json:"equivalents,omitempty"`
+	Candidates      []WordStudyCandidate  `json:"candidates,omitempty"`
 	Missing         bool                  `json:"missing,omitempty"`
+}
+
+func normalizeStudyLang(lang string) string {
+	switch strings.ToLower(strings.TrimSpace(lang)) {
+	case "tc", "zh-tw", "zh_tw", "zh-hant":
+		return "tc"
+	case "sc", "zh-cn", "zh_cn", "zh-hans":
+		return "sc"
+	default:
+		return "en"
+	}
+}
+
+func hasCJKRunes(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
+}
+
+func morphTableCols(conn *sql.DB) map[string]bool {
+	cols := map[string]bool{}
+	rows, err := conn.Query("PRAGMA table_info(morphology)")
+	if err != nil {
+		return cols
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, ctype string
+		var dflt any
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err == nil {
+			cols[name] = true
+		}
+	}
+	return cols
+}
+
+func colExpr(cols map[string]bool, name string) string {
+	if cols[name] {
+		return fmt.Sprintf("COALESCE(%s,'')", name)
+	}
+	return "''"
+}
+
+func pickLocalizedRendering(lang, inter, gloss, interTC, glossTC, interSC, glossSC string) string {
+	switch lang {
+	case "tc":
+		for _, v := range []string{interTC, glossTC, inter, gloss} {
+			if r := cleanRendering(v); r != "" {
+				return r
+			}
+		}
+	case "sc":
+		for _, v := range []string{interSC, glossSC, inter, gloss} {
+			if r := cleanRendering(v); r != "" {
+				return r
+			}
+		}
+	default:
+		for _, v := range []string{inter, gloss} {
+			if r := cleanRendering(v); r != "" {
+				return r
+			}
+		}
+	}
+	return ""
 }
 
 func cleanRendering(raw string) string {
@@ -93,17 +173,25 @@ func isLexicalCode(s string) bool {
 	return unicode.IsDigit(rune(up[1]))
 }
 
-// GetWordStudy builds a comprehensive original-language Word Study report
-// (translation breakdown, book distribution, morphology forms, and MT<->LXX equivalents)
-// from morphology.sqlite, morphologyLXX.sqlite, and mapping_BHSA_LXX.sqlite.
+// GetWordStudy builds a comprehensive original-language Word Study report using English defaults.
 func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport, error) {
+	return GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, "en")
+}
+
+// GetWordStudyLang builds a comprehensive trilingual Word Study report
+// (translation breakdown, book distribution, morphology forms, MT<->LXX equivalents, and EN/ZH candidate lemmas)
+// from morphology.sqlite, morphologyLXX.sqlite, and mapping_BHSA_LXX.sqlite.
+func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordStudyReport, error) {
 	q := strings.TrimSpace(rawQuery)
+	normLang := normalizeStudyLang(lang)
 	rep := WordStudyReport{
 		Query:        q,
+		Lang:         normLang,
 		Translations: []WordStudyCount{},
 		Morphologies: []WordStudyCount{},
 		Books:        []WordStudyBookCount{},
 		Equivalents:  []WordStudyEquivalent{},
+		Candidates:   []WordStudyCandidate{},
 	}
 	if q == "" {
 		return rep, nil
@@ -117,14 +205,17 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 		return rep, nil
 	}
 
-	// If the user passed a Hebrew/Greek word instead of a lexical ID, resolve via LookupOriginalWord first.
+	// Resolve target lexical ID:
+	// 1) Explicit lexical ID (ABHL/ABGL/H/G/E/L)
+	// 2) Hebrew/Greek word via LookupOriginalWord
+	// 3) English or Chinese word via candidate lemma lookup
 	targetID := ""
 	if isLexicalCode(q) {
 		targetID = strings.ToUpper(q)
 	} else if DetectOriginalLanguage(q) != "" {
 		if orig, err := LookupOriginalWord(morphPath, lxxPath, q); err == nil && len(orig.Entries) > 0 {
 			for _, id := range orig.Entries[0].LexicalIDs {
-				if strings.HasPrefix(id, "H") || strings.HasPrefix(id, "G") {
+				if strings.HasPrefix(id, "ABHL") || strings.HasPrefix(id, "ABGL") || strings.HasPrefix(id, "H") || strings.HasPrefix(id, "G") {
 					targetID = id
 					break
 				}
@@ -134,6 +225,14 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 			}
 			rep.Language = orig.Entries[0].Language
 			rep.Lexeme = orig.Entries[0].Lexeme
+		}
+	} else {
+		cands := lookupWordStudyCandidates(morphPath, lxxPath, q, normLang)
+		rep.Candidates = cands
+		if len(cands) > 0 {
+			targetID = cands[0].ID
+			rep.Language = cands[0].Language
+			rep.Lexeme = cands[0].Lexeme
 		}
 	}
 	if targetID == "" {
@@ -152,6 +251,7 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 	if err != nil {
 		return rep, err
 	}
+	mCols := morphTableCols(conn)
 
 	transCounts := map[string]int{}
 	morphCounts := map[string]int{}
@@ -159,21 +259,30 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 	lexIDSeen := map[string]bool{}
 	var wordIDs []int
 
-	likePat := "%" + targetID + ",%"
-	rows, err := conn.Query(
-		`SELECT WordID, Book, COALESCE(Lexeme,''), COALESCE(Transliteration,''), COALESCE(Pronunciation,''), COALESCE(Gloss,''), COALESCE(Interlinear,''), COALESCE(Translation,''), COALESCE(Morphology,''), COALESCE(LexicalEntry,'')
+	morphSQL := fmt.Sprintf(
+		`SELECT WordID, Book, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
 		 FROM morphology
-		 WHERE LexicalEntry LIKE ? OR LexicalEntry = ?`,
-		likePat, targetID,
+		 WHERE LexicalEntry = ?`,
+		colExpr(mCols, "Lexeme"),
+		colExpr(mCols, "Transliteration"),
+		colExpr(mCols, "Pronunciation"),
+		colExpr(mCols, "Gloss"),
+		colExpr(mCols, "Interlinear"),
+		colExpr(mCols, "Gloss_TC"),
+		colExpr(mCols, "Interlinear_TC"),
+		colExpr(mCols, "Gloss_SC"),
+		colExpr(mCols, "Interlinear_SC"),
+		colExpr(mCols, "Morphology"),
+		colExpr(mCols, "LexicalEntry"),
 	)
+	rows, err := conn.Query(morphSQL, targetID)
 	if err == nil {
 		for rows.Next() {
 			var wordID, book int
-			var lexeme, translit, pron, gloss, interlinear, trans, morph, lexEntry string
-			if err := rows.Scan(&wordID, &book, &lexeme, &translit, &pron, &gloss, &interlinear, &trans, &morph, &lexEntry); err != nil {
+			var lexeme, translit, pron, gloss, interlinear, glossTC, interTC, glossSC, interSC, morph, lexEntry string
+			if err := rows.Scan(&wordID, &book, &lexeme, &translit, &pron, &gloss, &interlinear, &glossTC, &interTC, &glossSC, &interSC, &morph, &lexEntry); err != nil {
 				continue
 			}
-			// Guard against substring false positives like H26 matching H2617.
 			ids := parseLexicalIDs(lexEntry)
 			matched := false
 			for _, id := range ids {
@@ -207,21 +316,33 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 			if rep.Gloss == "" && strings.TrimSpace(gloss) != "" {
 				rep.Gloss = strings.TrimSpace(gloss)
 			}
+			if rep.ChineseGloss == "" {
+				zh := glossTC
+				if normLang == "sc" && strings.TrimSpace(glossSC) != "" {
+					zh = glossSC
+				}
+				if strings.TrimSpace(zh) == "" {
+					zh = interTC
+					if normLang == "sc" && strings.TrimSpace(interSC) != "" {
+						zh = interSC
+					}
+				}
+				if strings.TrimSpace(zh) != "" {
+					rep.ChineseGloss = strings.TrimSpace(zh)
+				}
+			}
 			for _, id := range ids {
 				if !lexIDSeen[id] {
 					lexIDSeen[id] = true
 					rep.LexicalIDs = append(rep.LexicalIDs, id)
 				}
 			}
-			render := cleanRendering(trans)
-			if render == "" {
-				render = cleanRendering(interlinear)
-			}
-			if render == "" {
-				render = cleanRendering(gloss)
-			}
-			if render != "" {
-				transCounts[strings.ToLower(render)]++
+			if render := pickLocalizedRendering(normLang, interlinear, gloss, interTC, glossTC, interSC, glossSC); render != "" {
+				key := render
+				if normLang == "en" {
+					key = strings.ToLower(render)
+				}
+				transCounts[key]++
 			}
 			if m := cleanMorphText(morph); m != "" {
 				morphCounts[m]++
@@ -230,22 +351,39 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 		rows.Close()
 	}
 
-	// Also query morphologyLXX.sqlite for Greek lemmas (LXX counts + Chinese gloss + GreekWordIDs).
+	// Also query morphologyLXX.sqlite for Greek lemmas (main edition only to avoid double-counting alternate texts).
 	var lxxWordIDs []int
 	if rep.Language == "greek" && lxxPath != "" {
 		if _, err := os.Stat(lxxPath); err == nil {
 			if lxxConn, err := OpenReadOnly(lxxPath); err == nil {
-				lrows, err := lxxConn.Query(
-					`SELECT WordID, COALESCE(Lexeme,''), COALESCE(Transliteration,''), COALESCE(Pronunciation,''), COALESCE(Interlinear,''), COALESCE(LiteralTranslation,''), COALESCE(InterlinearChinese,''), COALESCE(Morphology,''), COALESCE(LexicalEntry,'')
+				lCols := morphTableCols(lxxConn)
+				sourceFilter := ""
+				if lCols["Source"] {
+					sourceFilter = ` AND (Source = 'main' OR Source IS NULL OR Source = '')`
+				}
+				lxxSQL := fmt.Sprintf(
+					`SELECT WordID, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
 					 FROM morphology
-					 WHERE LexicalEntry LIKE ? OR LexicalEntry = ?`,
-					likePat, targetID,
+					 WHERE LexicalEntry = ?%s`,
+					colExpr(lCols, "Lexeme"),
+					colExpr(lCols, "Transliteration"),
+					colExpr(lCols, "Pronunciation"),
+					colExpr(lCols, "Gloss"),
+					colExpr(lCols, "Interlinear"),
+					colExpr(lCols, "Gloss_TC"),
+					colExpr(lCols, "Interlinear_TC"),
+					colExpr(lCols, "Gloss_SC"),
+					colExpr(lCols, "Interlinear_SC"),
+					colExpr(lCols, "Morphology"),
+					colExpr(lCols, "LexicalEntry"),
+					sourceFilter,
 				)
+				lrows, err := lxxConn.Query(lxxSQL, targetID)
 				if err == nil {
 					for lrows.Next() {
 						var wid int
-						var lexeme, translit, pron, interlinear, litTrans, zhInter, morph, lexEntry string
-						if err := lrows.Scan(&wid, &lexeme, &translit, &pron, &interlinear, &litTrans, &zhInter, &morph, &lexEntry); err != nil {
+						var lexeme, translit, pron, gloss, interlinear, glossTC, interTC, glossSC, interSC, morph, lexEntry string
+						if err := lrows.Scan(&wid, &lexeme, &translit, &pron, &gloss, &interlinear, &glossTC, &interTC, &glossSC, &interSC, &morph, &lexEntry); err != nil {
 							continue
 						}
 						ids := parseLexicalIDs(lexEntry)
@@ -272,11 +410,29 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 						if rep.Pronunciation == "" && strings.TrimSpace(pron) != "" {
 							rep.Pronunciation = strings.TrimSpace(pron)
 						}
-						if rep.Gloss == "" && strings.TrimSpace(interlinear) != "" {
-							rep.Gloss = strings.TrimSpace(interlinear)
+						if rep.Gloss == "" {
+							g := strings.TrimSpace(gloss)
+							if g == "" {
+								g = strings.TrimSpace(interlinear)
+							}
+							if g != "" {
+								rep.Gloss = g
+							}
 						}
-						if rep.ChineseGloss == "" && strings.TrimSpace(zhInter) != "" {
-							rep.ChineseGloss = strings.TrimSpace(zhInter)
+						if rep.ChineseGloss == "" {
+							zh := glossTC
+							if normLang == "sc" && strings.TrimSpace(glossSC) != "" {
+								zh = glossSC
+							}
+							if strings.TrimSpace(zh) == "" {
+								zh = interTC
+								if normLang == "sc" && strings.TrimSpace(interSC) != "" {
+									zh = interSC
+								}
+							}
+							if strings.TrimSpace(zh) != "" {
+								rep.ChineseGloss = strings.TrimSpace(zh)
+							}
 						}
 						for _, id := range ids {
 							if !lexIDSeen[id] {
@@ -285,12 +441,12 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 							}
 						}
 						if rep.NTCount == 0 {
-							render := cleanRendering(litTrans)
-							if render == "" {
-								render = cleanRendering(interlinear)
-							}
-							if render != "" {
-								transCounts[strings.ToLower(render)]++
+							if render := pickLocalizedRendering(normLang, interlinear, gloss, interTC, glossTC, interSC, glossSC); render != "" {
+								key := render
+								if normLang == "en" {
+									key = strings.ToLower(render)
+								}
+								transCounts[key]++
 							}
 							if m := cleanMorphText(morph); m != "" {
 								morphCounts[m]++
@@ -329,14 +485,199 @@ func GetWordStudy(morphPath, lxxPath, mapPath, rawQuery string) (WordStudyReport
 	if mapPath != "" {
 		if _, err := os.Stat(mapPath); err == nil {
 			if rep.Language == "hebrew" && len(wordIDs) > 0 {
-				rep.Equivalents = queryMTToLXXEquivalents(mapPath, lxxPath, wordIDs)
+				rep.Equivalents = queryMTToLXXEquivalents(mapPath, lxxPath, wordIDs, normLang)
 			} else if rep.Language == "greek" && len(lxxWordIDs) > 0 {
-				rep.Equivalents = queryLXXToMTEquivalents(mapPath, morphPath, lxxWordIDs)
+				rep.Equivalents = queryLXXToMTEquivalents(mapPath, morphPath, lxxWordIDs, normLang)
 			}
 		}
 	}
 
 	return rep, nil
+}
+
+// lookupWordStudyCandidates resolves an English or Chinese word/phrase to candidate Hebrew/Greek lemmas.
+func lookupWordStudyCandidates(morphPath, lxxPath, query, lang string) []WordStudyCandidate {
+	q := strings.TrimSpace(query)
+	if q == "" {
+		return nil
+	}
+	isCJK := hasCJKRunes(q)
+	lowerQ := strings.ToLower(q)
+
+	type agg struct {
+		id       string
+		language string
+		lexeme   string
+		gloss    string
+		count    int
+		exact    bool
+	}
+	byID := map[string]*agg{}
+
+	scanDB := func(dbPath string, onlyLXX bool) {
+		if dbPath == "" {
+			return
+		}
+		if _, err := os.Stat(dbPath); err != nil {
+			return
+		}
+		conn, err := OpenReadOnly(dbPath)
+		if err != nil {
+			return
+		}
+		cols := morphTableCols(conn)
+		sourceFilter := ""
+		if onlyLXX && cols["Source"] {
+			sourceFilter = ` AND (Source = 'main' OR Source IS NULL OR Source = '')`
+		}
+
+		var whereParts []string
+		var args []any
+		likePat := "%" + q + "%"
+		if isCJK {
+			for _, col := range []string{"Gloss_TC", "Interlinear_TC", "Gloss_SC", "Interlinear_SC"} {
+				if cols[col] {
+					whereParts = append(whereParts, fmt.Sprintf("%s LIKE ?", col))
+					args = append(args, likePat)
+				}
+			}
+		} else {
+			for _, col := range []string{"Gloss", "Interlinear"} {
+				if cols[col] {
+					whereParts = append(whereParts, fmt.Sprintf("LOWER(%s) LIKE ?", col))
+					args = append(args, "%"+lowerQ+"%")
+				}
+			}
+		}
+		if len(whereParts) == 0 {
+			return
+		}
+
+		glossCol := colExpr(cols, "Gloss")
+		if lang == "tc" && cols["Gloss_TC"] {
+			glossCol = "COALESCE(NULLIF(Gloss_TC,''), COALESCE(Gloss,''))"
+		} else if lang == "sc" && cols["Gloss_SC"] {
+			glossCol = "COALESCE(NULLIF(Gloss_SC,''), COALESCE(Gloss,''))"
+		}
+
+		exactExpr := "0"
+		if isCJK {
+			var exParts []string
+			for _, col := range []string{"Gloss_TC", "Interlinear_TC", "Gloss_SC", "Interlinear_SC"} {
+				if cols[col] {
+					exParts = append(exParts, fmt.Sprintf("%s = ?", col))
+					args = append(args, q)
+				}
+			}
+			if len(exParts) > 0 {
+				exactExpr = "MAX(CASE WHEN " + strings.Join(exParts, " OR ") + " THEN 1 ELSE 0 END)"
+			}
+		} else {
+			var exParts []string
+			for _, col := range []string{"Gloss", "Interlinear"} {
+				if cols[col] {
+					exParts = append(exParts, fmt.Sprintf("LOWER(TRIM(%s)) = ?", col))
+					args = append(args, lowerQ)
+				}
+			}
+			if len(exParts) > 0 {
+				exactExpr = "MAX(CASE WHEN " + strings.Join(exParts, " OR ") + " THEN 1 ELSE 0 END)"
+			}
+		}
+
+		sqlStr := fmt.Sprintf(
+			`SELECT LexicalEntry, COALESCE(Lexeme,''), %s, COUNT(*) AS cnt, %s AS is_exact
+			 FROM morphology
+			 WHERE (%s)%s
+			 GROUP BY LexicalEntry
+			 ORDER BY is_exact DESC, cnt DESC
+			 LIMIT 20`,
+			glossCol, exactExpr, strings.Join(whereParts, " OR "), sourceFilter,
+		)
+		// Reorder args: exactExpr placeholders appear in SELECT before WHERE placeholders.
+		whereArgCount := len(whereParts)
+		if len(args) > whereArgCount {
+			reordered := append([]any{}, args[whereArgCount:]...)
+			reordered = append(reordered, args[:whereArgCount]...)
+			args = reordered
+		}
+
+		rows, err := conn.Query(sqlStr, args...)
+		if err != nil {
+			return
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var lexEntry, lexeme, g string
+			var cnt, ex int
+			if err := rows.Scan(&lexEntry, &lexeme, &g, &cnt, &ex); err != nil {
+				continue
+			}
+			ids := parseLexicalIDs(lexEntry)
+			if len(ids) == 0 {
+				continue
+			}
+			id := strings.ToUpper(ids[0])
+			langKind := "greek"
+			if strings.HasPrefix(id, "ABHL") || strings.HasPrefix(id, "H") || strings.HasPrefix(id, "E") {
+				langKind = "hebrew"
+			}
+			if cur, ok := byID[id]; ok {
+				cur.count += cnt
+				if ex > 0 {
+					cur.exact = true
+				}
+				if cur.lexeme == "" && lexeme != "" {
+					cur.lexeme = lexeme
+				}
+				if cur.gloss == "" && g != "" {
+					cur.gloss = g
+				}
+			} else {
+				byID[id] = &agg{
+					id:       id,
+					language: langKind,
+					lexeme:   strings.TrimSpace(lexeme),
+					gloss:    strings.TrimSpace(g),
+					count:    cnt,
+					exact:    ex > 0,
+				}
+			}
+		}
+	}
+
+	scanDB(morphPath, false)
+	if len(byID) < 10 {
+		scanDB(lxxPath, true)
+	}
+
+	list := make([]*agg, 0, len(byID))
+	for _, a := range byID {
+		list = append(list, a)
+	}
+	sort.Slice(list, func(i, j int) bool {
+		if list[i].exact != list[j].exact {
+			return list[i].exact
+		}
+		if list[i].count != list[j].count {
+			return list[i].count > list[j].count
+		}
+		return list[i].id < list[j].id
+	})
+	if len(list) > 10 {
+		list = list[:10]
+	}
+	out := make([]WordStudyCandidate, 0, len(list))
+	for _, a := range list {
+		out = append(out, WordStudyCandidate{
+			ID:       a.id,
+			Language: a.language,
+			Lexeme:   a.lexeme,
+			Gloss:    a.gloss,
+			Count:    a.count,
+		})
+	}
+	return out
 }
 
 func topWordStudyCounts(counts map[string]int, total, limit int) []WordStudyCount {
@@ -360,7 +701,7 @@ func topWordStudyCounts(counts map[string]int, total, limit int) []WordStudyCoun
 	return out
 }
 
-func queryMTToLXXEquivalents(mapPath, lxxPath string, hebWordIDs []int) []WordStudyEquivalent {
+func queryMTToLXXEquivalents(mapPath, lxxPath string, hebWordIDs []int, lang string) []WordStudyEquivalent {
 	mapConn, err := OpenReadOnly(mapPath)
 	if err != nil {
 		return nil
@@ -418,19 +759,35 @@ func queryMTToLXXEquivalents(mapPath, lxxPath string, hebWordIDs []int) []WordSt
 
 	// Enrich with Lexeme/Gloss/LexicalEntry from morphologyLXX.sqlite
 	lxxConn, _ := OpenReadOnly(lxxPath)
+	var lCols map[string]bool
+	if lxxConn != nil {
+		lCols = morphTableCols(lxxConn)
+	}
 	out := make([]WordStudyEquivalent, 0, len(pairs))
 	seenLex := map[string]int{}
 	for _, p := range pairs {
 		wid := grkSampleID[p.key]
 		eq := WordStudyEquivalent{Language: "greek", Word: p.key, Count: p.count}
 		if lxxConn != nil && wid > 0 {
-			var w, lex, inter, lexEntry string
-			if err := lxxConn.QueryRow(`SELECT COALESCE(Word,''), COALESCE(Lexeme,''), COALESCE(Interlinear,''), COALESCE(LexicalEntry,'') FROM morphology WHERE WordID = ? LIMIT 1`, wid).Scan(&w, &lex, &inter, &lexEntry); err == nil {
+			var w, lex, inter, gloss, interTC, glossTC, interSC, glossSC, lexEntry string
+			qSQL := fmt.Sprintf(
+				`SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s FROM morphology WHERE WordID = ? LIMIT 1`,
+				colExpr(lCols, "Word"),
+				colExpr(lCols, "Lexeme"),
+				colExpr(lCols, "Interlinear"),
+				colExpr(lCols, "Gloss"),
+				colExpr(lCols, "Interlinear_TC"),
+				colExpr(lCols, "Gloss_TC"),
+				colExpr(lCols, "Interlinear_SC"),
+				colExpr(lCols, "Gloss_SC"),
+				colExpr(lCols, "LexicalEntry"),
+			)
+			if err := lxxConn.QueryRow(qSQL, wid).Scan(&w, &lex, &inter, &gloss, &interTC, &glossTC, &interSC, &glossSC, &lexEntry); err == nil {
 				if w != "" {
 					eq.Word = w
 				}
 				eq.Lexeme = lex
-				eq.Gloss = inter
+				eq.Gloss = pickLocalizedRendering(lang, inter, gloss, interTC, glossTC, interSC, glossSC)
 				for _, id := range parseLexicalIDs(lexEntry) {
 					if strings.HasPrefix(id, "G") || strings.HasPrefix(id, "L") || strings.HasPrefix(id, "ABGL") {
 						eq.LexicalEntry = id
@@ -454,7 +811,7 @@ func queryMTToLXXEquivalents(mapPath, lxxPath string, hebWordIDs []int) []WordSt
 	return out
 }
 
-func queryLXXToMTEquivalents(mapPath, morphPath string, grkWordIDs []int) []WordStudyEquivalent {
+func queryLXXToMTEquivalents(mapPath, morphPath string, grkWordIDs []int, lang string) []WordStudyEquivalent {
 	mapConn, err := OpenReadOnly(mapPath)
 	if err != nil {
 		return nil
@@ -510,19 +867,35 @@ func queryLXXToMTEquivalents(mapPath, morphPath string, grkWordIDs []int) []Word
 	}
 
 	morphConn, _ := OpenReadOnly(morphPath)
+	var mCols map[string]bool
+	if morphConn != nil {
+		mCols = morphTableCols(morphConn)
+	}
 	out := make([]WordStudyEquivalent, 0, len(pairs))
 	seenLex := map[string]int{}
 	for _, p := range pairs {
 		wid := hebSampleID[p.key]
 		eq := WordStudyEquivalent{Language: "hebrew", Word: p.key, Count: p.count}
 		if morphConn != nil && wid > 0 {
-			var w, lex, gloss, lexEntry string
-			if err := morphConn.QueryRow(`SELECT COALESCE(Word,''), COALESCE(Lexeme,''), COALESCE(Gloss,''), COALESCE(LexicalEntry,'') FROM morphology WHERE WordID = ? LIMIT 1`, wid).Scan(&w, &lex, &gloss, &lexEntry); err == nil {
+			var w, lex, inter, gloss, interTC, glossTC, interSC, glossSC, lexEntry string
+			qSQL := fmt.Sprintf(
+				`SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s FROM morphology WHERE WordID = ? LIMIT 1`,
+				colExpr(mCols, "Word"),
+				colExpr(mCols, "Lexeme"),
+				colExpr(mCols, "Interlinear"),
+				colExpr(mCols, "Gloss"),
+				colExpr(mCols, "Interlinear_TC"),
+				colExpr(mCols, "Gloss_TC"),
+				colExpr(mCols, "Interlinear_SC"),
+				colExpr(mCols, "Gloss_SC"),
+				colExpr(mCols, "LexicalEntry"),
+			)
+			if err := morphConn.QueryRow(qSQL, wid).Scan(&w, &lex, &inter, &gloss, &interTC, &glossTC, &interSC, &glossSC, &lexEntry); err == nil {
 				if w != "" {
 					eq.Word = StripHebrewCantillation(w)
 				}
 				eq.Lexeme = lex
-				eq.Gloss = gloss
+				eq.Gloss = pickLocalizedRendering(lang, inter, gloss, interTC, glossTC, interSC, glossSC)
 				for _, id := range parseLexicalIDs(lexEntry) {
 					if strings.HasPrefix(id, "H") || strings.HasPrefix(id, "ABHL") {
 						eq.LexicalEntry = id

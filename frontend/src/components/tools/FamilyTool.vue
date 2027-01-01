@@ -141,8 +141,15 @@ function sexIcon(sex: string) {
   return sex === 'F' ? 'face_3' : 'face'
 }
 
+function cleanPersonQuery(raw: string) {
+  return (raw || '')
+    .replace(/[\u24B6-\u24E9\u2690\u2691\u200B-\u200D\uFEFF†‡*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function resolveId() {
-  const q = (props.tab.query || '').trim()
+  const q = cleanPersonQuery(props.tab.query || '')
   if (!q) return 994
   if (/^ABE\d+$/i.test(q)) {
     const upper = q.toUpperCase()
@@ -161,7 +168,7 @@ function resolveId() {
 }
 
 function showMatches(id: number) {
-  const needle = (props.tab.query || '').trim().toLowerCase()
+  const needle = cleanPersonQuery(props.tab.query || '').toLowerCase()
   let rows = needle ? people.value.filter((p) => p.name.toLowerCase().includes(needle)) : people.value.slice()
   const current = people.value.find((p) => p.id === id)
   if (current && !rows.some((p) => p.id === current.id)) rows = [current, ...rows]
