@@ -12,6 +12,7 @@ AccordBible includes a rich suite of study tools that stay synchronized with you
 | **Cross-References** | ScrollMapper cross-reference expansion & distribution bar charts | [Cross-References](tool_xrefs.md) |
 | **Treasury (TSKe)** | Treasury of Scripture Knowledge with clickable person/place/Strong's links | [Treasury (TSKe)](tool_treasury.md) |
 | **Word Morphology** | Per-word Hebrew/Greek parsing cards, tag filters & lexicon links | [Word Morphology](tool_morphology.md) |
+| **Word Study** | Trilingual (`EN`/`繁`/`简`) lemma analytics, EN/ZH word search, MT ↔ LXX equivalents, book & form drill-downs | [Word Study](tool_word_study.md) |
 | **Indexes & Vocabulary** | Book, Chapter & Verse Indexes, Family Graphs, Chapter Maps & Word Lists | [Indexes & Vocabulary](tool_indexes.md) |
 | **Chapter & Verse Comparison** | Sticky Chapter Comparison (with word-diff) & Verse Comparison (up to 6 Bibles) | [Chapter & Verse Comparison](tool_comparison.md) |
 | **Bible Audio & Podcast** | Chapter audio, BHS5/OGNT word-by-word playback & `.m3u` podcasts | [Bible Audio & Podcast](tool_audio_podcast.md) |
