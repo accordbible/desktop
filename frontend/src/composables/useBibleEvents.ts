@@ -123,7 +123,7 @@ function usableSearchText(text: string) {
   return true
 }
 
-function currentPick(): { area: 'bible' | 'tool' | ''; text: string } {
+function currentPick(): { area: 'bible' | 'tool' | ''; text: string; fromEditable: boolean } {
   const field = document.activeElement
   const quoteField = field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement && field.type !== 'checkbox' && field.type !== 'radio' && field.type !== 'button' && field.type !== 'range')
   if (quoteField && !field.closest('.q-select')) {
@@ -131,21 +131,27 @@ function currentPick(): { area: 'bible' | 'tool' | ''; text: string } {
     const end = field.selectionEnd ?? 0
     if (end > start) {
       const text = cleanSelection(field.value.slice(start, end))
-      if (text) return { area: areaOf(field), text }
+      if (text) return { area: areaOf(field), text, fromEditable: true }
     }
   }
   const sel = window.getSelection()
-  if (!sel || sel.isCollapsed || !sel.rangeCount) return { area: '', text: '' }
-  const node = sel.anchorNode
-  const el = node instanceof Element ? node : node?.parentElement
-  if (!el || el.closest('button, .q-btn, .q-tab, .q-menu, .q-toolbar')) return { area: '', text: '' }
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return { area: '', text: '', fromEditable: false }
+  const anchorEl = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement || null
+  const focusEl = sel.focusNode instanceof Element ? sel.focusNode : sel.focusNode?.parentElement || null
+  const common = sel.getRangeAt(0).commonAncestorContainer
+  const commonEl = common instanceof Element ? common : common?.parentElement || null
+  const el = anchorEl || focusEl || commonEl
+  if (!el || el.closest('button, .q-btn, .q-tab, .q-menu, .q-toolbar')) return { area: '', text: '', fromEditable: false }
+  const fromEditable = !!(el.closest('input, textarea, [contenteditable="true"], [contenteditable=""]'))
   const text = cleanSelection(sel.toString())
-  if (!text) return { area: '', text: '' }
-  return { area: areaOf(el), text }
+  if (!text) return { area: '', text: '', fromEditable: false }
+  const area = areaOf(anchorEl) || areaOf(focusEl) || areaOf(commonEl)
+  return { area, text, fromEditable }
 }
 
 export const hasWordSelection = ref(false)
 export const selectionVersion = ref(0)
+export const selectionInEditable = ref(false)
 
 function updateSelectionFlag() {
   hasWordSelection.value = !!(usableSearchText(biblePick) || usableSearchText(toolPick))
@@ -184,6 +190,7 @@ function liveSelectionBCV(): { b: number; c: number; v: number } | null {
 function rememberSelection() {
   const live = currentPick()
   if (live.text) {
+    selectionInEditable.value = live.fromEditable
     const bcv = liveSelectionBCV()
     const changed = live.text !== lastSelection || (live.area !== '' && live.area !== lastLiveArea) || !hasWordSelection.value
     if (live.area === 'bible') {
@@ -196,12 +203,13 @@ function rememberSelection() {
     if (live.area) lastLiveArea = live.area
     lastSelection = live.text
     updateSelectionFlag()
-    if (changed && hasWordSelection.value) {
+    if (changed && hasWordSelection.value && !live.fromEditable) {
       selectionVersion.value++
       selectionBumpedThisGesture = true
     }
     return
   }
+  selectionInEditable.value = false
   // The click that opens a menu collapses the highlight. Keep the text
   // from each pane, and forget a pane only when the click landed in it.
   if (pointerDown) {
@@ -386,13 +394,13 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
   }
   const onPointerEnd = (isCancel = false) => {
     if (pointerEndTimer !== null) window.clearTimeout(pointerEndTimer)
-    const startedInPane = downArea !== ''
     pointerEndTimer = window.setTimeout(() => {
       pointerDown = false
       pointerEndTimer = null
-      if (!isCancel && startedInPane && !selectionBumpedThisGesture) {
+      if (!isCancel && !selectionBumpedThisGesture) {
         const live = currentPick()
-        if (live.text && usableSearchText(live.text)) {
+        selectionInEditable.value = live.fromEditable
+        if (live.text && usableSearchText(live.text) && !live.fromEditable) {
           const bcv = liveSelectionBCV()
           if (live.area === 'bible') {
             biblePick = live.text
@@ -410,7 +418,7 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
           }
         }
       }
-    }, 120)
+    }, 100)
   }
 
   document.addEventListener('touchstart', (ev) => {

@@ -52,7 +52,7 @@
 import { computed, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { callGo } from '../../bridge/wails'
-import { hasWordSelection, selectionForSearchWithArea, selectionVersion } from '../../composables/useBibleEvents'
+import { hasWordSelection, selectionForSearchWithArea, selectionInEditable, selectionVersion } from '../../composables/useBibleEvents'
 import { englishLookupState, triggerEnglishLookup } from '../../composables/useEnglishLookup'
 import { useAppStore } from '../../stores/appStore'
 import { noteTabPayload, searchToolIds, toolLabel } from '../../utils/toolMenu'
@@ -66,19 +66,9 @@ watch([hasWordSelection, selectionVersion], ([has]) => {
   if (has) dismissed.value = false
 })
 
-function isEditableSelection(): boolean {
-  if (typeof document === 'undefined') return false
-  const el = document.activeElement as HTMLElement | null
-  if (!el) return false
-  const tag = el.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return true
-  if (el.isContentEditable) return true
-  return false
-}
-
 const visible = computed(() => {
   if (store.settings.selection_action_bar === false) return false
-  if (isEditableSelection()) return false
+  if (selectionInEditable.value) return false
   return hasWordSelection.value && !dismissed.value && !englishLookupState.value.visible
 })
 
