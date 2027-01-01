@@ -61,9 +61,9 @@
 
 ## Download & Install
 
-Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v2**](https://github.com/accordbible/desktop/releases/tag/v2)) and in `build/bin/`:
+Prebuilt binaries are available on [GitHub Releases](https://github.com/accordbible/desktop/releases) ([latest release: **v2.1**](https://github.com/accordbible/desktop/releases/tag/v2.1)) and in `build/bin/`:
 
-> **Latest Release (`v2` — 2026-12-31):** Rebuilt binaries for all platforms (Windows `amd64`/`arm64`, macOS Universal, Linux `amd64`/`arm64`). Major update featuring the unified **Encyclopedia**, **Harmony** / **Parallels** / **Promises** upgrade, **Infographics** & **Atlas**, **Bible Lists**, **AI Integration** (fast API-backed **Chat** + **Agents** with consistent `Ask Chat` / `Quote in Agents`), full `ABHL` / `ABGL` standardization (including LXX `morphologyLXX.sqlite`, `Forms` / `Books` / `FormsLXX` / `BooksLXX` concordances), and `ABT-LXX` in core downloads.
+> **Latest Release (`v2.1` — 2027-01-01):** Rebuilt binaries for all platforms (Windows `amd64`/`arm64`, macOS Universal, Linux `amd64`/`arm64`). Adds custom two-layer **`-Int` Interlinear** language mixing (`EN | 繁 | 简 | Hide`, inline `layers` menu, instant reload on Settings save for `-Int`/`-Par`/`-Dis`), trilingual **Word Study** (menus, EN/ZH candidate lookup, tooltip `insights` button, two-way **Word Study ↔ Lexicon** links, clickable forms & MT/NT/LXX chips), compact LXX morphology search buttons, inline marker stripping for selection search, 2-line wrapping + hover tooltips in entry lists, and splitter/selection-bar reliability fixes.
 
 | Platform | Architecture | Download / Install |
 | :--- | :--- | :--- |
