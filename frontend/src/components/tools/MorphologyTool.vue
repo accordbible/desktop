@@ -123,17 +123,20 @@ const searchBibles = computed(() => {
 })
 const lxxSearchBibles = computed(() => {
   const installed = store.resources.bibles || []
-  const preferred = ['ARLXX', 'ARLXX-a', 'ARLXX-Int', 'ARLXX-Int-a', 'ARLXX-Par', 'ARLXX-Par-a', 'ABT-LXX', 'ABT-LXX-a']
-  const out: string[] = []
   const current = readerBible.value
-  if (isLXXBible(current) && installed.includes(current)) out.push(current)
-  for (const name of preferred) {
-    if (installed.includes(name) && !out.includes(name)) out.push(name)
+  const isAlt = /-a$/i.test(current)
+  const candidates = isAlt
+    ? ['ARLXX-a', 'ARLXX-Int-a', current, 'ABT-LXX-a']
+    : ['ARLXX', 'ARLXX-Int', current, 'ABT-LXX']
+  const out: string[] = []
+  for (const name of candidates) {
+    if (name && isLXXBible(name) && installed.includes(name) && !out.includes(name)) out.push(name)
   }
-  for (const name of installed) {
-    if (isLXXBible(name) && !out.includes(name)) out.push(name)
+  if (!out.length) {
+    const first = installed.find((name) => isLXXBible(name))
+    if (first) out.push(first)
   }
-  return out.length ? out : ['ARLXX']
+  return out.length ? out : [isAlt ? 'ARLXX-a' : 'ARLXX']
 })
 
 function isHebrew(w: MorphWord) {

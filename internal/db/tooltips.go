@@ -290,7 +290,8 @@ func lexiconLinkLines(lexicalEntry string, extraMap map[string]string, available
 		for _, e := range lexEntries {
 			links = append(links, fmt.Sprintf(`<ref onclick="emitEvent('wd', ['%s']); return false;">%s</ref>`, e, e))
 		}
-		extraLines = append(extraLines, strings.Join(links, ", "))
+		ws := fmt.Sprintf(`<ref class="bm-ws-icon-btn" title="Word Study" aria-label="Word Study" onclick="emitEvent('wordstudy', ['%s']); return false;"><i class="material-icons" style="font-size:1.05em;">insights</i></ref>`, lexEntries[0])
+		extraLines = append(extraLines, ws+" "+strings.Join(links, ", "))
 	}
 	if len(estrongEntries) > 0 {
 		var links []string

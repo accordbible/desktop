@@ -16,11 +16,12 @@
 
 你可以从 AccordBible 的多个位置开启 **Word Study**：
 
-1. **左侧菜单（Left Drawer）**：在“搜索”区块点选 **Word Study**（位于 **Lexicons** 上方）。
-2. **选取工具栏（Selection Bar）**：在圣经或工具窗口中选中任何**英文**、**中文**、**希伯来文**或**希腊文**字词 → 点击“搜索工具”→ **Word Study**。
-3. **词典工具栏（Lexicons）**：浏览 `ABHL`、`ABGL`、`H` 或 `G` 词典条目时，点击工具栏上的 **Word Study**（`insights`）图标即可双向切换。
-4. **形态学分析与单词查询**：点击 **Morphology** 卡片或 **Word Lookup** 弹窗中的 **Word Study** 按钮。
-5. **快速搜索与多工具工作区**：在快速搜索输入 `wordstudy:::ABHL7767`（或 `wordstudy:::恩典`），或在 **Multi-Tool Workspace** 中加入 Word Study 面板。
+1. **单词提示框（Word Tooltips）**：鼠标悬停或点击圣经中的原文／标记字词，点击 `ABHL`／`ABGL` 词典链接前的 **Word Study**（主词与七十士译本／希伯来文对应词行均支持）。
+2. **左侧菜单（Left Drawer）**：在“搜索”区块点选 **Word Study**（位于 **Lexicons** 上方）。
+3. **选取工具栏（Selection Bar）**：在圣经或工具窗口中选中任何**英文**、**中文**、**希伯来文**或**希腊文**字词 → 点击“搜索工具”→ **Word Study**。
+4. **词典工具栏（Lexicons）**：浏览 `ABHL`、`ABGL`、`H` 或 `G` 词典条目时，点击工具栏上的 **Word Study**（`insights`）图标即可双向切换。
+5. **形态学分析与单词查询**：点击 **Morphology** 卡片或 **Word Lookup** 弹窗中的 **Word Study** 按钮。
+6. **快速搜索与多工具工作区**：在快速搜索输入 `wordstudy:::ABHL7767`（或 `wordstudy:::恩典`），或在 **Multi-Tool Workspace** 中加入 Word Study 面板。
 
 ---
 

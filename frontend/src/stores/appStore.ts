@@ -187,6 +187,7 @@ export const useAppStore = defineStore('app', {
     agentInbox: null as null | { n: number; quotes: AgentQuote[]; prompt: string },
     chatInbox: null as null | { n: number; quotes: AgentQuote[]; prompt: string },
     noteRevision: 0,
+    settingsRevision: 0,
     navBack: [] as NavSpot[],
     navForward: [] as NavSpot[],
     navSilent: false,
@@ -580,6 +581,7 @@ export const useAppStore = defineStore('app', {
       }
       this.applyTheme()
       await callGo('SaveSettings', this.settings)
+      this.settingsRevision++
     },
 
     async rescanResources() {

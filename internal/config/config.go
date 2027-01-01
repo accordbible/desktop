@@ -148,6 +148,8 @@ type UserSettings struct {
 	FavoriteLexicon            string            `json:"favorite_lexicon"`
 	HebrewLexicon              string            `json:"hebrew_lexicon"`
 	GreekLexicon               string            `json:"greek_lexicon"`
+	IntInterlinearLang         string            `json:"int_interlinear_lang"`
+	IntTranslationLang         string            `json:"int_translation_lang"`
 	OpbOtTrans1                string            `json:"opb_ot_trans1"`
 	OpbOtTrans2                string            `json:"opb_ot_trans2"`
 	OpbNtTrans1                string            `json:"opb_nt_trans1"`
@@ -289,6 +291,8 @@ func DefaultUserSettings() UserSettings {
 		FavoriteLexicon:         "ABHL",
 		HebrewLexicon:           "ABHL",
 		GreekLexicon:            "ABGL",
+		IntInterlinearLang:      "en",
+		IntTranslationLang:      "en",
 		OpbOtTrans1:             "ABT",
 		OpbOtTrans2:             "NET",
 		OpbNtTrans1:             "ABT",

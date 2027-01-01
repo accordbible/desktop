@@ -590,6 +590,11 @@ func (a *App) fillChapterTranslations(bible string, b, c int, content string) st
 		}
 		content = db.InjectLXXParallelClauses(content, a.cfg.GetLXXClausePath(t1), a.cfg.GetLXXClausePath(t2), b, c)
 	}
+	if strings.Contains(content, "{{I:") || strings.Contains(content, "{{T:") {
+		morphPath := a.cfg.ResolveDB("morphology.sqlite", custom)
+		lxxPath := a.cfg.ResolveDB("morphologyLXX.sqlite", custom)
+		content = db.InjectInterlinearChapter(content, bible, morphPath, lxxPath, b, c, s.IntInterlinearLang, s.IntTranslationLang)
+	}
 	return content
 }
 
@@ -1027,12 +1032,17 @@ func (a *App) searchBible(query string, bibles []string, bookFilter []int, mode 
 		refs, _ := db.MorphologyRefsIn(morphDB, query, bookFilter, 0, 0, source)
 		resp := db.LoadIndexedVerses(paths, refs, s.UiLanguage, limit)
 		db.AttachMorphologyHits(&resp, morphDB, query, source)
+		resp.Results = db.InjectInterlinearSearchResults(resp.Results, a.cfg.ResolveDB("morphology.sqlite", custom), a.cfg.ResolveDB("morphologyLXX.sqlite", custom), s.IntInterlinearLang, s.IntTranslationLang)
 		return resp
 	}
 	if refs, ok, _ := db.ABEIndexEntryRefs(a.cfg.DataDir, query, 0); ok {
-		return db.LoadIndexedVerses(paths, refs, s.UiLanguage, limit)
+		resp := db.LoadIndexedVerses(paths, refs, s.UiLanguage, limit)
+		resp.Results = db.InjectInterlinearSearchResults(resp.Results, a.cfg.ResolveDB("morphology.sqlite", custom), a.cfg.ResolveDB("morphologyLXX.sqlite", custom), s.IntInterlinearLang, s.IntTranslationLang)
+		return resp
 	}
-	return db.SearchBibleContent(query, paths, bookFilter, mode, s.TopSimilarVerses, caseSensitive, limit, s.UiLanguage, true, a.lookupDBPath("english.sqlite"), nil)
+	resp := db.SearchBibleContent(query, paths, bookFilter, mode, s.TopSimilarVerses, caseSensitive, limit, s.UiLanguage, true, a.lookupDBPath("english.sqlite"), nil)
+	resp.Results = db.InjectInterlinearSearchResults(resp.Results, a.cfg.ResolveDB("morphology.sqlite", custom), a.cfg.ResolveDB("morphologyLXX.sqlite", custom), s.IntInterlinearLang, s.IntTranslationLang)
+	return resp
 }
 
 // --- Tooltips ---

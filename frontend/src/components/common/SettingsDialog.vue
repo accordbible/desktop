@@ -371,6 +371,28 @@
             <q-select v-model="store.settings.greek_lexicon" :options="store.resources.lexicons" outlined dense :label="store.t('Greek Lexicon')" />
           </div>
           <div class="bm-span-6">
+            <q-select
+              v-model="store.settings.int_interlinear_lang"
+              :options="[{ label: 'English', value: 'en' }, { label: '繁體中文', value: 'tc' }, { label: '简体中文', value: 'sc' }, { label: store.t('Hide'), value: 'off' }]"
+              emit-value
+              map-options
+              outlined
+              dense
+              :label="store.t('Interlinear (-Int) Upper Line')"
+            />
+          </div>
+          <div class="bm-span-6">
+            <q-select
+              v-model="store.settings.int_translation_lang"
+              :options="[{ label: 'English', value: 'en' }, { label: '繁體中文', value: 'tc' }, { label: '简体中文', value: 'sc' }, { label: store.t('Hide'), value: 'off' }]"
+              emit-value
+              map-options
+              outlined
+              dense
+              :label="store.t('Interlinear (-Int) Lower Line')"
+            />
+          </div>
+          <div class="bm-span-6">
             <q-select v-model="store.settings.opb_ot_trans1" :options="store.resources.clauses" outlined dense :label="store.t('AHGB-Par OT Translation 1')" />
           </div>
           <div class="bm-span-6">

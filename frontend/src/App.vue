@@ -85,8 +85,8 @@
           :horizontal="isPortrait"
           :limits="[15, 85]"
           :disable="layout !== 2"
-          :separator-class="layout === 2 ? '' : 'hidden'"
-          class="full-height"
+          :separator-class="layout === 2 ? 'bm-split-sep' : 'hidden'"
+          :class="['full-height', 'bm-main-split', layout === 1 ? 'bm-layout-bible' : layout === 3 ? 'bm-layout-tool' : '']"
           style="height: 100%"
         >
           <template #before>
@@ -456,13 +456,11 @@ function readSplit() {
 }
 const splitterModel = computed({
   get() {
-    if (layout.value === 1) return 100
-    if (layout.value === 3) return 0
     return splitRatio.value
   },
   set(value: number) {
     if (layout.value !== 2) return
-    const next = Math.min(85, Math.max(15, value))
+    const next = Math.min(85, Math.max(15, Number(value) || 50))
     splitRatio.value = next
     localStorage.setItem('bm-split', String(next))
   },

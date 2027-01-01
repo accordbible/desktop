@@ -46,6 +46,8 @@ export interface UserSettings {
     "favorite_lexicon": string;
     "hebrew_lexicon": string;
     "greek_lexicon": string;
+    "int_interlinear_lang": string;
+    "int_translation_lang": string;
     "opb_ot_trans1": string;
     "opb_ot_trans2": string;
     "opb_nt_trans1": string;

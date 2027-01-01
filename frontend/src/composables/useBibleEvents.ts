@@ -595,6 +595,14 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
         }, true)
         break
       }
+      case 'wordstudy': {
+        const id = lexiconId(String(args[0] || ''))
+        if (id) {
+          hideTooltip()
+          store.openInArea2('WordStudy', { query: id, label: `${store.t('Word Study')}: ${id}` }, true)
+        }
+        break
+      }
       case 'exlbl':
       case 'exlbp':
       case 'exlbt':
@@ -710,6 +718,7 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
   w.luV = (v: number) => window.emitEvent?.('luV', [v])
   w.luV1 = (v: number) => window.emitEvent?.('luV', [v])
   w.luV2 = (v: number) => window.emitEvent?.('luV', [v])
+  w.wordstudy = (s: string) => window.emitEvent?.('wordstudy', [s])
   w.lex = (s: string) => window.emitEvent?.('lex', [s])
   w.gk = (s: string) => window.emitEvent?.('gk', [s])
   w.bdbid = (s: string) => window.emitEvent?.('bdbid', [s])

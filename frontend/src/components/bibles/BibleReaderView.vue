@@ -13,6 +13,57 @@
     >
       <template #actions>
         <q-btn
+          v-if="isIntBible"
+          flat
+          dense
+          round
+          icon="layers"
+          size="sm"
+          color="secondary"
+        >
+          <q-tooltip>{{ store.t('Interlinear Languages') }}</q-tooltip>
+          <q-menu>
+            <div class="q-pa-sm column q-gutter-sm" style="min-width: 240px">
+              <div>
+                <div class="text-caption text-grey-6 q-mb-xs">{{ store.t('Interlinear') }}</div>
+                <q-btn-toggle
+                  :model-value="store.settings.int_interlinear_lang || 'en'"
+                  dense
+                  outline
+                  no-caps
+                  size="sm"
+                  toggle-color="primary"
+                  :options="[
+                    { label: 'EN', value: 'en' },
+                    { label: '繁', value: 'tc' },
+                    { label: '简', value: 'sc' },
+                    { label: store.t('Off'), value: 'off' },
+                  ]"
+                  @update:model-value="setIntLang('int_interlinear_lang', $event)"
+                />
+              </div>
+              <div>
+                <div class="text-caption text-grey-6 q-mb-xs">{{ store.t('Translation') }}</div>
+                <q-btn-toggle
+                  :model-value="store.settings.int_translation_lang || 'en'"
+                  dense
+                  outline
+                  no-caps
+                  size="sm"
+                  toggle-color="primary"
+                  :options="[
+                    { label: 'EN', value: 'en' },
+                    { label: '繁', value: 'tc' },
+                    { label: '简', value: 'sc' },
+                    { label: store.t('Off'), value: 'off' },
+                  ]"
+                  @update:model-value="setIntLang('int_translation_lang', $event)"
+                />
+              </div>
+            </div>
+          </q-menu>
+        </q-btn>
+        <q-btn
           v-if="area === 1"
           flat
           dense
@@ -189,6 +240,14 @@ const props = defineProps<{
 }>()
 
 const store = useAppStore()
+const isIntBible = computed(() => {
+  const b = props.tab.bible || ''
+  return b === 'AHGB-Int' || b === 'ARLXX-Int' || b === 'ARLXX-Int-a' || b === 'OIB'
+})
+async function setIntLang(key: 'int_interlinear_lang' | 'int_translation_lang', val: string) {
+  store.settings[key] = val || 'en'
+  await store.saveSettings()
+}
 const analysisSections = [
   'Overview',
   'Structural Outline',
@@ -652,6 +711,7 @@ watch(
     store.settings.dark_mode,
     store.settings.notes,
     store.noteRevision,
+    store.settingsRevision,
     store.settings.opb_ot_trans1,
     store.settings.opb_ot_trans2,
     store.settings.opb_nt_trans1,

@@ -16,11 +16,12 @@ The **Word Study** tool (`WordStudy`) delivers instant, trilingual (**English**,
 
 You can launch **Word Study** from anywhere in AccordBible:
 
-1. **Left Drawer** — Under **Search**, click **Word Study** (right above **Lexicons**).
-2. **Selection Bar** — Highlight any **English**, **Chinese**, **Hebrew**, or **Greek** word in a Bible or Tool pane → **Search Tools** → **Word Study**.
-3. **Lexicons Toolbar** — While viewing any `ABHL`, `ABGL`, `H`, or `G` lexicon entry, click the **Word Study** (`insights`) icon button next to Search.
-4. **Word Morphology & Word Lookup** — Click **Word Study** on any word card in **Morphology** or inside the **Word Lookup** popup.
-5. **Quick Search & Multi-Tool** — Type `wordstudy:::ABHL7767` (or `wordstudy:::grace`) in Quick Search, or add **Word Study** as a pane in **Multi-Tool Workspace**.
+1. **Word Tooltips** — Hover/tap any original-language or tagged Bible word and click **Word Study** right before the `ABHL` / `ABGL` lexicon links (available for both the primary word and the Septuagint/Hebrew partner row).
+2. **Left Drawer** — Under **Search**, click **Word Study** (right above **Lexicons**).
+3. **Selection Bar** — Highlight any **English**, **Chinese**, **Hebrew**, or **Greek** word in a Bible or Tool pane → **Search Tools** → **Word Study**.
+4. **Lexicons Toolbar** — While viewing any `ABHL`, `ABGL`, `H`, or `G` lexicon entry, click the **Word Study** (`insights`) icon button next to Search.
+5. **Word Morphology & Word Lookup** — Click **Word Study** on any word card in **Morphology** or inside the **Word Lookup** popup.
+6. **Quick Search & Multi-Tool** — Type `wordstudy:::ABHL7767` (or `wordstudy:::grace`) in Quick Search, or add **Word Study** as a pane in **Multi-Tool Workspace**.
 
 ---
 
