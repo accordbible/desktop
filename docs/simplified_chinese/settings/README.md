@@ -21,7 +21,7 @@
 | **圣经网格** | `simple_bible_menu` | `false` | 使用书卷 → 篇章 → 节三步骤网格菜单，适合移动设备屏幕。 |
 | **主区对比** | `compare_chapter_in_bible_area` | `false` | 在圣经区域而非工具区域开启**整章对照**。 |
 | **悬停提示** | `hover_tooltip` | `false` | 鼠标停留在字词上时显示简短的原文／Strong's 编号说明。 |
-| **反向逐词对照** | `reverse_interlinear` | `false` | 在译本里，于每个已标记的 `wh`、`wl` 或 `w` 词后，以上标显示形态学资料里的 `FormattedWord`。在 **AHGB**、**ARLXX** 和 **ARLXX-a** 里，以同样方式显示英文释义：AHGB 用 `morphology.sqlite` 的 `Translation`，ARLXX 与 ARLXX-a 用 `morphologyLXX.sqlite` 的 `RefinedTranslation`。释义是空白的词保持原样。`~/accordbible/data/original/` 里的其他版本维持不变。若同时打开**对应用词**，译本上的顺序是译文、这个词形、然后对应词。 |
+| **反向逐词对照** | `reverse_interlinear` | `false` | 在译本里，于每个已标记的 `wh`、`wl` 或 `w` 词后，以上标显示形态学资料里的 `FormattedWord`。在 **AHGB**、**ARLXX** 和 **ARLXX-a** 里，以同样方式显示英文释义：AHGB 用 `morphology.sqlite` 的 `Translation`，ARLXX 与 ARLXX-a 用 `morphologyLXX.sqlite` 的 `Translation`。释义是空白的词保持原样。`~/accordbible/data/original/` 里的其他版本维持不变。若同时打开**对应用词**，译本上的顺序是译文、这个词形、然后对应词。 |
 | **较大逐词对照** | `bigger_interlinear` | `false` | 反向逐词对照的词、AHGB／ARLXX／ARLXX-a 的英文释义，以及对应用词，都与它们所跟随的词同样大小，各跟在一个空格之后，不再是上标。在这三个读本里，释义与希伯来文或希腊文单词同样大小。 |
 | **AHGB 圣经** | `show_ahgb_bibles` | `true` | 在左侧菜单显示 AHGB、AHGB-Int、AHGB-Par、AHGB-Dis 和 AHGB-Lin。 |
 | **ARLXX 圣经** | `show_arlxx_bibles` | `false` | 在左侧菜单显示 ARLXX、ARLXX-Int 和 ARLXX-Par。 |
@@ -81,7 +81,9 @@
 | **整章对照** | `chapter_comparison_mode`, `chapter_comparison_bibles` | `"default"`, `[]` | 可选**默认**或**自定义**；选择自定义时可多选用于整章对照的**对照译本**。 |
 | **常用注释书** | `favorite_commentaries` | `[]` | 最多固定 **3** 部注释书到注释收藏栏；留空则默认显示 **`ABEC`、`ABSC` 与 `AIC`**。 |
 | **希伯来文词典** | `hebrew_lexicon` | `"ABHL"` | 默认希伯来文词典模块。 |
-| **希腊文词典** | `greek_lexicon` | `"ABGL"` | 默认希腊文词典模块。 |
+| **希腊文词典** | `greek_lexicon` | `"ABGL"` |
+| `int_interlinear_lang` | `"en"` | `-Int` 圣经上层逐字语言（`"en"`、`"tc"`、`"sc"` 或 `"off"` 隐藏；回退至 `Gloss*`） |
+| `int_translation_lang` | `"en"` | `-Int` 圣经下层翻译语言（`"en"`、`"tc"`、`"sc"` 或 `"off"` 隐藏；空白显示 `-`） | 默认希腊文词典模块。 |
 | **AHGB-Par 旧约译本 1** | `opb_ot_trans1` | `"ABT"` | **AHGB-Par**（原文平行圣经）第一套旧约分句译本。 |
 | **AHGB-Par 旧约译本 2** | `opb_ot_trans2` | `"NET"` | **AHGB-Par** 第二套旧约分句译本。 |
 | **AHGB-Par 新约译本 1** | `opb_nt_trans1` | `"ABT"` | **AHGB-Par** 第一套新约分句译本。 |

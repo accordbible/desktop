@@ -133,3 +133,5 @@ python3 scripts/build_chinese_dict_sqlite.py \
 ```bash
 go test -v ./internal/db/... -run "TestLookup"
 ```
+
+- `internal/db/interlinear.go` 依 `int_interlinear_lang`／`int_translation_lang`（`en`、`tc`、`sc`、`off`）動態注入 `AHGB-Int.bible`、`ARLXX-Int.bible`、`ARLXX-Int-a.bible`（`Bible` 與 `Verses` 資料表）的 `{{I:<id>}}`（上層：`Interlinear*` → `Gloss*`）與 `{{T:<id>}}`（下層：`Translation*` → `-`）佔位符。

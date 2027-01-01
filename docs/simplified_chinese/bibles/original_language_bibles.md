@@ -81,6 +81,6 @@
 
 ## 这些读本上的反向逐词对照
 
-打开**反向逐词对照**后，AHGB 在每个希伯来文或希腊文单词后显示 `morphology.sqlite` 的 `Translation` 释义。ARLXX 和 ARLXX-a 显示 `morphologyLXX.sqlite` 的 `RefinedTranslation`。释义是上标。**较大逐词对照**会让释义与原文单词同样大小，并跟在一个空格之后。释义是空白的词，例如 אֵת 或 ὁ，保持原样。AHGB-Int、AHGB-Par、AHGB-Dis、AHGB-Lin，以及七十士译本的逐词对照和平行本，不受这个开关影响。
+打开**反向逐词对照**后，AHGB 在每个希伯来文或希腊文单词后显示 `morphology.sqlite` 的 `Translation` 释义。ARLXX 和 ARLXX-a 显示 `morphologyLXX.sqlite` 的 `Translation`。释义是上标。**较大逐词对照**会让释义与原文单词同样大小，并跟在一个空格之后。释义是空白的词，例如 אֵת 或 ὁ，保持原样。AHGB-Int、AHGB-Par、AHGB-Dis、AHGB-Lin，以及七十士译本的逐词对照和平行本，不受这个开关影响。
 
 在 ARLXX-Par 和 ARLXX-Par-a 里，标成 `cl` 的单词会和同一个编号的子句栏一起高亮。

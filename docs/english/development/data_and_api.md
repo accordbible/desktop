@@ -149,3 +149,5 @@ Run the Go lookup tests against the rebuilt databases:
 ```bash
 go test -v ./internal/db/... -run "TestLookup"
 ```
+
+- `internal/db/interlinear.go` dynamically fills `{{I:<id>}}` (upper: `Interlinear*` → `Gloss*`) and `{{T:<id>}}` (lower: `Translation*` → `-`) placeholders in `AHGB-Int.bible`, `ARLXX-Int.bible`, and `ARLXX-Int-a.bible` (`Bible` and `Verses` tables) using `int_interlinear_lang` / `int_translation_lang` (`en`, `tc`, `sc`, or `off`).
