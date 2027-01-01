@@ -95,11 +95,14 @@ func loadMorphologyCache(morphDB string, info os.FileInfo) (*cachedMorphology, e
 		if err := rows.Scan(&b, &c, &v, &wordID, &lex, &code, &morph); err != nil {
 			continue
 		}
-		comma := strings.IndexByte(lex, ',')
-		if comma <= 0 {
+		lexKey := strings.TrimSpace(lex)
+		if comma := strings.IndexByte(lexKey, ','); comma >= 0 {
+			lexKey = strings.TrimSpace(lexKey[:comma])
+		}
+		if lexKey == "" {
 			continue
 		}
-		lexKey := strings.ToUpper(lex[:comma])
+		lexKey = strings.ToUpper(lexKey)
 
 		cl := strings.ToLower(code)
 		cid, ok := codeIdx[cl]
@@ -217,8 +220,9 @@ func (pq *parsedMorphQuery) matches(e morphEntry, cm *cachedMorphology) bool {
 	}
 	if len(pq.likeFilters) > 0 {
 		morph := cm.morphs[e.MorphID]
+		morphComma := morph + ","
 		for _, lf := range pq.likeFilters {
-			if !lf.MatchString(morph) {
+			if !lf.MatchString(morph) && !lf.MatchString(morphComma) {
 				return false
 			}
 		}

@@ -494,15 +494,21 @@ func hasOrigScript(s string) bool {
 }
 
 func isStrongToken(s string) bool {
-	if len(s) < 2 || len(s) > 6 {
+	up := strings.ToUpper(s)
+	rest := ""
+	switch {
+	case strings.HasPrefix(up, "ABHL") || strings.HasPrefix(up, "ABGL"):
+		rest = up[4:]
+	case len(up) >= 2 && (up[0] == 'H' || up[0] == 'G'):
+		rest = up[1:]
+	default:
 		return false
 	}
-	c := s[0]
-	if c != 'h' && c != 'g' && c != 'H' && c != 'G' {
+	if len(rest) == 0 || len(rest) > 6 {
 		return false
 	}
-	for i := 1; i < len(s); i++ {
-		if s[i] < '0' || s[i] > '9' {
+	for i := 0; i < len(rest); i++ {
+		if rest[i] < '0' || rest[i] > '9' {
 			return false
 		}
 	}
@@ -537,10 +543,17 @@ func lookupOriginalMorphVerses(englishDBPath, tok string) (label string, coords 
 	var rows *sql.Rows
 	if strong != "" {
 		label = strong
-		rows, err = conn.Query(
-			`SELECT DISTINCT Book, Chapter, Verse FROM morphology WHERE LexicalEntry = ? LIMIT 500`,
-			strong,
-		)
+		if strings.HasPrefix(strong, "ABHL") || strings.HasPrefix(strong, "ABGL") {
+			rows, err = conn.Query(
+				`SELECT DISTINCT Book, Chapter, Verse FROM morphology WHERE LexicalEntry = ? LIMIT 500`,
+				strong,
+			)
+		} else {
+			rows, err = conn.Query(
+				`SELECT DISTINCT Book, Chapter, Verse FROM morphology WHERE LexicalEntry = ? OR eStrongContextSpecific = ? LIMIT 500`,
+				strong, strong,
+			)
+		}
 	} else {
 		label = tok
 		rows, err = conn.Query(

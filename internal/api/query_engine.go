@@ -17,7 +17,7 @@ import (
 var (
 	studyRefRe    = regexp.MustCompile(`(?s)<ref\b([^>]*)>(.*?)</ref>`)
 	entryIDRe     = regexp.MustCompile(`[A-Za-z]+[0-9]+[A-Za-z0-9]*`)
-	strongTickRe  = regexp.MustCompile(`([HG][0-9]+[a-z]*)([\n ])`)
+	strongTickRe  = regexp.MustCompile(`((?:ABHL|ABGL|[HG])[0-9]+[a-z]*)([\n ])`)
 	morphCountRe  = regexp.MustCompile(`(?m)^([0-9]+) \(([^()\n]+)\)`)
 	parenLineRe   = regexp.MustCompile(`(?m)^\(([^()\n]+)\)`)
 	leftoverTagRe = regexp.MustCompile(`<[^<>]*?>`)

@@ -5,7 +5,7 @@
 ## SQLite 连接池与内存查询（`internal/db/`）
 
 - `internal/db/pool.go` 管理 `~/accordbible/data/` 与 `~/accordbible/data_custom/` 下 `.bible`、`.commentary`、`.lexicon`、`.book`、`.clause`、`morphology.sqlite`、`images.sqlite`、`study_titles.sqlite`（替代旧版 2.2 GB 的 `vectors/*.db` 标题表）与 `lookup/*.sqlite` 的并发读取访问。
-- `internal/db/tooltips.go` 提供 2 毫秒内的内存查询，支持希伯来文／希腊文形态学与 Strong's 词典。
+- `internal/db/tooltips.go` 提供 2 毫秒内的内存查询，支持希伯来文／希腊文形态学与 `ABHL`／`ABGL`／Strong's 词典（含 `wordstudy` 链接与 `ABHL`/`ABGL` 悬停词典提示）。
 - `internal/db/fuzzy.go` 提供基于 `study_titles.sqlite`（由 `scripts/build_study_titles_sqlite.py` 构建）的离线模糊（Damerau-Levenshtein＋字符 trigram）、圣经发音归一化与 WordNet 词形／同义词回退搜索。
 - `internal/db/smart_search.go` 提供离线**智能圣经搜索**：使用内存倒排索引（含 CJK 双字 bigram）、`english.sqlite`（WordNet）的英文词形／同义词与古英语扩展、`chinese.sqlite`（萌典）的中文同义词与繁简互通扩展，并结合 Okapi BM25 与多概念覆盖加权排序。
 - `internal/db/original_lookup.go` 提供离线**希伯来文与希腊文词汇查询**（`LookupOriginalWord`，并在打开原文圣经时通过 `WarmOriginalIndex`／`WarmOriginalLookup` 在后台预热）：使用延迟构建并按文件 `mtime` 自动更新的内存索引读取 `morphology.sqlite`（MT＋NT）与 `morphologyLXX.sqlite`（LXX，与 NT 合并并含 LXX 中文释义），支持希腊文多调重音／词尾 `ς` 归一化、希伯来文吟诵符号／元音剥除，以及 1–2 个希伯来文不可分前缀（`ו`、`ה`、`ב`、`ל`、`כ`、`מ`、`ש`）自动拆解。
@@ -18,7 +18,7 @@
 
 | 数据库 | 必须保留的字段 | 用途 |
 |---|---|---|
-| **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **智能圣经搜索**（`Book <= 39` 视为 MT 希伯来文、`Book >= 40` 视为 NT 希腊文；匹配 `LexicalEntry` 的 Strong's／ETCBC 编号与 `Lexeme`/`Word` 原文字词）与**原文词汇查询** |
+| **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **智能圣经搜索**（`Book <= 39` 视为 MT 希伯来文、`Book >= 40` 视为 NT 希腊文；匹配 `LexicalEntry` 的主要 `ABHL`／`ABGL` 编号、`eStrongContextSpecific` 的 Strong's `H`/`G` 编号与 `Lexeme`/`Word` 原文字词）与**原文词汇查询** |
 | **`morphology.sqlite`** | `Transliteration`, `Pronunciation`, `Gloss`, `Interlinear`, `Morphology` | **希伯来文／希腊文词汇查询**显示（查询时使用 `COALESCE` 兼容空值，但保留才能显示完整音译、发音、释义与形态学解析） |
 | **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `Interlinear_TC`, `Morphology`, `LexicalEntry` | **希腊文词汇查询**（将 LXX 条目与 NT 合并，并通过 `Interlinear_TC` 提供中文释义；`Interlinear` 为空时以 `LiteralTranslation` 回退） |
 

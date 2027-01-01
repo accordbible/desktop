@@ -259,10 +259,16 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 	lexIDSeen := map[string]bool{}
 	var wordIDs []int
 
+	whereMorph := "WHERE LexicalEntry = ?"
+	morphArgs := []any{targetID}
+	if (strings.HasPrefix(targetID, "H") || strings.HasPrefix(targetID, "G")) && mCols["eStrongContextSpecific"] {
+		whereMorph = "WHERE LexicalEntry = ? OR eStrongContextSpecific = ?"
+		morphArgs = []any{targetID, targetID}
+	}
 	morphSQL := fmt.Sprintf(
 		`SELECT WordID, Book, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
 		 FROM morphology
-		 WHERE LexicalEntry = ?`,
+		 %s`,
 		colExpr(mCols, "Lexeme"),
 		colExpr(mCols, "Transliteration"),
 		colExpr(mCols, "Pronunciation"),
@@ -274,8 +280,9 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 		colExpr(mCols, "Interlinear_SC"),
 		colExpr(mCols, "Morphology"),
 		colExpr(mCols, "LexicalEntry"),
+		whereMorph,
 	)
-	rows, err := conn.Query(morphSQL, targetID)
+	rows, err := conn.Query(morphSQL, morphArgs...)
 	if err == nil {
 		for rows.Next() {
 			var wordID, book int
@@ -284,15 +291,17 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 				continue
 			}
 			ids := parseLexicalIDs(lexEntry)
-			matched := false
-			for _, id := range ids {
-				if strings.EqualFold(id, targetID) {
-					matched = true
-					break
+			if len(morphArgs) == 1 {
+				matched := false
+				for _, id := range ids {
+					if strings.EqualFold(id, targetID) {
+						matched = true
+						break
+					}
 				}
-			}
-			if !matched {
-				continue
+				if !matched {
+					continue
+				}
 			}
 			rep.TotalCount++
 			if book >= 1 && book <= 39 {
@@ -361,10 +370,16 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 				if lCols["Source"] {
 					sourceFilter = ` AND (Source = 'main' OR Source IS NULL OR Source = '')`
 				}
+				whereLXX := "WHERE LexicalEntry = ?"
+				lxxArgs := []any{targetID}
+				if strings.HasPrefix(targetID, "G") && lCols["eStrongContextSpecific"] {
+					whereLXX = "WHERE (LexicalEntry = ? OR eStrongContextSpecific = ?)"
+					lxxArgs = []any{targetID, targetID}
+				}
 				lxxSQL := fmt.Sprintf(
 					`SELECT WordID, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
 					 FROM morphology
-					 WHERE LexicalEntry = ?%s`,
+					 %s%s`,
 					colExpr(lCols, "Lexeme"),
 					colExpr(lCols, "Transliteration"),
 					colExpr(lCols, "Pronunciation"),
@@ -376,9 +391,10 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 					colExpr(lCols, "Interlinear_SC"),
 					colExpr(lCols, "Morphology"),
 					colExpr(lCols, "LexicalEntry"),
+					whereLXX,
 					sourceFilter,
 				)
-				lrows, err := lxxConn.Query(lxxSQL, targetID)
+				lrows, err := lxxConn.Query(lxxSQL, lxxArgs...)
 				if err == nil {
 					for lrows.Next() {
 						var wid int
@@ -387,15 +403,17 @@ func GetWordStudyLang(morphPath, lxxPath, mapPath, rawQuery, lang string) (WordS
 							continue
 						}
 						ids := parseLexicalIDs(lexEntry)
-						matched := false
-						for _, id := range ids {
-							if strings.EqualFold(id, targetID) {
-								matched = true
-								break
+						if len(lxxArgs) == 1 {
+							matched := false
+							for _, id := range ids {
+								if strings.EqualFold(id, targetID) {
+									matched = true
+									break
+								}
 							}
-						}
-						if !matched {
-							continue
+							if !matched {
+								continue
+							}
 						}
 						rep.LXXCount++
 						if len(lxxWordIDs) < 2000 {

@@ -238,7 +238,7 @@ func SearchABE(dataDir, uiLang, query, category string, flagshipOnly bool, offse
 	}
 
 	upper := strings.ToUpper(q)
-	if strings.HasPrefix(upper, "BL") || strings.HasPrefix(upper, "BP") || strings.HasPrefix(upper, "H") || strings.HasPrefix(upper, "G") {
+	if strings.HasPrefix(upper, "ABHL") || strings.HasPrefix(upper, "ABGL") || strings.HasPrefix(upper, "BL") || strings.HasPrefix(upper, "BP") || strings.HasPrefix(upper, "H") || strings.HasPrefix(upper, "G") {
 		rows, err := conn.Query(
 			`SELECT DISTINCT `+abeEntryCols+` FROM legacy_map lm JOIN entries e ON lm.abe_id = e.id
 			 WHERE lm.legacy_id = ? ORDER BY e.tier ASC, e.occurrences DESC LIMIT ?`,

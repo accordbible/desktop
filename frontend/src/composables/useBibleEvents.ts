@@ -96,7 +96,8 @@ function openDiscourseLexicon(wordKey: string) {
   const root = clickRoot?.root || document
   const id = `w${String(wordKey).replace(/\D/g, '')}`
   const el = root.querySelector(`#${id}`)
-  const strong = (el?.getAttribute('class') || '').split(/\s+/).find((token) => /^[HG]\d+$/.test(token))
+  const classes = (el?.getAttribute('class') || '').split(/\s+/)
+  const strong = classes.find((token) => /^(ABHL|ABGL)\d+$/i.test(token)) || classes.find((token) => /^[HG]\d+$/.test(token))
   if (!strong) return
   const app = useAppStore()
   app.openInArea2('Lexicons', { query: strong, label: `${app.t('Lexicon')}: ${strong}` }, true)
@@ -463,7 +464,8 @@ export function setupGlobalBibleEvents(onVerseContextMenu?: (b: number, c: numbe
     if (layer) {
       const block = layer.closest('.int, div.w, div.bhw')
       const word = block?.querySelector('wform heb[id], wform grk[id], wform kgrk[id]')
-      const strong = (word?.getAttribute('class') || '').split(/\s+/).find((token) => /^[HG]\d+$/.test(token))
+      const wordClasses = (word?.getAttribute('class') || '').split(/\s+/)
+      const strong = wordClasses.find((token) => /^(ABHL|ABGL)\d+$/i.test(token)) || wordClasses.find((token) => /^[HG]\d+$/.test(token))
       if (strong) {
         ev.preventDefault()
         ev.stopPropagation()

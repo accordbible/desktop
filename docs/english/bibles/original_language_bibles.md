@@ -9,7 +9,7 @@ AccordBible offers **five distinct original-language Bible modes** built on the 
 | Code | Name | Best For |
 |---|---|---|
 | **`AHGB`** | **Original Reader Bible** | Fluent or intermediate reading of unencumbered Hebrew (`RTL`) and Greek (`LTR`) text with instant hover help |
-| **`AHGB-Int`** | **Original Interlinear Bible** | Word-by-word beginners' and exegetical study showing manuscript form, lexeme, Strong's link, and gloss |
+| **`AHGB-Int`** | **Original Interlinear Bible** | Word-by-word beginners' and exegetical study showing manuscript form, lexeme, `ABHL`/`ABGL` & Strong's link, and gloss |
 | **`AHGB-Par`** | **Original Parallel Bible** | Comparing original clauses directly against 2 OT + 2 NT English/Chinese translations side by side |
 | **`AHGB-Dis`** | **Original Discourse Bible** | Tracing syntax, main verbs, and embedded speech/quotations in discourse analysis |
 | **`AHGB-Lin`** | **Original Linguistic Bible** | Interactive clause-level (`c1` / `°°`) highlighting for grammatical and structural diagramming |
@@ -55,10 +55,10 @@ Across all five original-language modes:
 1. **Instant Hover Tooltips** (toggleable in Settings):
    - Hover over (or click) any Hebrew or Greek word (`wh`, `w`, or `wl` in LXX/ABT-LXX) to see:
      - **Manuscript form** with transliteration and pronunciation
-     - **Lexical / lemma form** and Strong's / `ABGL` number
+     - **Lexical / lemma form** with primary `ABHL` / `ABGL` ID (and Strong's cross-reference)
      - **Full morphological parsing** (part of speech, tense/voice/mood, case/number/gender, Hebrew stem/binyan, etc.)
      - **Interlinear gloss** and concise lexicon definition
-   - Click the manuscript word or lemma inside the tooltip to open full entries in **Lexicons** (`ABHL` or `ABGL`) or **Word Morphology** search.
+   - Click the **Word Study** icon (`insights`) or any `ABHL`/`ABGL`/Strong's link inside the tooltip — or click a word directly in **Discourse** (`AHGB-Dis`) or tagged original text — to open **Word Study** or **Lexicons** (`ABHL` / `ABGL` preferred first, with Strong's `H`/`G` fallback). Hovering `ABHL`/`ABGL` lexicon links also shows instant tooltips.
 
 2. **Word & Lexeme Audio**:
    - Play **BHS5** (Hebrew), **OGNT** (Greek NT), and **LXX / LXX-a** (Greek Septuagint) pronunciation audio directly from the tooltip for both the inflected manuscript form and the dictionary lemma form.
@@ -66,7 +66,7 @@ Across all five original-language modes:
 3. **Mutual Highlighting**:
    - Hovering over a word in an original-language pane highlights:
      - The **clause** it belongs to,
-     - **Matching Strong's / `L70...` lexical occurrences** across parallel panes (including `LXX`, `LXX-int`, and `ABT-LXX`), and
+     - **Matching `ABHL` / `ABGL` / Strong's lexical occurrences** across parallel panes (including `ARLXX`, `ARLXX-Int`, and `ABT-LXX`), and
      - The **focal word** itself—making it effortless to spot repeated vocabulary and parallel structures across a chapter.
 
 4. **Hebrew and Septuagint pairs**:

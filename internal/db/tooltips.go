@@ -22,8 +22,8 @@ type TooltipData struct {
 
 var (
 	morphWordIDRe     = regexp.MustCompile(`^(wh|wl|w)[0-9]+$`)
-	strongWordRe      = regexp.MustCompile(`^(H|G)[0-9]`)
-	studyEventFns     = `bdbid|bdbeid|bdagid|halotid|chalotid|lsjid|lex|gk|cr|bcv|bn|note|luV1|luV2|luV|luW|bibleDict|encyclopedia|exlbl|exlbp|exlbt|website|searchLexicalEntry|searchWord|searchEntry|promise|harmony`
+	strongWordRe      = regexp.MustCompile(`^(ABHL|ABGL|H|G)[0-9]`)
+	studyEventFns     = `bdbid|bdbeid|bdagid|halotid|chalotid|lsjid|lex|gk|cr|bcv|bn|note|luV1|luV2|luV|luW|bibleDict|encyclopedia|exlbl|exlbp|exlbt|website|searchLexicalEntry|searchWord|searchEntry|promise|harmony|wordstudy`
 	eventLink1Re      = regexp.MustCompile(`(onclick|ondblclick)="(` + studyEventFns + `)\((.*?)\)"`)
 	eventLink2Re      = regexp.MustCompile(`(onclick|ondblclick)='(` + studyEventFns + `)\((.*?)\)'`)
 	searchModuleRefRe = regexp.MustCompile(`<ref onclick="(?:searchDict|searchEncyc)\('(?:[^']*)'\)">(.*?)</ref>`)
@@ -69,7 +69,7 @@ func GetTooltipDataWithLXX(
 	if strongWordRe.MatchString(word) {
 		lexPath := greekLexPath
 		lexName := greekLexName
-		if strings.HasPrefix(word, "H") {
+		if strings.HasPrefix(word, "ABHL") || strings.HasPrefix(word, "H") {
 			lexPath = hebrewLexPath
 			lexName = hebrewLexName
 		}

@@ -9,7 +9,7 @@
 ### 1. Three Modes (`Browse | Passage | Topics`)
 Switch modes at the top-left of the **Encyclopedia** tab:
 
-- **`Browse`**: Search across all **16,911** entries by English, Traditional Chinese, Simplified Chinese, KJV/legacy alias, Strong's number (`H430`, `G2424`), or ID (`ABE08586`, `BP994`, `BL636`). Filter by **Category** or toggle **Flagship** (1,280 Tier-1 cornerstone articles).
+- **`Browse`**: Search across all **16,911** entries by English, Traditional Chinese, Simplified Chinese, KJV/legacy alias, `ABHL`/`ABGL` ID (`ABHL1812`, `ABGL2424`), Strong's number (`H430`, `G2424`), or ID (`ABE08586`, `BP994`, `BL636`). Filter by **Category** or toggle **Flagship** (1,280 Tier-1 cornerstone articles).
 - **`Passage`**: Automatically syncs with your active Bible chapter, listing all **People**, **Locations**, and **Topics & Theology** appearing in that chapter — plus a **Curated Topics** chip bar whenever the chapter contains one of the 600 curated anchor verses.
 - **`Topics`**: Explore **60 modern guided Bible-study topics** across **6 domains** (*Theology & Doctrine*, *Gospel & Salvation*, *Spiritual Formation & Worship*, *Character, Justice & Ethics*, *Life Situations & Pastoral Care*, *Community, Family & Mission*):
   - Read the trilingual topic summary and jump laterally via clickable **Related Topics** chips (180 cross-topic links).
@@ -20,7 +20,7 @@ Switch modes at the top-left of the **Encyclopedia** tab:
 ### 2. Language Switching, Contextual Actions & Exports
 - **Live Article Language Toggle (`EN | 繁 | 简`)**: Switch between `ABE.data`, `ABE-TC.data`, and `ABE-SC.data` instantaneously without losing your place.
 - **Contextual Metadata Chips**:
-  - **Strong's (`H...`/`G...`)**: Opens directly in **Lexicons** (`ABHL` / `ABGL`).
+  - **Lexical IDs (`ABHL...`/`ABGL...`, `H...`/`G...`)**: Opens directly in **Lexicons** (`ABHL` / `ABGL`) and supports instant hover tooltips.
   - **Map**: Expands an inline Leaflet mini-map for geocoded locations (with **Open in Maps** button).
   - **Relationships**: Opens the person's family tree in **Relationships (`FamilyTool`)**.
 - **Selection Action Bar Integration**: Highlight any word in the Bible or Tool Area and click the **Encyclopedia** icon on the Selection Bar to open the unified Encyclopedia tab directly for that term.

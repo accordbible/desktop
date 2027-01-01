@@ -5,7 +5,7 @@
 ## SQLite 連線池與記憶體查詢（`internal/db/`）
 
 - `internal/db/pool.go` 管理 `~/accordbible/data/` 與 `~/accordbible/data_custom/` 下 `.bible`、`.commentary`、`.lexicon`、`.book`、`.clause`、`morphology.sqlite`、`images.sqlite`、`study_titles.sqlite`（取代舊版 2.2 GB 的 `vectors/*.db` 標題表）與 `lookup/*.sqlite` 的並行讀取存取。
-- `internal/db/tooltips.go` 提供 2 毫秒內的記憶體查詢，支援希伯來文／希臘文形態學與 Strong's 詞典。
+- `internal/db/tooltips.go` 提供 2 毫秒內的記憶體查詢，支援希伯來文／希臘文形態學與 `ABHL`／`ABGL`／Strong's 詞典（含 `wordstudy` 連結與 `ABHL`/`ABGL` 懸停詞典提示）。
 - `internal/db/fuzzy.go` 提供基於 `study_titles.sqlite`（由 `scripts/build_study_titles_sqlite.py` 建置）的離線模糊（Damerau-Levenshtein＋字元 trigram）、聖經發音正規化與 WordNet 詞形／同義詞回退搜索。
 - `internal/db/smart_search.go` 提供離線**智能聖經搜索**：以記憶體倒排索引（含 CJK 雙字 bigram）、`english.sqlite`（WordNet）的英文詞形／同義詞與古英語擴展、`chinese.sqlite`（萌典）的中文同義詞與繁簡互通擴展，並結合 Okapi BM25 與多概念覆蓋加權排序。
 - `internal/db/original_lookup.go` 提供離線**希伯來文與希臘文詞彙查詢**（`LookupOriginalWord`，並於開啟原文聖經時透過 `WarmOriginalIndex`／`WarmOriginalLookup` 於背景預熱）：以延遲建置並依檔案 `mtime` 自動更新的記憶體索引讀取 `morphology.sqlite`（MT＋NT）與 `morphologyLXX.sqlite`（LXX，與 NT 合併並含 LXX 中文釋義），支援希臘文多調重音／詞尾 `ς` 正規化、希伯來文吟誦符號／元音剝除，以及 1–2 個希伯來文不可分前綴（`ו`、`ה`、`ב`、`ל`、`כ`、`מ`、`ש`）自動拆解。
@@ -18,7 +18,7 @@
 
 | 資料庫 | 必須保留的欄位 | 用途 |
 |---|---|---|
-| **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **智能聖經搜索**（`Book <= 39` 視為 MT 希伯來文、`Book >= 40` 視為 NT 希臘文；比對 `LexicalEntry` 的 Strong's／ETCBC 編號與 `Lexeme`/`Word` 原文字詞）與**原文詞彙查詢** |
+| **`morphology.sqlite`** | `Book`, `Chapter`, `Verse`, `Word`, `Lexeme`, `LexicalEntry` | **智能聖經搜索**（`Book <= 39` 視為 MT 希伯來文、`Book >= 40` 視為 NT 希臘文；比對 `LexicalEntry` 的主要 `ABHL`／`ABGL` 編號、`eStrongContextSpecific` 的 Strong's `H`/`G` 編號與 `Lexeme`/`Word` 原文字詞）與**原文詞彙查詢** |
 | **`morphology.sqlite`** | `Transliteration`, `Pronunciation`, `Gloss`, `Interlinear`, `Morphology` | **希伯來文／希臘文詞彙查詢**顯示（查詢時使用 `COALESCE` 相容空值，但保留才能顯示完整音譯、發音、釋義與形態學解析） |
 | **`morphologyLXX.sqlite`** | `Word`, `Lexeme`, `Transliteration`, `Pronunciation`, `Interlinear`, `LiteralTranslation`, `Interlinear_TC`, `Morphology`, `LexicalEntry` | **希臘文詞彙查詢**（將 LXX 條目與 NT 合併，並透過 `Interlinear_TC` 提供中文釋義；`Interlinear` 為空時以 `LiteralTranslation` 回退） |
 

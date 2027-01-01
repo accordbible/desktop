@@ -521,7 +521,7 @@ const domainOptions = computed(() => {
 
 const strongList = computed(() => {
   const raw = article.value?.entry.strongs || ''
-  return raw.split(/[;|,\s]+/).map((s) => s.trim()).filter((s) => /^[HG]\d+/i.test(s)).slice(0, 4)
+  return raw.split(/[;|,\s]+/).map((s) => s.trim()).filter((s) => /^(ABHL|ABGL|[HG])\d+/i.test(s)).slice(0, 4)
 })
 
 const hasCoords = computed(() => {

@@ -40,7 +40,7 @@ Common stop words (`the`, `of`, `to`, `your`, `and`, `in`, `unto`, `ye`, etc.) a
 | **Base lemma & inflections** | `0.82–0.85` | Irregular (`wept` ↔ `weep`), regular (`weeping`, `weeps`, `enemy` ↔ `enemies`), and archaic/KJV (`spake` → `speak`, `cometh` → `come`, `begat` → `beget`) |
 | **WordNet synonyms** (top 2 senses, single-word) | `0.40–0.45` | `weep` → `cry`, `cried`; `anxious` → `worried`, `uneasy`; `mercy` → `compassion`, `pity` |
 | **Chinese synonyms & TC↔SC bridging** | `0.40–0.45` / `0.90` | Uses `chinese.sqlite` (MOEDict) to bridge Traditional ↔ Simplified (e.g., `慈愛` ↔ `慈爱`) and expand MOEDict synonyms, plus `english.sqlite` for biblical names (`亞伯拉罕` ↔ `亚伯拉罕`) |
-| **Original-language terms** | `1.15× IDF` | Matches common Hebrew/Greek transliterations (`chesed`, `agape`, `logos`, `shalom`, `ruach`, `charis`, `pistis`, etc.), Strong's IDs (`H2617`, `G26`), or Hebrew/Greek script directly against `morphology.sqlite` |
+| **Original-language terms** | `1.15× IDF` | Matches common Hebrew/Greek transliterations (`chesed`, `agape`, `logos`, `shalom`, `ruach`, `charis`, `pistis`, etc.), `ABHL`/`ABGL` IDs (`ABHL7767`, `ABGL26`), Strong's IDs (`H2617`, `G26`), or Hebrew/Greek script directly against `morphology.sqlite` |
 
 ### 3. Highlighting, Expansion Chips & Exclusions
 
@@ -75,7 +75,7 @@ Results respect any active **book or testament filter** and return the top **Sim
 ## Search Scope, Study IDs & Multi-Translation Comparison
 
 - **Book & Testament Filtering (Remembered)**: Restrict searches to `All`, `OT`, `NT`, or any custom selection of books via **Select Book**. Your scope and book selection are automatically remembered even if you close and re-open the **Verses** tab or restart the app. Triggering a search with an explicit pre-defined scope from the Bible search menu (**Search `<Bible>`** → `All`, **Search OT**, **Search NT**, **Search `<Book>`**) or via an explicit `:::` scope prefix immediately overrides and updates the remembered selection, while general searches without a scope prefix (e.g., Quick Search or Selection Action Bar) preserve your remembered book filter.
-- **Scope Prefixes & Study IDs**: Filter by Strong's numbers, morphological tags, or study prefixes.
+- **Scope Prefixes & Study IDs**: Filter by `ABHL`/`ABGL` IDs, Strong's numbers, morphological tags, or study prefixes.
 - **Distribution Bar Chart**: Visualize how many hits occur in each book of the Bible and export the chart as a **`.png`** image.
 - **Word-Diff Comparison**: Search across multiple translations at once and highlight wording differences.
 - **Send to Agents**: Click **Quote in Agents** on any search hit to ask **AccordBible Agents** to analyze it.

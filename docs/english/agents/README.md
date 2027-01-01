@@ -109,7 +109,7 @@ These commands execute the workspace's Python database retriever directly in `~/
 | `/bible` | `/bible KJV John 3:16` | Exact verse(s) in one or more versions |
 | `/commentary` | `/commentary AIC John 3:16` | Exact commentary entry |
 | `/xrefs` | `/xrefs NET John 3:16` | Cross-references with verse text |
-| `/lexicon` | `/lexicon BDB H430` | Strong's / lexicon definition |
+| `/lexicon` | `/lexicon ABHL ABHL1812` | `ABHL`/`ABGL` or Strong's lexicon definition |
 | `/morphology` | `/morphology John 3:16` | Word-by-word morphology |
 | `/interlinear` | `/interlinear John 3:16` | Hebrew/Greek interlinear text |
 | `/original` | `/original John 3:16` | Original Hebrew/Greek text |
