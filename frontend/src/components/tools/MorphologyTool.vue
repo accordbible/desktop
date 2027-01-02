@@ -224,7 +224,7 @@ function searchIn(w: MorphWord, bible: string) {
     return
   }
   const q = queryFor(w)
-  store.openInArea2('Verses', { query: q, bible, label: formId(w) }, true)
+  store.openInArea2('Verses', { query: `All:::${q}`, bible, label: formId(w) }, true)
 }
 
 function openLex(module: string, id: string) {

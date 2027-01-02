@@ -302,14 +302,14 @@ function searchAllOccurrences() {
     searchLxxOccurrences()
     return
   }
-  store.openInArea2('Verses', { query: `${id}|%`, label: `${store.t('Search')}: ${id}` }, true)
+  store.openInArea2('Verses', { query: `All:::${id}|%`, label: `${store.t('Search')}: ${id}` }, true)
 }
 
 function searchLxxOccurrences() {
   const id = report.value?.primaryId || inputQuery.value.trim()
   if (!id) return
   const lxx = preferredLxxBible()
-  store.openInArea2('Verses', { query: `${id}|%`, bible: lxx || undefined, label: `${store.t('Search')}: ${id} (LXX)` }, true)
+  store.openInArea2('Verses', { query: `All:::${id}|%`, bible: lxx || undefined, label: `${store.t('Search')}: ${id} (LXX)` }, true)
 }
 
 function searchInBook(bookNo: number) {
@@ -327,7 +327,7 @@ function searchMorphForm(morphLabel: string) {
   const parts = [id, ...tags.map((t, i) => (i === 0 ? `${t},%` : `%,${t},%`))]
   const q = parts.join('|')
   const bible = isLxxOnly.value ? preferredLxxBible() : ''
-  store.openInArea2('Verses', { query: q, bible: bible || undefined, label: `${id}: ${tags.slice(0, 2).join(', ')}` }, true)
+  store.openInArea2('Verses', { query: `All:::${q}`, bible: bible || undefined, label: `${id}: ${tags.slice(0, 2).join(', ')}` }, true)
 }
 
 function buildReportText(): string {
